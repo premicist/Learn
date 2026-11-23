@@ -13,22 +13,52 @@ curricula:
         unitGroup: "Unit 1: Basic concepts of Economics and Allocation of Resources"
         order: 1
         title: "Unit 1.1: Basic concepts of Economics and Allocation of Resources"
-        summary: Build the vocabulary of economics and see how scarce resources shape
-          choices.
-        estimatedMinutes: 75
+        summary: Build the vocabulary of economics and see how scarce resources shape choices.
+        estimatedMinutes: 150
         outcomes:
-          - Define economics and explain its scope.
-          - Distinguish microeconomics from macroeconomics.
-          - Identify land, labour, capital, and organisation as production
-            resources.
+          - Explain the etymological origin and need to study economics.
+          - Compare Adam Smith, Alfred Marshall, and Lionel Robbins' definitions.
+          - Distinguish positive economics from normative economics.
+          - Contrast microeconomics and macroeconomics.
+          - Classify economic goods and services.
+          - Explain the four factors of production and production function.
         lessons:
-          - id: class11-foundations
-            title: What economics studies
+          - id: class11-origin-of-economics
+            title: "1. Introduction and Origin of Economics"
             resourceType: note
-            resourceId: class11-economic-basics
+            resourceId: class11-origin-of-economics
+            estimatedMinutes: 20
+            description: Etymology of Oikonomia, scarcity and choice, and the three central economic problems.
+          - id: class11-definitions-of-economics
+            title: "2. Major Definitions of Economics"
+            resourceType: note
+            resourceId: class11-definitions-of-economics
+            estimatedMinutes: 30
+            description: Adam Smith (wealth), Alfred Marshall (welfare), Lionel Robbins (scarcity), and superiority of Robbins' definition.
+          - id: class11-positive-normative
+            title: "3. Positive and Normative Economics"
+            resourceType: note
+            resourceId: class11-positive-normative
             estimatedMinutes: 25
-            description: Start with scarcity, choice, opportunity cost, and the basic
-              economic problem.
+            description: What is versus what should be, comparison table, and statement classification exercises.
+          - id: class11-micro-macro
+            title: "4. Microeconomics and Macroeconomics"
+            resourceType: note
+            resourceId: class11-micro-macro
+            estimatedMinutes: 25
+            description: Price theory versus income theory, comparative table, interdependence, and paradox of thrift.
+          - id: class11-goods-and-services
+            title: "5. Goods and Services and Their Classification"
+            resourceType: note
+            resourceId: class11-goods-and-services
+            estimatedMinutes: 25
+            description: Meaning of goods and services, differences, and comprehensive 7-way classification.
+          - id: class11-factors-of-production
+            title: "6. Factors of Production and Production Function"
+            resourceType: note
+            resourceId: class11-factors-of-production
+            estimatedMinutes: 25
+            description: Land, labour, capital, organisation, their rewards, and short-run vs long-run production function.
           - id: class11-foundations-check
             title: Check your foundations
             resourceType: quiz
@@ -39,20 +69,37 @@ curricula:
         unitGroup: "Unit 2: Microeconomics"
         order: 2
         title: "Unit 2.1: Demand, Supply and market Equilibrium"
-        summary: Explain how buyers and sellers interact and how market equilibrium is
-          formed.
-        estimatedMinutes: 100
+        summary: Explain how buyers and sellers interact and how market equilibrium is formed.
+        estimatedMinutes: 120
         outcomes:
           - Explain the laws of demand and supply.
           - Distinguish movement along a curve from a shift of a curve.
-          - Find equilibrium and interpret simple schedules and diagrams.
+          - Find equilibrium and interpret schedules, diagrams, and numerical problems.
         lessons:
-          - id: class11-demand-supply
-            title: Demand, supply, and the market
+          - id: class11-demand-theory
+            title: "1. Theory of Demand"
             resourceType: note
-            resourceId: note-demand-supply
+            resourceId: class11-demand-theory
+            estimatedMinutes: 30
+            description: Effective demand, linear demand equation, Law of Demand, downward slope reasons, and exceptions.
+          - id: class11-supply-theory
+            title: "2. Theory of Supply"
+            resourceType: note
+            resourceId: class11-supply-theory
+            estimatedMinutes: 30
+            description: Stock vs supply, linear supply equation, Law of Supply, upward slope reasons, and exceptions.
+          - id: class11-market-equilibrium
+            title: "3. Market Equilibrium and Price Determination"
+            resourceType: note
+            resourceId: class11-market-equilibrium
+            estimatedMinutes: 30
+            description: Demand and supply interaction, equilibrium price/quantity, shifts, price ceiling, and price floor.
+          - id: class11-equilibrium-numericals
+            title: "4. Market Equilibrium Numerical Problems"
+            resourceType: note
+            resourceId: class11-equilibrium-numericals
             estimatedMinutes: 25
-            description: Learn the core relationships and read a market diagram.
+            description: Step-by-step mathematical solutions for finding Pe, Qe, shortage, surplus, and self-practice problems.
           - id: class11-demand-supply-check
             title: Demand and supply practice
             resourceType: quiz
@@ -63,19 +110,54 @@ curricula:
         unitGroup: "Unit 2: Microeconomics"
         order: 3
         title: "Unit 2.2: Elasticity of Demand and supply"
-        summary: Measure responsiveness of quantity demanded and supplied to price and
-          other factors.
-        estimatedMinutes: 60
+        summary: Measure responsiveness of quantity demanded and supplied to price and other factors.
+        estimatedMinutes: 150
         outcomes:
           - Calculate and interpret price, income, and cross elasticity of demand.
           - Calculate price elasticity of supply and identify its determinants.
         lessons:
-          - id: class11-elasticity-note
-            title: Elasticity of Demand and Supply
+          - id: class11-elasticity-meaning
+            title: "1. Meaning and Types of Elasticity"
             resourceType: note
-            resourceId: class11-elasticity-consumer
+            resourceId: class11-elasticity-meaning
+            estimatedMinutes: 20
+            description: Meaning of elasticity, rubber band analogy, general formula, and classification overview.
+          - id: class11-price-elasticity-degrees
+            title: "2. Price Elasticity of Demand and Its Degrees"
+            resourceType: note
+            resourceId: class11-price-elasticity-degrees
+            estimatedMinutes: 25
+            description: Definition, formula, five degrees of price elasticity, curves, and solved example.
+          - id: class11-income-elasticity
+            title: "3. Income Elasticity of Demand and Its Types"
+            resourceType: note
+            resourceId: class11-income-elasticity
+            estimatedMinutes: 25
+            description: Income elasticity formula, luxury, normal, necessity, and inferior goods classification.
+          - id: class11-cross-elasticity
+            title: "4. Cross Elasticity of Demand and Its Types"
+            resourceType: note
+            resourceId: class11-cross-elasticity
+            estimatedMinutes: 25
+            description: Cross elasticity formula, substitute goods, complementary goods, and numerical illustrations.
+          - id: class11-elasticity-determinants
+            title: "5. Determinants of Price Elasticity of Demand"
+            resourceType: note
+            resourceId: class11-elasticity-determinants
+            estimatedMinutes: 20
+            description: 8 determinants of demand elasticity and practical importance in pricing, taxation, and trade.
+          - id: class11-supply-elasticity
+            title: "6. Price Elasticity of Supply"
+            resourceType: note
+            resourceId: class11-supply-elasticity
+            estimatedMinutes: 25
+            description: Supply elasticity formula, 5 degrees, time horizon, and solved numerical.
+          - id: class11-elasticity-numericals
+            title: "7. Elasticity Numerical Problems and Solutions"
+            resourceType: note
+            resourceId: class11-elasticity-numericals
             estimatedMinutes: 30
-            description: Connect percentage changes in demand and supply with elasticity measurement.
+            description: Step-by-step solutions for percentage method, total outlay, point elasticity, and practice questions.
           - id: class11-elasticity-check
             title: Elasticity check
             resourceType: quiz
@@ -87,35 +169,64 @@ curricula:
         order: 4
         title: "Unit 2.3: Theory of consumer's Behaviour"
         summary: Use cardinal utility ideas to understand consumer choice, diminishing marginal utility, and consumer surplus.
-        estimatedMinutes: 60
+        estimatedMinutes: 140
         outcomes:
           - Explain total and marginal utility.
           - Apply diminishing marginal utility, equi-marginal utility, and consumer surplus.
         lessons:
-          - id: class11-consumer-behavior
-            title: Utility and Consumer Choice
+          - id: class11-consumer-meaning
+            title: "1. Meaning of Consumer and Consumer Behaviour"
             resourceType: note
-            resourceId: class11-elasticity-consumer
+            resourceId: class11-consumer-meaning
+            estimatedMinutes: 20
+            description: 6-dimension framework, consumer types, decision process, and rational economic agent model.
+          - id: class11-utility-concepts
+            title: "2. Concept of Utility and Approaches"
+            resourceType: note
+            resourceId: class11-utility-concepts
+            estimatedMinutes: 25
+            description: Cardinal vs ordinal utility, TU and MU definitions, formulas, and relationship table.
+          - id: class11-law-of-dmu
+            title: "3. Law of Diminishing Marginal Utility"
+            resourceType: note
+            resourceId: class11-law-of-dmu
             estimatedMinutes: 30
-            description: Explore the law of diminishing marginal utility and equi-marginal choice.
+            description: Gossen's First Law, assumptions, schedule, curve, exceptions, criticisms, and applications.
+          - id: class11-law-of-equi-marginal-utility
+            title: "4. Law of Equi-Marginal Utility (Law of Substitution)"
+            resourceType: note
+            resourceId: class11-law-of-equi-marginal-utility
+            estimatedMinutes: 30
+            description: Gossen's Second Law, equilibrium conditions, budget allocation schedule, and significance.
+          - id: class11-consumer-producer-surplus
+            title: "5. Consumer Surplus and Producer Surplus"
+            resourceType: note
+            resourceId: class11-consumer-producer-surplus
+            estimatedMinutes: 25
+            description: CS and PS concepts, market equilibrium welfare diagram, algebraic solutions, and policy significance.
+          - id: class11-consumer-behavior-numericals
+            title: "6. Consumer Behaviour Numerical Problems"
+            resourceType: note
+            resourceId: class11-consumer-behavior-numericals
+            estimatedMinutes: 25
+            description: Step-by-step solutions for DMU schedules, single-good equilibrium, TU functions, and equi-marginal choices.
       - id: class11-u2-4
         unitGroup: "Unit 2: Microeconomics"
         order: 5
         title: "Unit 2.4: Theory of production"
-        summary: Study how firms combine resources, how output changes, and why costs
-          matter.
+        summary: Study how firms combine resources, how output changes, and why costs matter.
         estimatedMinutes: 110
         outcomes:
           - Define production and production function.
           - Distinguish total, average, and marginal product.
           - Explain the law of variable proportions and basic cost measures.
         lessons:
-          - id: class11-production
-            title: From inputs to output
+          - id: class11-production-theory
+            title: Theory of Production
             resourceType: note
-            resourceId: class11-production-and-cost
+            resourceId: class11-production-theory
             estimatedMinutes: 35
-            description: Build a production table and interpret marginal changes.
+            description: Production function, short-run vs long-run, TP/AP/MP schedule, three stages, and returns to scale.
           - id: class11-production-check
             title: Production and cost practice
             resourceType: quiz
@@ -147,13 +258,40 @@ curricula:
           - Explain product, income, and expenditure methods.
           - Avoid common double-counting errors.
         lessons:
-          - id: class11-national-income
-            title: Measuring national income
-            resourceType: note
-            resourceId: class11-national-income
-            estimatedMinutes: 35
-            description: Organise the key aggregates and avoid common double-counting
-              errors.
+                  - id: class11-national-income-concepts
+                    title: National Income Concepts
+                    resourceType: note
+                    resourceId: national-income-concepts
+                    estimatedMinutes: 25
+                    description: Distinguish GDP, GNP, NDP, NNP, National Income, Personal Income,
+                      Disposable Income, and Per Capita Income.
+                  - id: class11-nominal-real-gdp
+                    title: Nominal vs Real GDP & GDP Deflator
+                    resourceType: note
+                    resourceId: nominal-real-gdp-deflator
+                    estimatedMinutes: 20
+                    description: Compare nominal and real GDP, calculate the GDP deflator, and
+                      interpret real GDP growth.
+                  - id: class11-national-income-measurement
+                    title: Measurement of National Income
+                    resourceType: note
+                    resourceId: national-income-measurement
+                    estimatedMinutes: 25
+                    description: Apply the expenditure, income, and product methods and avoid
+                      double-counting errors.
+                  - id: class11-nepal-national-income
+                    title: National Income in the Context of Nepal
+                    resourceType: note
+                    resourceId: nepal-national-income-difficulties
+                    estimatedMinutes: 20
+                    description: Explain the difficulties of measuring national income in Nepal.
+                  - id: class11-national-income-numericals
+                    title: Solved Numerical Illustrations
+                    resourceType: note
+                    resourceId: national-income-numericals
+                    estimatedMinutes: 25
+                    description: Worked examples covering concepts, calculations, and Nepal-specific
+                      scenarios.
       - id: class11-u3-3
         unitGroup: "Unit 3: Macroeconomics"
         order: 8
