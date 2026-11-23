@@ -1,0 +1,104 @@
+# Slide Deck for: National Income in the Context of Nepal
+noteId: nepal-national-income-difficulties
+title: "National Income Measurement in Nepal"
+slidesEnabled: true
+
+slides:
+  - layout: hero
+    title: "National Income in the Context of Nepal"
+    eyebrow: "Unit 3.2 • Macroeconomics"
+    badge: "🇳🇵 Nepal Macroeconomic Realities"
+    points:
+      - "Examine the specific structural, institutional, and statistical difficulties in measuring national income in Nepal."
+      - "Understand why official GDP figures systematically understate the country's actual economic activity."
+
+  - layout: concept
+    title: "Challenge 1: Dominance of Subsistence Farming"
+    eyebrow: "Non-Market Agriculture"
+    badge: "🌾 Structural Constraint"
+    points:
+      - "**The Reality:** A large proportion of rural farmers in Nepal produce paddy, maize, wheat, and livestock solely for family subsistence."
+      - "**The Accounting Problem:** Because these crops are consumed at home and never sold in markets, they have no observable market price."
+      - "**Statistical Consequence:** Economists must guess (impute) values, leading to widespread underestimation or errors."
+    note: "Subsistence farming represents real economic output but lacks a cash transaction trail."
+
+  - layout: concept
+    title: "Challenge 2: The Massive Informal Economy"
+    eyebrow: "Unregistered Economic Activity"
+    badge: "🏢 Unrecorded Sector"
+    points:
+      - "**Size:** Over 60–70% of non-agricultural employment in Nepal operates in the informal sector."
+      - "**Examples:** Street vendors, local tea shops, small construction labourers, home carpenters, and unorganized transport operators."
+      - "**Accounting Problem:** Informal workers maintain no accounting books, file no tax returns, and operate entirely outside official surveys."
+    note: "A significant share of Nepal's domestic value addition goes unrecorded by the National Statistics Office."
+
+  - layout: concept
+    title: "Challenge 3: Barter Trade & Parma Labour"
+    eyebrow: "Non-Monetized Transactions"
+    badge: "🤝 Non-Cash Economy"
+    points:
+      - "**Rural Barter:** In remote Himalayan and Terai communities, goods and grains are still frequently exchanged directly without cash."
+      - "**The Parma System:** Traditional community reciprocal labour exchange where farmers assist each other during planting and harvesting without wages."
+      - "**Statistical Consequence:** Since zero currency changes hands, standard monetary metrics capture none of this productive activity."
+
+  - layout: concept
+    title: "Challenge 4: Remittance Measurement & Hundi"
+    eyebrow: "Foreign Inflows"
+    badge: "✈️ Remittance Dynamics"
+    points:
+      - "**Massive Inflow:** Remittances from Nepali workers abroad account for nearly 25–30% of Nepal's GDP."
+      - "**The Hundi Problem:** A significant portion of money sent home enters through informal channels (*Hundi*), evading central bank records."
+      - "**Conceptual Trap:** Remittances are current transfer payments (private international transfers), not domestic factor income, requiring careful accounting separation."
+
+  - layout: concept
+    title: "Challenge 5: Geographical & Statistical Constraints"
+    eyebrow: "Topography & Administrative Capacity"
+    badge: "🏔️ Topographical Obstacles"
+    points:
+      - "**Rugged Geography:** Nepal's mountain terrain makes regular nationwide surveys costly, slow, and logistically daunting."
+      - "**Lack of Qualified Enumerators:** The National Statistics Office faces shortages of trained field economists and localized surveying tools."
+      - "**Delayed Census Data:** By the time agricultural and industrial surveys are published, economic conditions have already shifted."
+
+  - layout: concept
+    title: "Challenge 6: Occupational Multiplicity & Unpaid Care"
+    eyebrow: "Socioeconomic Realities"
+    badge: "👩‍🌾 Multi-Tasking Economy"
+    points:
+      - "**Lack of Specialization:** A rural Nepali citizen may simultaneously be a seasonal farmer, part-time carpenter, and small shopkeeper."
+      - "**Income Method Breakdown:** Tracking factor payments is chaotic when one individual earns mixed income across multiple informal roles."
+      - "**Unpaid Household Work:** Millions of women perform arduous farm and domestic labour (fetching water, firewood, caregiving) that is assigned zero value in GDP."
+
+  - layout: table
+    title: "Nepal Difficulties vs. Statistical Impacts"
+    eyebrow: "Quick Diagnostic Matrix"
+    badge: "📊 Impact Summary"
+    table:
+      headers: ["Difficulty in Nepal", "Root Cause", "Distortion in National Accounts"]
+      rows:
+        - ["**Subsistence Farming**", "Production for own consumption", "Food output significantly understated"]
+        - ["**Informal Sector**", "No financial records or tax registration", "Huge volume of services/goods unrecorded"]
+        - ["**Barter & Parma**", "Non-monetized exchanges", "Completely missing from GDP accounts"]
+        - ["**Hundi Remittances**", "Informal financial channels", "Distorts external balance and flow records"]
+        - ["**Mountain Topography**", "Costly travel to remote districts", "Infrequent and outdated data updates"]
+        - ["**Fear of Taxation**", "Reluctance to disclose income to IRD", "Factor incomes deliberately under-reported"]
+    note: "All these factors combine to make Nepal's official GDP an underestimation of actual economic activity."
+
+  - layout: concept
+    title: "Suggested Reforms for Nepal"
+    eyebrow: "Pathways to Accurate National Accounts"
+    badge: "🚀 Policy Solutions"
+    points:
+      - "**Digital Tax Invoicing:** Expanding PAN and real-time electronic billing to integrate small retail shops into official accounts."
+      - "**Satellite Agriculture Imputation:** Utilizing satellite crop-monitoring and drone surveys to estimate subsistence farm output accurately."
+      - "**Formalizing Remittances:** Lowering bank transfer fees and providing incentives to eliminate informal *Hundi* transfers."
+      - "**Empowering Local Palikas:** Equipping municipal governments with localized economic data-collection units."
+
+  - layout: recap
+    title: "Lesson 4 Summary"
+    eyebrow: "High-Yield Exam Points"
+    badge: "🎓 Nepal Context Mastery"
+    points:
+      - "Official GDP in Nepal understates real activity due to subsistence farming, barter, and the informal sector."
+      - "Remittance scale (25-30% of GDP) requires strict separation between transfers and domestic production."
+      - "Geographical barriers and lack of bookkeeping create severe statistical hurdles."
+      - "Modernizing through digital billing and municipal data collection is essential."

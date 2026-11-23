@@ -4,7 +4,7 @@ unitId: class11-u3-2
 title: "Measurement of National Income"
 summary: "Master the three measurement approaches: Product (Value-Added) Method, Income Method, and Expenditure Method, including items included, items excluded, the circular flow proof of equivalence, and inventory mechanics."
 date: 2026-10-01
-slidesEnabled: false
+slidesEnabled: true
 slideControls:
   mode: auto
   maxPoints: 4

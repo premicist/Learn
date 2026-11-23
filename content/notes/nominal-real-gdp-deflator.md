@@ -4,7 +4,7 @@ unitId: class11-u3-2
 title: "Nominal vs Real GDP & GDP Deflator"
 summary: "Understand the vital difference between nominal and real GDP, calculate the GDP deflator, compare CPI with GDP deflator, and analyze why GDP is not an adequate measure of human welfare."
 date: 2026-10-01
-slidesEnabled: false
+slidesEnabled: true
 slideControls:
   mode: auto
   maxPoints: 4

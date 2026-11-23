@@ -4,7 +4,7 @@ unitId: class11-u3-2
 title: "National Income in the Context of Nepal"
 summary: "Examine the specific structural and statistical challenges of measuring national income in Nepal, including the informal sector, subsistence farming, remittances, and barter trade."
 date: 2026-10-01
-slidesEnabled: false
+slidesEnabled: true
 slideControls:
   mode: auto
   maxPoints: 4

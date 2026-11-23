@@ -1,0 +1,104 @@
+# Slide Deck for: National Income Concepts
+noteId: national-income-concepts
+title: "National Income Concepts & Aggregates"
+slidesEnabled: true
+
+slides:
+  - layout: hero
+    title: "National Income Concepts & Aggregates"
+    eyebrow: "Unit 3.2 • Macroeconomics"
+    badge: "📘 Chapter Foundation"
+    points:
+      - "Master the core aggregates: GDP, GNP, NDP, NNP, National Income, Personal Income, Disposable Income, and Per Capita Income."
+      - "Understand the three foundational distinctions governing all national income accounting."
+
+  - layout: concept
+    title: "Stocks vs. Flows: The Water Tank Analogy"
+    eyebrow: "Time Dimension in Macroeconomics"
+    badge: "💡 Core Concept"
+    points:
+      - "**Stock:** A quantity measured at a *particular point in time* with no time dimension (e.g. water stored in a tank at 5:00 PM)."
+      - "**Flow:** A quantity measured over a *specified period of time* (e.g. water flowing from the tap per minute)."
+      - "**Economic Application:** Capital stock, wealth, and inventories are **stocks**; GDP, investment, and depreciation are **flows**."
+    note: "Statements about income or production are meaningless without specifying the time period (per month, per year)."
+
+  - layout: concept
+    title: "Final Goods vs. Intermediate Goods"
+    eyebrow: "The Principle of Economic End-Use"
+    badge: "📌 Golden Rule"
+    points:
+      - "**The End-Use Rule:** It is not in the physical nature of the good, but in the *economic nature of its end use* that makes it final or intermediate."
+      - "**Tea Leaves at Home:** Purchased by a household for domestic consumption $\\to$ **Final Consumer Good**."
+      - "**Tea Leaves in a Restaurant:** Purchased by a tea stall or cafe to prepare and sell cups of tea $\\to$ **Intermediate Input**."
+    note: "Counting intermediate goods separately causes the error of double-counting."
+
+  - layout: formula
+    title: "Depreciation: Capital Consumption Allowance"
+    eyebrow: "Gross vs. Net Production"
+    badge: "⚙️ Capital Replacement"
+    formula: "\\text{Annual Depreciation} = \\frac{\\text{Original Cost of Capital Asset}}{\\text{Expected Useful Lifespan (Years)}}"
+    points:
+      - "**Meaning:** The annual loss in value of fixed capital assets due to normal wear and tear, accidental damage, and obsolescence."
+      - "**Gross vs. Net Rule:** $\\text{Net} = \\text{Gross} - \\text{Depreciation}$."
+      - "**Example:** A Rs. 2,000,000 loom lasting 20 years incurs an annual depreciation allowance of Rs. 100,000."
+    note: "Depreciation does not include unexpected damage from natural calamities or wars."
+
+  - layout: formula
+    title: "Domestic (GDP) vs. National (GNP)"
+    eyebrow: "Geographical Territory vs. Residents"
+    badge: "🌐 Territorial Boundary"
+    formula: "GNP = GDP + NFIA"
+    points:
+      - "**Gross Domestic Product ($GDP$):** Final output produced *within national territory*, regardless of who owns the factors."
+      - "**Gross National Product ($GNP$):** Final output produced by *normal permanent residents*, regardless of location."
+      - "**NFIA (Net Factor Income from Abroad):** Factor income received from abroad minus factor income paid abroad."
+    note: "For Nepal, remittance earnings by citizens abroad make GNP a crucial indicator of total resident earning power."
+
+  - layout: formula
+    title: "Market Price to Factor Cost (National Income)"
+    eyebrow: "Removing Taxes & Adding Subsidies"
+    badge: "🏛️ True Factor Earnings"
+    formula: "NNP_{FC} = NNP_{MP} - \\text{Net Indirect Taxes} = NNP_{MP} - (\\text{Indirect Taxes} - \\text{Subsidies})"
+    points:
+      - "**Market Price ($MP$):** Price paid by buyers at the counter; includes indirect business taxes (VAT, excise) and reflects subsidies."
+      - "**Factor Cost ($FC$):** True revenue received by the factors of production (land, labour, capital, entrepreneurship)."
+      - "**National Income ($NI$):** Technically defined as **Net National Product at Factor Cost ($NNP_{FC}$)**."
+
+  - layout: formula
+    title: "Personal Income & Disposable Income"
+    eyebrow: "Household Purchasing Power"
+    badge: "💰 Pocket Money of Households"
+    formula: "DI = PI - \\text{Personal Direct Taxes} = C + S"
+    points:
+      - "**Personal Income ($PI$):** Income actually received by households before income taxes."
+      - "$PI = NI - \\text{Undistributed Profits} - \\text{Corporate Tax} - \\text{Social Security} + \\text{Transfer Payments}$."
+      - "**Disposable Income ($DI$):** Net take-home spending power left with households after direct taxes; divided between **Consumption ($C$)** and **Saving ($S$)**."
+    note: "Transfer payments (pensions, student scholarships) are added because households receive them without providing factor services."
+
+  - layout: table
+    title: "Master National Income Aggregates Matrix"
+    eyebrow: "8-Way Classification Matrix"
+    badge: "📊 Aggregates Summary"
+    table:
+      headers: ["Aggregate", "Scope", "Depreciation?", "Boundary", "Valuation"]
+      rows:
+        - ["**GDP_MP**", "Output within borders", "Included (Gross)", "Domestic", "Market Price"]
+        - ["**GNP_MP**", "Output by residents", "Included (Gross)", "National", "Market Price"]
+        - ["**NDP_MP**", "Domestic net output", "Excluded (Net)", "Domestic", "Market Price"]
+        - ["**NNP_MP**", "Residents' net output", "Excluded (Net)", "National", "Market Price"]
+        - ["**NNP_FC (NI)**", "True factor rewards", "Excluded (Net)", "National", "Factor Cost"]
+        - ["**PI**", "Household receipts", "N/A", "Household", "Pre-tax"]
+        - ["**DI**", "Household net spending", "N/A", "Household", "Post-tax"]
+        - ["**PCI**", "Average per person", "Matches aggregate", "National", "Per capita"]
+    note: "National Income strictly refers to NNP at Factor Cost (NNP_FC)."
+
+  - layout: recap
+    title: "Unit 3.2.1 Key Takeaways"
+    eyebrow: "Rapid Exam Revision"
+    badge: "🎓 Chapter Mastery"
+    points:
+      - "**Gross $\\to$ Net:** Subtract Depreciation."
+      - "**Domestic $\\to$ National:** Add Net Factor Income from Abroad (NFIA)."
+      - "**Market Price $\\to$ Factor Cost:** Subtract Net Indirect Taxes (Taxes − Subsidies)."
+      - "**National Income $\\to$ Personal Income:** Subtract retained corporate earnings, add Transfer Payments."
+      - "**Personal Income $\\to$ Disposable Income:** Deduct personal direct income taxes ($DI = C + S$)."

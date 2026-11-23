@@ -1,0 +1,100 @@
+# Slide Deck for: Nominal vs Real GDP & GDP Deflator
+noteId: nominal-real-gdp-deflator
+title: "Nominal vs Real GDP & GDP Deflator"
+slidesEnabled: true
+
+slides:
+  - layout: hero
+    title: "Nominal vs Real GDP & GDP Deflator"
+    eyebrow: "Unit 3.2 • Macroeconomics"
+    badge: "📈 Output vs Price Illusion"
+    points:
+      - "Understand why higher nominal GDP can disguise falling living standards."
+      - "Master real GDP, the GDP deflator, and why GDP alone is not a sufficient indicator of welfare."
+
+  - layout: concept
+    title: "The Problem of Price Changes"
+    eyebrow: "Is More Money More Output?"
+    badge: "💡 The Core Dilemma"
+    points:
+      - "If an economy's GDP doubles from Rs. 1,000 crore to Rs. 2,000 crore, did production double?"
+      - "**Two Possibilities:** (1) The country produced twice as many goods; or (2) Production stayed constant while all prices doubled."
+      - "**The Danger:** Valuing output at current market prices mixes the effect of real physical production with the effect of inflation."
+    note: "To compare performance across years, we must separate volume changes from price inflation."
+
+  - layout: formula
+    title: "Nominal GDP vs. Real GDP"
+    eyebrow: "Current Prices vs. Constant Prices"
+    badge: "📐 Mathematical Definitions"
+    formula: "Real\\ GDP_t = \\sum (P_0 \\times Q_t) \\quad \\text{vs.} \\quad Nominal\\ GDP_t = \\sum (P_t \\times Q_t)"
+    points:
+      - "**Nominal GDP ($P_t \\times Q_t$):** Current output evaluated at *current-year prevailing prices*; affected by inflation."
+      - "**Real GDP ($P_0 \\times Q_t$):** Current output evaluated at *constant base-year prices*; isolates physical production."
+      - "**Base Year ($P_0$):** A normal benchmark year free from extreme natural disasters or hyperinflation."
+    note: "In the base year, Nominal GDP always equals Real GDP."
+
+  - layout: formula
+    title: "The GDP Deflator: Economy-Wide Price Index"
+    eyebrow: "Measuring Price Level Movement"
+    badge: "📊 Price Deflator"
+    formula: "GDP\\ Deflator = \\frac{Nominal\\ GDP}{Real\\ GDP} \\times 100"
+    points:
+      - "**Deflator = 100:** Prices are unchanged from the base year."
+      - "**Deflator > 100:** General price level has increased (inflation). A deflator of 145 means prices rose by $45\\%$."
+      - "**Deflator < 100:** General price level has fallen (deflation)."
+      - "**Real Growth Rate:** $\\frac{Real\\ GDP_t - Real\\ GDP_{t-1}}{Real\\ GDP_{t-1}} \\times 100$."
+    note: "Unlike the CPI, the GDP Deflator covers all domestically produced goods and services."
+
+  - layout: table
+    title: "Comparison: GDP Deflator vs. Consumer Price Index (CPI)"
+    eyebrow: "Index Distinctions"
+    badge: "⚖️ Key Comparative Table"
+    table:
+      headers: ["Feature", "GDP Deflator", "Consumer Price Index (CPI)"]
+      rows:
+        - ["**Coverage**", "All final goods & services produced domestically", "Fixed representative basket of consumer items"]
+        - ["**Imported Goods**", "**Excluded** (only domestic output)", "**Included** (e.g., imported fuel, electronics)"]
+        - ["**Capital & Govt Goods**", "**Included** (machinery, military, roads)", "**Excluded** (only household consumer goods)"]
+        - ["**Weighting System**", "**Changing weights** based on current output", "**Fixed weights** based on base-year survey"]
+    note: "Both are essential: CPI tracks household cost of living; GDP Deflator tracks economy-wide inflation."
+
+  - layout: concept
+    title: "GDP and Welfare: Limitation 1 — Inequality"
+    eyebrow: "Why GDP Fails to Measure Wellbeing"
+    badge: "⚠️ Distribution Paradox"
+    points:
+      - "**Income Concentration:** A rise in GDP can occur while the vast majority of citizens become poorer."
+      - "**Year 1 Baseline:** 100 citizens earn Rs. 10 each $\\to \\mathbf{GDP = Rs.\\ 1,000}$."
+      - "**Year 2 Inequality:** 90 citizens earn Rs. 9 each (10% drop); 10 rich citizens earn Rs. 20 each $\\to \\mathbf{GDP = Rs.\\ 1,010}$."
+      - "**Result:** GDP rose by Rs. 10, but **90% of the population became worse off**!"
+    note: "GDP measures the size of the national pie, but says nothing about how it is sliced."
+
+  - layout: concept
+    title: "GDP and Welfare: Limitations 2 & 3"
+    eyebrow: "Non-Market Trade & Pollution"
+    badge: "⚠️ Uncounted Realities"
+    points:
+      - "**Non-Monetary Exchanges:** Housework, childcare, subsistence farming, and rural labour exchange (*Parma*) add massive welfare but contribute Rs. 0 to GDP."
+      - "**Negative Externalities:** An oil refinery's output increases GDP, but the toxic effluent polluting local rivers and destroying fishermen's livelihoods is ignored."
+      - "**Result:** GDP overstates true welfare by ignoring environmental damage and understates welfare by ignoring unpaid care."
+
+  - layout: exam
+    title: "Worked Numerical: Nominal vs. Real Output"
+    eyebrow: "Exam Calculation"
+    badge: "🎯 Solved Board Problem"
+    points:
+      - "**Data:** Base year: 1,000 quintals at Rs. 100. Current year: 1,100 quintals at Rs. 110."
+      - "**1. Nominal GDP:** $1,100 \\times 110 = \\mathbf{Rs.\\ 121,000}$ (21% rise)."
+      - "**2. Real GDP (at base price):** $1,100 \\times 100 = \\mathbf{Rs.\\ 110,000}$ (10% real growth)."
+      - "**3. GDP Deflator:** $\\frac{121,000}{110,000} \\times 100 = \\mathbf{110}$ (10% price inflation)."
+      - "**Interpretation:** Output grew by only 10%; the remaining 11% nominal gain was price inflation."
+
+  - layout: recap
+    title: "Lesson 2 Summary"
+    eyebrow: "Core Concepts to Remember"
+    badge: "🎓 Key Takeaways"
+    points:
+      - "Nominal GDP mixes production and inflation; Real GDP isolates physical volume."
+      - "Real GDP is the definitive measure for tracking genuine economic progress."
+      - "GDP Deflator = $(Nominal / Real) \\times 100$; reflects general price level change."
+      - "GDP does not equal welfare due to income inequality, non-market work, and pollution."

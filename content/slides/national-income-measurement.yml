@@ -1,0 +1,106 @@
+# Slide Deck for: Measurement of National Income
+noteId: national-income-measurement
+title: "Measurement of National Income"
+slidesEnabled: true
+
+slides:
+  - layout: hero
+    title: "Measurement of National Income"
+    eyebrow: "Unit 3.2 • Macroeconomics"
+    badge: "🏭 Three Measurement Approaches"
+    points:
+      - "Master the three methods of calculating national income: Product (Value-Added), Income, and Expenditure."
+      - "Understand the circular flow equivalence proof and avoid double-counting pitfalls."
+
+  - layout: concept
+    title: "The Triple-Equivalence Identity"
+    eyebrow: "Why All Three Methods Yield the Same Result"
+    badge: "🔄 Circular Flow Model"
+    points:
+      - "In an economy, every rupee spent on final goods becomes sales revenue for firms, which is distributed as factor income to households."
+      - "**Point A (Spending Flow):** Total spending received by firms $\\to$ **Expenditure Method**."
+      - "**Point B (Production Flow):** Total net value created across all industries $\\to$ **Product / Value-Added Method**."
+      - "**Point C (Factor Payment Flow):** Total income earned by factors ($W + P + In + R$) $\\to$ **Income Method**."
+    note: "Output Produced ≡ Factor Income Generated ≡ Final Expenditure Incurred."
+
+  - layout: formula
+    title: "Method 1: Product / Value-Added Method"
+    eyebrow: "Output Perspective"
+    badge: "🌾 Net Industry Contribution"
+    formula: "\\text{Gross Value Added (GVA)} = \\text{Value of Output} - \\text{Intermediate Consumption}"
+    points:
+      - "**Value of Output:** $\\text{Sales} + \\Delta \\text{Stock (Change in Inventories)}$."
+      - "**Intermediate Consumption:** Cost of raw materials, power, and fuel completely used up in production."
+      - "**Avoiding Double-Counting:** Adding intermediate purchases counts inputs multiple times; summing value added counts only the net new value."
+    note: "GDP = Sum of GVA of all primary, secondary, and tertiary firms in the country."
+
+  - layout: concept
+    title: "Inventory Mechanics: Unsold Stock as Investment"
+    eyebrow: "Planned vs. Unplanned Inventory"
+    badge: "📦 Inventory Management"
+    points:
+      - "**Change in Inventory:** $\\Delta \\text{Stock} = \\text{Production of Year} - \\text{Sales of Year}$."
+      - "**The Shirt Factory Example:** A firm produces 1,000 shirts but sells only 600 shirts due to weak demand."
+      - "**Unplanned Accumulation:** The 400 unsold shirts represent unplanned inventory investment and are counted in current year's GDP."
+      - "**Current Production Counted:** Even if goods remain in warehouse inventories, they reflect current economic activity."
+    note: "Unsold output must be included so that GDP reflects total current production, not just sales."
+
+  - layout: formula
+    title: "Method 2: The Income Method"
+    eyebrow: "Factor Earnings Perspective"
+    badge: "💼 Distribution of Income"
+    formula: "NDP_{FC} = \\text{Compensation of Employees} + \\text{Operating Surplus} + \\text{Mixed Income}"
+    points:
+      - "**1. Compensation of Employees (COE):** Wages, salaries, allowances, and social security contributions."
+      - "**2. Operating Surplus:** Rent ($R$) + Net Interest ($In$) + Profits ($P$)."
+      - "**3. Mixed Income:** Earnings of self-employed individuals (farmers, doctors, shopkeepers) where wages and profits are combined."
+      - "**To get National Income ($NNP_{FC}$):** Add Net Factor Income from Abroad ($NFIA$)."
+
+  - layout: formula
+    title: "Method 3: The Expenditure Method"
+    eyebrow: "Demand Perspective"
+    badge: "🛒 Final Spending"
+    formula: "GDP_{MP} = C + I + G + (X - M)"
+    points:
+      - "**C (Private Consumption):** Household spending on goods, clothing, food, and services."
+      - "**I (Gross Investment):** Business machinery + residential construction + inventory change."
+      - "**G (Government Final Spending):** Public administration, schools, hospitals, and defence."
+      - "**X − M (Net Exports):** Exports ($X$) minus Imports ($M$)."
+    note: "Convert to NNP_FC by subtracting depreciation, subtracting indirect taxes, and adding subsidies & NFIA."
+
+  - layout: table
+    title: "Mathematical Proof of Equivalence (2-Firm Model)"
+    eyebrow: "Concrete Closed Economy"
+    badge: "⚖️ Three-Method Proof"
+    table:
+      headers: ["Method", "Firm A (Cotton Farmer)", "Firm B (Textile Mill)", "Total Economy"]
+      rows:
+        - ["**Product Method**", "Output: 50 − Input: 0 = **50**", "Output: 200 − Input: 50 = **150**", "**GDP = Rs. 200**"]
+        - ["**Expenditure Method**", "Intermediate: Rs. 0", "Final cloth sold to consumers: **200**", "**GDP = Rs. 200**"]
+        - ["**Income Method**", "Wages: 20 + Profit: 30 = **50**", "Wages: 60 + Profit: 90 = **150**", "**GDP = Rs. 200**"]
+    note: "All three methods yield the exact same GDP (Rs. 200) without discrepancies."
+
+  - layout: table
+    title: "Precautions: What to Include and Exclude"
+    eyebrow: "Exam Rules & Traps"
+    badge: "🚫 Inclusions & Exclusions"
+    table:
+      headers: ["Item", "Status", "Economic Reason"]
+      rows:
+        - ["**Intermediate Goods**", "EXCLUDE", "Already embodied in the price of the final good (avoids double-counting)"]
+        - ["**Second-Hand Goods**", "EXCLUDE", "Already counted in the year of their original production"]
+        - ["**Transfer Payments**", "EXCLUDE", "Unilateral payments (pensions, gifts) with no factor service exchanged"]
+        - ["**Own-Account Farming**", "INCLUDE (Imputed)", "Represents genuine physical output that adds to national supply"]
+        - ["**Change in Inventories**", "INCLUDE", "Part of current year's production even if unsold"]
+    note: "Commission earned on second-hand sales is INCLUDED because it represents a current service."
+
+  - layout: recap
+    title: "Lesson 3 Summary"
+    eyebrow: "Core Principles of Measurement"
+    badge: "🎓 Chapter Review"
+    points:
+      - "Value-Added = Value of Output − Intermediate Consumption."
+      - "Income Method = COE + Rent + Interest + Profit + Mixed Income."
+      - "Expenditure Method = $C + I + G + (X - M)$."
+      - "Never count transfer payments, used goods, or intermediate goods."
+      - "Unsold inventories count as current-year investment."

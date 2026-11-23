@@ -4,7 +4,7 @@ unitId: class11-u3-2
 title: "National Income Concepts"
 summary: "Distinguish GDP, GNP, NDP, NNP, National Income, Personal Income, Disposable Income, and Per Capita Income with step-by-step formulas, relationship flowcharts, and exam tables."
 date: 2026-10-01
-slidesEnabled: false
+slidesEnabled: true
 slideControls:
   mode: auto
   maxPoints: 4

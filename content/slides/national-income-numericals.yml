@@ -1,0 +1,105 @@
+# Slide Deck for: Solved Numerical Illustrations
+noteId: national-income-numericals
+title: "National Income Numerical Solutions"
+slidesEnabled: true
+
+slides:
+  - layout: hero
+    title: "National Income Numerical Solutions"
+    eyebrow: "Unit 3.2 • Macroeconomics"
+    badge: "🔢 Complete Calculation Toolkit"
+    points:
+      - "Master step-by-step solutions for aggregate conversions, GDP deflator, value-added stages, and comprehensive 8-mark board exam problems."
+      - "Learn the exact presentation method required to score full marks in NEB exams."
+
+  - layout: formula
+    title: "The Master Conversion Formula Sheet"
+    eyebrow: "Memory Rules for Problem Solving"
+    badge: "📐 Golden Formula Sheet"
+    formula: "GNP = GDP + NFIA \\quad | \\quad NNP = GNP - D \\quad | \\quad NNP_{FC} = NNP_{MP} - NIT"
+    points:
+      - "**Gross $\\leftrightarrow$ Net:** Add or subtract **Depreciation ($D$)**."
+      - "**Domestic $\\leftrightarrow$ National:** Add or subtract **Net Factor Income from Abroad ($NFIA$)**."
+      - "**Market Price $\\leftrightarrow$ Factor Cost:** Subtract **Net Indirect Taxes** ($NIT = \\text{Taxes} - \\text{Subsidies}$)."
+      - "**Personal to Disposable Income:** $DI = PI - \\text{Personal Direct Taxes}$."
+    note: "Always write the formula first before substituting numbers!"
+
+  - layout: exam
+    title: "Problem 1: Core Aggregate Conversions"
+    eyebrow: "Step-by-Step Transition"
+    badge: "🎯 Solved Example 1"
+    points:
+      - "**Given:** $GDP_{MP} = 1,000$, $NFIA = 50$, Depreciation = $100$, Indirect Taxes = $80$, Subsidies = $20$ (Rs. crore)."
+      - "**1. GNP_MP:** $GDP + NFIA = 1,000 + 50 = \\mathbf{Rs.\\ 1,050\\text{ crore}}$."
+      - "**2. NNP_MP:** $GNP - D = 1,050 - 100 = \\mathbf{Rs.\\ 950\\text{ crore}}$."
+      - "**3. NIT:** $\\text{Taxes} - \\text{Subsidies} = 80 - 20 = \\text{Rs. 60 crore}$."
+      - "**4. National Income (NNP_FC):** $NNP_{MP} - NIT = 950 - 60 = \\mathbf{Rs.\\ 890\\text{ crore}}$."
+
+  - layout: exam
+    title: "Problem 2: Personal & Disposable Income"
+    eyebrow: "Household Deductions"
+    badge: "🎯 Solved Example 2"
+    points:
+      - "**Given:** $NI = 890$, Transfers = $70$, Undistributed Profits = $25$, Corporate Tax = $30$, Social Security = $15$, Direct Tax = $90$ (Rs. crore)."
+      - "**1. Personal Income (PI):** $PI = NI + \\text{Transfers} - (\\text{Undistributed} + \\text{Corp Tax} + \\text{Social Security})$."
+      - "**PI Calculation:** $PI = 890 + 70 - (25 + 30 + 15) = 960 - 70 = \\mathbf{Rs.\\ 890\\text{ crore}}$."
+      - "**2. Disposable Income (DI):** $DI = PI - \\text{Direct Taxes} = 890 - 90 = \\mathbf{Rs.\\ 800\\text{ crore}}$."
+
+  - layout: table
+    title: "Problem 3: Value-Added Across Production Chain"
+    eyebrow: "Avoiding Double-Counting"
+    badge: "🎯 Solved Example 3"
+    table:
+      headers: ["Stage", "Producer", "Value of Output", "Intermediate Cost", "Value Added"]
+      rows:
+        - ["Stage 1", "Farmer (Wheat)", "Rs. 400", "Rs. 0", "Rs. 400"]
+        - ["Stage 2", "Miller (Flour)", "Rs. 650", "Rs. 400", "Rs. 250"]
+        - ["Stage 3", "Baker (Bread)", "Rs. 950", "Rs. 650", "Rs. 300"]
+        - ["**Total Economy**", "—", "**Rs. 2,000**", "**Rs. 1,050**", "**GDP = Rs. 950**"]
+    note: "Notice: Sum of Value Added (Rs. 950) exactly equals the final price of bread."
+
+  - layout: exam
+    title: "Problem 4: 'Raju the Barber' Micro-Economy"
+    eyebrow: "Real-World Micro Account"
+    badge: "💈 Daily Economy Problem"
+    points:
+      - "**Scenario:** Raju collects Rs. 500 from haircuts; scissors depreciate by Rs. 50; pays sales tax Rs. 30; retains Rs. 220; takes home Rs. 200; pays Rs. 20 income tax."
+      - "**1. GDP Contribution:** Total service revenue = **Rs. 500**."
+      - "**2. NNP at Market Price:** $GDP - D = 500 - 50 = \\mathbf{Rs.\\ 450}$."
+      - "**3. NNP at Factor Cost (NI):** $NNP_{MP} - \\text{Sales Tax} = 450 - 30 = \\mathbf{Rs.\\ 420}$."
+      - "**4. Personal Income:** $420 - \\text{Retained Profits (220)} = \\mathbf{Rs.\\ 200}$."
+      - "**5. Disposable Income:** $PI - \\text{Income Tax} = 200 - 20 = \\mathbf{Rs.\\ 180}$."
+
+  - layout: exam
+    title: "Problem 5: Price Deflator & Deflation Test"
+    eyebrow: "Price Level Evaluation"
+    badge: "🎯 Deflator Analysis"
+    points:
+      - "**Given:** Nominal GNP = Rs. 2,500 crore. Real GNP (at constant base prices) = Rs. 3,000 crore."
+      - "**Calculation:** $\\text{GNP Deflator} = \\frac{Nominal}{Real} \\times 100 = \\frac{2,500}{3,000} \\times 100 = \\mathbf{83.33\\%}$."
+      - "**Price Level Interpretation:** Because deflator $< 100$, the economy experienced **deflation**."
+      - "**Inflation Rate:** $83.33\\% - 100\\% = \\mathbf{-16.67\\%}$ (Prices fell by $16.67\\%$ since base year)."
+
+  - layout: exam
+    title: "Problem 6: Comprehensive 8-Mark Mixed Question"
+    eyebrow: "Typical NEB Board Exam Question"
+    badge: "🏆 8-Mark Question"
+    points:
+      - "**Given:** $GDP_{MP} = 2,000$, Factor Received = $120$, Factor Paid = $60$, $D = 180$, Indirect Taxes = $140$, Subsidies = $40$, Transfers = $100$, Retained = $80$, Personal Tax = $120$, Pop = $5$ crore."
+      - "**1. NFIA:** $120 - 60 = \\mathbf{Rs.\\ 60\\text{ crore}}$."
+      - "**2. GNP_MP:** $2,000 + 60 = \\mathbf{Rs.\\ 2,060\\text{ crore}}$."
+      - "**3. National Income (NNP_FC):** $2,060 - 180 - (140 - 40) = \\mathbf{Rs.\\ 1,780\\text{ crore}}$."
+      - "**4. Personal Income:** $1,780 + 100 - 80 = \\mathbf{Rs.\\ 1,800\\text{ crore}}$."
+      - "**5. Disposable Income:** $1,800 - 120 = \\mathbf{Rs.\\ 1,680\\text{ crore}}$."
+      - "**6. Per Capita Income:** $\\frac{1,780}{5} = \\mathbf{Rs.\\ 356\\text{ per person}}$."
+
+  - layout: recap
+    title: "Exam Golden Rules for Numericals"
+    eyebrow: "Score Maximum Marks"
+    badge: "🎓 Perfect Exam Score"
+    points:
+      - "Always write down the formula clearly before substituting figures."
+      - "State the units explicitly (e.g. Rs. crore, %, utils)."
+      - "Remember: $\\text{Net Indirect Taxes} = \\text{Indirect Taxes} - \\text{Subsidies}$."
+      - "$NFIA$ can be negative if factor income paid abroad exceeds factor income received."
+      - "Check your answer: $DI$ must always be less than or equal to $PI$!"

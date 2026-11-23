@@ -4,7 +4,7 @@ unitId: class11-u3-2
 title: "Solved Numerical Illustrations"
 summary: "Step-by-step solutions to national income numerical problems covering aggregate conversions, personal and disposable income, GDP deflator, value-added, and 8-mark mixed board exam problems."
 date: 2026-10-01
-slidesEnabled: false
+slidesEnabled: true
 slideControls:
   mode: auto
   maxPoints: 4
