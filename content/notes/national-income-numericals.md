@@ -99,23 +99,50 @@ A farmer sells wheat to a flour miller for Rs. 400. The miller produces flour an
 
 ---
 
-## 5. Problem 4: Expenditure Method GDP
+## 5. Problem 4: The Barber Micro-Economy ("Raju the Barber")
 
-**Given Data:**
-- Private Consumption Expenditure ($C$) = Rs. 750 crore
-- Gross Domestic Investment ($I$) = Rs. 200 crore
-- Government Final Spending ($G$) = Rs. 150 crore
-- Exports ($X$) = Rs. 100 crore
-- Imports ($M$) = Rs. 130 crore
+**Problem:**  
+In a single day, Raju the barber collects Rs. 500 from haircuts. Over the day, his haircutting scissors and equipment depreciate by Rs. 50. Of the remaining Rs. 450, Raju pays sales tax of Rs. 30, takes home Rs. 200 to his household, and retains Rs. 220 in the shop for purchasing new equipment. From his take-home income, he pays Rs. 20 as personal income tax.
 
-**Calculate GDP at Market Price:**
+Based on this information, calculate Raju's contribution to:
+1. Gross Domestic Product ($GDP$)
+2. Net National Product at Market Price ($NNP_{MP}$)
+3. Net National Product at Factor Cost ($NNP_{FC}$ or National Income)
+4. Personal Income ($PI$)
+5. Personal Disposable Income ($DI$)
 
-$$GDP_{MP} = C + I + G + (X - M)$$
-$$GDP_{MP} = 750 + 200 + 150 + (100 - 130) = 1,100 + (-30) = \text{Rs. 1,070 crore}$$
+**Solution:**
+
+1. **$GDP$:** Total value of services produced = **Rs. 500**
+2. **$NNP_{MP}$:** $GDP - \text{Depreciation} = 500 - 50 = \mathbf{Rs.\ 450}$
+3. **$NNP_{FC}$ (National Income):** $NNP_{MP} - \text{Sales Tax} = 450 - 30 = \mathbf{Rs.\ 420}$
+4. **Personal Income ($PI$):** Income actually taken home by household:
+   $$PI = NNP_{FC} - \text{Retained Earnings} = 420 - 220 = \mathbf{Rs.\ 200}$$
+5. **Disposable Income ($DI$):** Take-home income minus income tax:
+   $$DI = PI - \text{Personal Income Tax} = 200 - 20 = \mathbf{Rs.\ 180}$$
 
 ---
 
-## 6. Problem 5: Comprehensive 8-Mark Mixed Board Exam Numerical
+## 6. Problem 5: Deflator and Price Level Trend
+
+**Problem:**  
+The nominal GNP of an economy was Rs. 2,500 crore in 2025. Evaluated at the constant prices of the base year, real GNP was Rs. 3,000 crore. 
+(a) Calculate the GNP Deflator in percentage terms.
+(b) Did the general price level rise or fall compared to the base year? By what percentage?
+
+**Solution:**
+
+**(a) GNP Deflator:**
+$$GNP\ Deflator = \frac{Nominal\ GNP}{Real\ GNP} \times 100 = \frac{2,500}{3,000} \times 100 = \mathbf{83.33\%}$$
+
+**(b) Price Level Trend:**
+Because the deflator is below 100 ($83.33 < 100$), the general price level has **fallen (deflation)**.
+$$\text{Percentage Change in Prices} = 83.33\% - 100\% = \mathbf{-16.67\%}$$
+The general price level fell by $16.67\%$ relative to the base year.
+
+---
+
+## 7. Problem 6: Comprehensive 8-Mark Mixed Board Exam Numerical
 
 **Given Data:**
 - $GDP_{MP}$ = Rs. 2,000 crore

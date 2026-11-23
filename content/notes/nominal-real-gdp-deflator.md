@@ -2,7 +2,7 @@
 subjectId: class-11
 unitId: class11-u3-2
 title: "Nominal vs Real GDP & GDP Deflator"
-summary: "Understand the vital difference between nominal and real GDP, calculate the GDP deflator, interpret price level changes, and evaluate real economic growth."
+summary: "Understand the vital difference between nominal and real GDP, calculate the GDP deflator, compare CPI with GDP deflator, and analyze why GDP is not an adequate measure of human welfare."
 date: 2026-10-01
 slidesEnabled: false
 slideControls:
@@ -66,29 +66,57 @@ $$GDP\ Deflator = \frac{Nominal\ GDP}{Real\ GDP} \times 100$$
 
 ---
 
-## 5. Summary Comparison: Nominal vs. Real GDP
+## 5. Consumer Price Index (CPI) vs. GDP Deflator
 
-| Feature | Nominal GDP | Real GDP |
+Both the **Consumer Price Index (CPI)** and the **GDP Deflator** measure price changes in an economy, but they differ fundamentally:
+
+| Basis of Comparison | GDP Deflator | Consumer Price Index (CPI) |
 |---|---|---|
-| **Pricing Basis** | Current-year prices ($P_t$) | Constant base-year prices ($P_0$) |
-| **Effect of Inflation** | Affected by inflation | Pure volume measure; inflation eliminated |
-| **Reflects** | Both price changes and output changes | Purely physical output growth |
-| **International Comparisons** | Less reliable across time | Standard international metric for growth |
-| **Standard Exam Term** | "GDP at Current Market Prices" | "GDP at Constant Prices" |
+| **Goods Covered** | Covers **all final goods and services** produced domestically (consumer goods, capital machinery, government purchases, exports). | Covers only a **fixed representative basket of consumer goods** purchased by typical households. |
+| **Treatment of Imports** | **Excludes imported goods completely** (only domestic output is measured). | **Includes imported consumer goods** (e.g., imported cooking oil, petrol, foreign electronics). |
+| **Weighting Scheme** | **Changing weights:** Weights shift annually according to current production quantities ($Q_t$). | **Fixed weights:** Weights remain constant according to the base-year consumption survey. |
+
+* **CPI Basket Illustration:**  
+  Suppose a representative consumer buys 90 kg of rice and 5 pieces of cloth per year.
+  - Base Year: Rice = Rs. 10/kg; Cloth = Rs. 100/piece $\to \text{Cost} = (10 \times 90) + (100 \times 5) = 900 + 500 = \text{Rs. 1,400}$.
+  - Current Year: Rice = Rs. 15/kg; Cloth = Rs. 120/piece $\to \text{Cost} = (15 \times 90) + (120 \times 5) = 1,350 + 600 = \text{Rs. 1,950}$.
+  $$CPI = \frac{\text{Cost in Current Year}}{\text{Cost in Base Year}} \times 100 = \frac{1,950}{1,400} \times 100 = 139.29$$
+  This indicates consumer living costs have increased by approximately $39.3\%$.
 
 ---
 
-## 6. Calculating the Real Economic Growth Rate
+## 6. GDP and Welfare: Why GDP Does Not Equal Wellbeing
 
-The genuine annual growth of an economy is always calculated using **Real GDP**:
+Can higher GDP be taken as an automatic indicator of greater human wellbeing? **No.** There are three fundamental reasons why rising GDP may not improve social welfare:
 
-$$Real\ GDP\ Growth\ Rate\ (\%) = \frac{Real\ GDP_{t} - Real\ GDP_{t-1}}{Real\ GDP_{t-1}} \times 100$$
+### 6.1 Highly Unequal Distribution of GDP
+If the rise in GDP is captured by a tiny elite, average welfare may actually fall.
+
+* **The 100-Person Numerical Proof:**
+  - In Year 1, an economy has 100 citizens, each earning Rs. 10 $\to \mathbf{GDP = Rs.\ 1,000}$.
+  - In Year 2, economic output concentrates: 90 people now earn only Rs. 9 each (a 10% income drop), while 10 people earn Rs. 20 each.
+  $$\mathbf{GDP_{Year\ 2}} = (90 \times 9) + (10 \times 20) = 810 + 200 = \mathbf{Rs.\ 1,010}$$
+  **Paradox:** GDP rose from Rs. 1,000 to Rs. 1,010, yet **90% of the population became poorer**!
+
+### 6.2 Non-Monetary Exchanges
+A massive volume of welfare-generating activities takes place without money exchange:
+- Domestic cooking, childcare, elderly nursing, and subsistence farming.
+- Rural community labour exchanges (*Parma* in Nepal).  
+Because money is not exchanged, GDP completely ignores these vital welfare activities.
+
+### 6.3 Externalities (Negative & Positive)
+> An **externality** is a cost or benefit that an economic activity imposes on third parties without market compensation.
+
+* **The Oil Refinery & Fishermen Example:**
+  - An oil refinery refines crude oil and sells petroleum, creating Rs. 50 crore in GDP value-added.
+  - However, the refinery dumps toxic chemicals into a nearby river, poisoning clean drinking water, destroying fish habitats, and ruining the livelihoods of local fishermen.
+  - GDP records the Rs. 50 crore addition, but **deducts zero for the environmental destruction, disease, and lost livelihoods**. Thus, GDP overstates true economic welfare.
 
 ---
 
-## 7. Step-by-Step Comprehensive Numerical Illustration
+## 7. Step-by-Step Comprehensive Numerical
 
-**Scenario:** An economy produces two goods: Apples and Wheat.
+**Scenario:** An economy produces Apples and Wheat across two years.
 
 | Commodity | 2024 (Base Year) Price | 2024 Quantity | 2025 Current Price | 2025 Quantity |
 |---|---|---|---|---|
@@ -97,7 +125,6 @@ $$Real\ GDP\ Growth\ Rate\ (\%) = \frac{Real\ GDP_{t} - Real\ GDP_{t-1}}{Real\ G
 
 ### Step 1: Calculate Nominal GDP for 2024 (Base Year)
 $$Nominal\ GDP_{2024} = (100 \times 500) + (50 \times 1,000) = 50,000 + 50,000 = \text{Rs. 100,000}$$
-*(In the base year, Nominal GDP always equals Real GDP).*
 
 ### Step 2: Calculate Nominal GDP for 2025
 $$Nominal\ GDP_{2025} = (150 \times 600) + (70 \times 1,200) = 90,000 + 84,000 = \text{Rs. 174,000}$$
@@ -113,7 +140,7 @@ $$GDP\ Deflator = \frac{174,000}{120,000} \times 100 = 145$$
 ### Step 5: Calculate Real Economic Growth Rate
 $$Real\ Growth\ Rate = \frac{120,000 - 100,000}{100,000} \times 100 = \frac{20,000}{100,000} \times 100 = 20\%$$
 
-**Analysis:** While Nominal GDP grew by $74\%$, true physical output expanded by only $20\%$. The remaining increase was purely inflationary price increases.
+**Analysis:** While Nominal GDP grew by $74\%$, true physical output expanded by only $20\%$.
 
 ---
 
@@ -122,4 +149,5 @@ $$Real\ Growth\ Rate = \frac{120,000 - 100,000}{100,000} \times 100 = \frac{20,0
 - **Nominal GDP** uses current prices; **Real GDP** uses constant base prices.
 - **Real GDP** is the true measure of economic growth and material wellbeing.
 - **GDP Deflator** = $\frac{\text{Nominal GDP}}{\text{Real GDP}} \times 100$.
-- Percentage inflation rate from base year = $\text{GDP Deflator} - 100$.
+- **CPI vs. Deflator:** CPI includes consumer imports; GDP Deflator covers all domestic output and excludes imports.
+- **GDP is not welfare:** It ignores inequality, unpaid care work, and negative externalities like pollution.
