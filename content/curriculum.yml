@@ -1247,9 +1247,9 @@ curricula:
           - id: class12-quantitative-dispersion
             title: Measures of Dispersion in Economics
             resourceType: note
-            resourceId: class12-quantitative-techniques
+            resourceId: class12-measures-of-dispersion
             estimatedMinutes: 35
-            description: Practise range, mean deviation, standard deviation, and data interpretation.
+            description: Master Range, Quartile Deviation, Mean Deviation, Standard Deviation, Variance, and Coefficient of Variation with solved NEB numericals.
       - id: class12-u6-4
         unitGroup: "Unit 6: Quantitative Techniques for Economics"
         order: 16
