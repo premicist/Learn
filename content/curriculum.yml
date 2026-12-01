@@ -1238,18 +1238,43 @@ curricula:
         unitGroup: "Unit 6: Quantitative Techniques for Economics"
         order: 15
         title: "Unit 6.3: Measures of Dispersion"
-        summary: Calculate and interpret range, quartile deviation, mean deviation, and standard deviation.
-        estimatedMinutes: 35
+        summary: Calculate and interpret range, quartile deviation, mean deviation, standard deviation, variance, and coefficient of variation.
+        estimatedMinutes: 120
         outcomes:
-          - Calculate and interpret basic dispersion measures.
-          - Compare standard deviation and variance for economic data.
+          - Distinguish absolute and relative measures of dispersion.
+          - Calculate Range, Quartile Deviation, Mean Deviation, and Standard Deviation across all data series.
+          - Explain characteristics of variance and use Coefficient of Variation (CV) to compare consistency.
         lessons:
-          - id: class12-quantitative-dispersion
-            title: Measures of Dispersion in Economics
+          - id: class12-dispersion-range-qd
+            title: "1. Introduction, Range, and Quartile Deviation"
             resourceType: note
-            resourceId: class12-measures-of-dispersion
-            estimatedMinutes: 35
-            description: Master Range, Quartile Deviation, Mean Deviation, Standard Deviation, Variance, and Coefficient of Variation with solved NEB numericals.
+            resourceId: class12-dispersion-range-qd
+            estimatedMinutes: 25
+            description: Absolute vs relative dispersion, Range, Coefficient of Range, and Quartile Deviation across series.
+          - id: class12-dispersion-mean-deviation
+            title: "2. Mean Deviation and Central Tendency Review"
+            resourceType: note
+            resourceId: class12-dispersion-mean-deviation
+            estimatedMinutes: 25
+            description: Calculate Mean Deviation from Mean, Median, and Mode with supporting central tendency formulas.
+          - id: class12-dispersion-sd-variance
+            title: "3. Standard Deviation and Characteristics of Variance"
+            resourceType: note
+            resourceId: class12-dispersion-sd-variance
+            estimatedMinutes: 30
+            description: Actual mean and direct methods for SD across individual, discrete, and continuous series plus variance properties.
+          - id: class12-dispersion-cv-consistency
+            title: "4. Coefficient of Variation (CV) and Consistency"
+            resourceType: note
+            resourceId: class12-dispersion-cv-consistency
+            estimatedMinutes: 20
+            description: Compare variability and consistency across groups using Coefficient of SD and CV.
+          - id: class12-dispersion-numericals
+            title: "5. Solved Numericals & Board Exam Practice"
+            resourceType: note
+            resourceId: class12-dispersion-numericals
+            estimatedMinutes: 25
+            description: Master formula cheat-sheet, 1-mark and 5-mark board numericals, and self-practice exercises.
       - id: class12-u6-4
         unitGroup: "Unit 6: Quantitative Techniques for Economics"
         order: 16
