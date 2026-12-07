@@ -1224,16 +1224,31 @@ curricula:
         unitGroup: "Unit 6: Quantitative Techniques for Economics"
         order: 14
         title: "Unit 6.2: Data Collection"
-        summary: Explore primary and secondary data collection methods, sampling, and surveys.
-        estimatedMinutes: 25
+        summary: Explore primary and secondary data, five primary collection methods, secondary sources, census vs. sampling, and questionnaire design.
+        estimatedMinutes: 60
         outcomes:
-          - Distinguish primary and secondary data sources.
-          - Explain sampling methods and data collection instruments.
+          - Distinguish primary and secondary data and identify published/unpublished secondary sources.
+          - Explain the five methods of collecting primary data with merits and demerits.
+          - Compare census and sampling methods and design an effective questionnaire.
         lessons:
-          - id: class12-data-collection
-            title: Data Collection Methods
-            estimatedMinutes: 25
-            description: Explore methods of gathering economic data, census, sampling, and questionnaires.
+          - id: class12-data-primary-secondary
+            title: "1. Primary vs. Secondary Data and Sources"
+            resourceType: note
+            resourceId: class12-data-primary-secondary
+            estimatedMinutes: 20
+            description: Primary vs secondary data comparison, published and unpublished secondary sources, and precautions.
+          - id: class12-data-primary-methods
+            title: "2. Methods of Collecting Primary Data"
+            resourceType: note
+            resourceId: class12-data-primary-methods
+            estimatedMinutes: 20
+            description: Direct personal interview, indirect oral interview, correspondents, mailed questionnaire, and enumerators.
+          - id: class12-data-census-sampling-questionnaire
+            title: "3. Census, Sampling, and Questionnaire Design"
+            resourceType: note
+            resourceId: class12-data-census-sampling-questionnaire
+            estimatedMinutes: 20
+            description: Census vs sample survey, random and non-random sampling, and qualities of a good questionnaire.
       - id: class12-u6-3
         unitGroup: "Unit 6: Quantitative Techniques for Economics"
         order: 15
@@ -1279,18 +1294,49 @@ curricula:
         unitGroup: "Unit 6: Quantitative Techniques for Economics"
         order: 16
         title: "Unit 6.4: Index Number"
-        summary: Construct and interpret price and quantity index numbers for economic analysis.
-        estimatedMinutes: 45
+        summary: Construct and interpret price, quantity, value, Laspeyres', and Paasche's index numbers for economic analysis.
+        estimatedMinutes: 150
         outcomes:
-          - Construct simple and weighted price index numbers.
-          - Interpret inflation and purchasing power using index numbers.
+          - Explain the meaning, uses, and three main types of index numbers.
+          - Construct simple and weighted Price, Quantity, and Value index numbers.
+          - Calculate and compare Laspeyres' and Paasche's Price Index Numbers with clear interpretation.
         lessons:
-          - id: class12-quantitative-index
-            title: Index Numbers in Economics
+          - id: class12-index-introduction
+            title: "1. Introduction to Index Numbers"
             resourceType: note
-            resourceId: class12-quantitative-techniques
+            resourceId: class12-index-introduction
+            estimatedMinutes: 20
+            description: Meaning, base vs current year, classification chart, and uses of Price, Quantity, and Value indices.
+          - id: class12-index-price
+            title: "2. Price Index Number"
+            resourceType: note
+            resourceId: class12-index-price
+            estimatedMinutes: 25
+            description: Simple aggregative, average of price relatives (AM & GM), weighted average methods, and solved board numericals.
+          - id: class12-index-quantity
+            title: "3. Quantity Index Number"
+            resourceType: note
+            resourceId: class12-index-quantity
+            estimatedMinutes: 20
+            description: Measuring physical volume changes using simple aggregative, quantity relatives, and weighted quantity indices.
+          - id: class12-index-value
+            title: "4. Value Index Number"
+            resourceType: note
+            resourceId: class12-index-value
+            estimatedMinutes: 20
+            description: Measuring total monetary value changes combining price and quantity without separate weights.
+          - id: class12-index-laspeyres-paasche
+            title: "5. Laspeyres' and Paasche's Price Index Numbers"
+            resourceType: note
+            resourceId: class12-index-laspeyres-paasche
             estimatedMinutes: 30
-            description: Practise simple and weighted index numbers and economic interpretation.
+            description: Simplest memory tricks, 4-column table method, bias comparison, and solved NEB board problems.
+          - id: class12-index-numericals
+            title: "6. Board Exam Numerical Problems & Practice"
+            resourceType: note
+            resourceId: class12-index-numericals
+            estimatedMinutes: 25
+            description: Master formula sheet, 1-mark and 5-mark board questions, and self-practice exercises.
           - id: class12-development-check
             title: Development and quantitative skills check
             resourceType: quiz
