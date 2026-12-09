@@ -434,6 +434,47 @@ curricula:
             resourceId: quiz-class11-maths
             estimatedMinutes: 12
             description: Consolidate the calculation patterns used throughout the course.
+      - id: class11-u6-2
+        unitGroup: "Unit 6: Quantitative Techniques for Economics"
+        order: 16
+        title: "Unit 6.2: Equation of Straight Line"
+        summary: Master slope, intercepts, standard straight-line forms, linear economic functions, and equilibrium intersection problems.
+        estimatedMinutes: 125
+        outcomes:
+          - Calculate slope and intercepts and identify types of slope in economics.
+          - Derive straight-line equations using slope-intercept, point-slope, two-point, and double-intercept forms.
+          - Apply linear equations to Demand, Supply, Cost, Consumption, Budget Lines, and Break-Even analysis.
+        lessons:
+          - id: class11-straight-line-basics
+            title: "1. Coordinates, Slope, and Intercepts"
+            resourceType: note
+            resourceId: class11-straight-line-basics
+            estimatedMinutes: 20
+            description: Coordinate plane, slope formula, four types of slope in economics, and x/y intercepts.
+          - id: class11-straight-line-forms
+            title: "2. Standard Forms of Straight Line Equations"
+            resourceType: note
+            resourceId: class11-straight-line-forms
+            estimatedMinutes: 25
+            description: Slope-intercept, point-slope, two-point, double-intercept, and general linear form.
+          - id: class11-straight-line-economics
+            title: "3. Economic Applications of Straight Lines"
+            resourceType: note
+            resourceId: class11-straight-line-economics
+            estimatedMinutes: 25
+            description: Linear Demand, Supply, Total Cost, Consumption, and Budget Line functions.
+          - id: class11-straight-line-intersection
+            title: "4. Parallel, Perpendicular & Intersecting Lines"
+            resourceType: note
+            resourceId: class11-straight-line-intersection
+            estimatedMinutes: 25
+            description: Parallel/perpendicular slope conditions and solving Market Equilibrium and Break-Even points.
+          - id: class11-straight-line-numericals
+            title: "5. Board Exam Numerical Problems & Practice"
+            resourceType: note
+            resourceId: class11-straight-line-numericals
+            estimatedMinutes: 30
+            description: Master formula cheat-sheet, 1-mark and 5-mark NEB board problems, and self-practice exercises.
   - id: class-11-nepali-economics
     subjectId: class-11-nepali
     title: अर्थशास्त्र-१ (कक्षा ११) अध्ययन मार्ग
