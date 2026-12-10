@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { getScheduledTestById } from '../data/content'
 import { getSubjectById } from '../data/levels'
@@ -12,12 +12,26 @@ import {
   isOnClassRoster,
   submitScheduledTest,
 } from '../lib/scheduledTests'
-import type { PracticeAnswerValue } from '../lib/supabase'
+import {
+  googleDriveEnabled,
+  uploadPracticeFile,
+  type PracticeAnswerValue,
+  type WritingAnswerData,
+} from '../lib/googleDriveSubmission'
+import { isSupportedSubmissionFile } from '../utils/imageCompression'
 import Seo from '../components/Seo'
 
 type StudentInfo = { name: string; studentClass: string; section: string; rollNo: string }
 const EMPTY_STUDENT: StudentInfo = { name: '', studentClass: '', section: '', rollNo: '' }
-type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'duplicate'
+type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'duplicate' | 'not_on_roster'
+
+type FileAttachment = {
+  file: File
+  kind: 'image' | 'pdf'
+  previewUrl: string | null
+  uploadedUrl?: string
+  uploadedFileName?: string
+}
 
 type StoredAttempt = {
   student: StudentInfo
@@ -63,29 +77,61 @@ function ScheduledTestPage() {
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
   const [answers, setAnswers] = useState<string[]>(() => test?.questions.map(() => '') || [])
+  const [attachments, setAttachments] = useState<Record<number, FileAttachment>>({})
   const [submitted, setSubmitted] = useState(false)
   const [autoSubmitted, setAutoSubmitted] = useState(false)
   const [saveState, setSaveState] = useState<SaveState>('idle')
+  const [uploadStatus, setUploadStatus] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [checking, setChecking] = useState(false)
   const [identityError, setIdentityError] = useState('')
   const [restored, setRestored] = useState(false)
+  const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
 
   const status = test ? getScheduledTestStatus(test, now) : 'invalid'
   const deadline = test && startedAt ? getScheduledTestDeadline(test, startedAt) : null
   const remaining = deadline ? Math.max(0, deadline - now) : 0
   const studentReady = Boolean(student.name.trim() && student.studentClass.trim() && student.section.trim() && student.rollNo.trim() && confirmed)
   const revealAnswers = submitted && status === 'closed'
-  const numericalTotal = useMemo(() => test?.questions.reduce((total, question) => total + question.points, 0) || 0, [test])
-  const numericalScore = useMemo(() => test?.questions.reduce((total, question, index) => {
-    const given = Number.parseFloat(answers[index] || '')
-    return total + (isClose(given, question.answer, question.tolerance) ? question.points : 0)
-  }, 0) || 0, [answers, test])
+
+  const numericalTotal = useMemo(
+    () =>
+      test?.questions.reduce(
+        (total, question) => total + (question.type === 'numerical' ? question.points : 0),
+        0,
+      ) || 0,
+    [test],
+  )
+  const numericalScore = useMemo(
+    () =>
+      test?.questions.reduce((total, question, index) => {
+        if (question.type !== 'numerical') return total
+        const given = Number.parseFloat(answers[index] || '')
+        return total + (isClose(given, question.answer, question.tolerance) ? question.points : 0)
+      }, 0) || 0,
+    [answers, test],
+  )
+  const totalPoints = useMemo(
+    () => test?.questions.reduce((total, question) => total + question.points, 0) || 0,
+    [test],
+  )
+  const hasWritingQuestions = useMemo(
+    () => Boolean(test?.questions.some((q) => q.type === 'writing')),
+    [test],
+  )
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), submitted ? 15_000 : 1000)
     return () => window.clearInterval(timer)
   }, [submitted])
+
+  useEffect(() => {
+    return () => {
+      Object.values(attachments).forEach((att) => {
+        if (att.previewUrl) URL.revokeObjectURL(att.previewUrl)
+      })
+    }
+  }, [attachments])
 
   useEffect(() => {
     if (!test || restored) return
@@ -121,6 +167,44 @@ function ScheduledTestPage() {
     void handleSubmit(true)
   }, [deadline, remaining, started, submitted])
 
+  function handleFileSelect(index: number, file: File | null) {
+    if (!file) return
+    const check = isSupportedSubmissionFile(file)
+    if (!check.ok) {
+      alert(check.error)
+      return
+    }
+    const previewUrl = check.kind === 'image' ? URL.createObjectURL(file) : null
+    setAttachments((prev) => {
+      if (prev[index]?.previewUrl) URL.revokeObjectURL(prev[index].previewUrl!)
+      return {
+        ...prev,
+        [index]: { file, kind: check.kind, previewUrl },
+      }
+    })
+  }
+
+  function removeAttachment(index: number) {
+    setAttachments((prev) => {
+      if (prev[index]?.previewUrl) URL.revokeObjectURL(prev[index].previewUrl!)
+      const next = { ...prev }
+      delete next[index]
+      return next
+    })
+    if (fileInputRefs.current[index]) {
+      fileInputRefs.current[index]!.value = ''
+    }
+  }
+
+  const isQuestionAnswered = (index: number) => {
+    if (!test) return false
+    const q = test.questions[index]
+    if (q.type === 'numerical') return Boolean((answers[index] || '').trim())
+    return Boolean((answers[index] || '').trim() || attachments[index])
+  }
+
+  const answeredCount = test ? test.questions.filter((_, idx) => isQuestionAnswered(idx)).length : 0
+
   async function handleStart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!test || !studentReady) return
@@ -149,17 +233,64 @@ function ScheduledTestPage() {
     setStarted(true)
   }
 
-  async function handleSubmit(isAutomatic = false) {
-    if (!test || submitting || submitted) return
+  async function handleSubmit(isAutomatic = false, isRetry = false) {
+    if (!test || submitting || (submitted && !isRetry)) return
     setSubmitting(true)
     setSubmitted(true)
     setAutoSubmitted(isAutomatic)
     setSaveState('saving')
+
+    // Spread simultaneous auto-submits across 0–6s to stay well under Apps Script concurrency limits
+    if (isAutomatic && !isRetry) {
+      const jitterMs = Math.floor(Math.random() * 6000)
+      await new Promise((resolve) => setTimeout(resolve, jitterMs))
+    }
+
     const answersById: Record<string, PracticeAnswerValue | null> = {}
-    test.questions.forEach((_question, index) => {
-      const raw = answers[index] || ''
-      answersById[`q${index + 1}`] = raw.trim() ? Number.parseFloat(raw) : null
-    })
+    const pendingFiles = Object.entries(attachments).filter(([, att]) => !att.uploadedUrl)
+    let uploadedCount = 0
+
+    for (let index = 0; index < test.questions.length; index++) {
+      const q = test.questions[index]
+      const qKey = `q${index + 1}`
+      const rawText = (answers[index] || '').trim()
+
+      if (q.type === 'numerical') {
+        answersById[qKey] = rawText ? Number.parseFloat(rawText) : null
+      } else {
+        const att = attachments[index]
+        let fileUrl = att?.uploadedUrl
+        if (att && !fileUrl && googleDriveEnabled) {
+          uploadedCount++
+          setUploadStatus(`Uploading attachment (${uploadedCount}/${pendingFiles.length})…`)
+          const uploadRes = await uploadPracticeFile(
+            att.file,
+            test.id,
+            qKey,
+            student.rollNo.trim(),
+            student.name.trim(),
+          )
+          if (!uploadRes.ok) {
+            setUploadStatus('')
+            setSaveState('failed')
+            setSubmitting(false)
+            return
+          }
+          fileUrl = uploadRes.url
+          setAttachments((prev) => ({
+            ...prev,
+            [index]: { ...prev[index], uploadedUrl: fileUrl, uploadedFileName: uploadRes.fileName },
+          }))
+        }
+
+        const writingData: WritingAnswerData = {}
+        if (rawText) writingData.text = rawText
+        if (fileUrl) writingData.file_url = fileUrl
+        answersById[qKey] = Object.keys(writingData).length > 0 ? writingData : null
+      }
+    }
+
+    setUploadStatus('Saving your test submission…')
     const result = await submitScheduledTest({
       scheduled_test_id: test.id,
       subject_id: test.subjectId,
@@ -171,8 +302,11 @@ function ScheduledTestPage() {
       numerical_score: numericalScore,
       numerical_total: numericalTotal,
     })
+
+    setUploadStatus('')
     if (result.ok) setSaveState('saved')
     else if (result.reason === 'duplicate') setSaveState('duplicate')
+    else if (result.reason === 'not_on_roster') setSaveState('not_on_roster')
     else setSaveState('failed')
     setSubmitting(false)
   }
@@ -191,7 +325,7 @@ function ScheduledTestPage() {
   if (status === 'upcoming') {
     return (
       <section>
-        <Seo title={`${test.title} | Prem Pokhrel`} description={test.instructions || 'Scheduled numerical test.'} />
+        <Seo title={`${test.title} | Prem Pokhrel`} description={test.instructions || 'Scheduled test.'} />
         <span className="eyebrow">Scheduled Test</span>
         <h2>{test.title}</h2>
         <div className="scheduled-state scheduled-state--upcoming">
@@ -239,7 +373,7 @@ function ScheduledTestPage() {
     if (!restored) {
       return (
         <section>
-          <Seo title={`${test.title} | Prem Pokhrel`} description={test.instructions || 'Scheduled numerical test.'} />
+          <Seo title={`${test.title} | Prem Pokhrel`} description={test.instructions || 'Scheduled test.'} />
           <span className="eyebrow">Scheduled Test</span>
           <h2>{test.title}</h2>
           <p className="empty-state">Checking for an existing attempt…</p>
@@ -248,8 +382,8 @@ function ScheduledTestPage() {
     }
     return (
       <section>
-        <Seo title={`${test.title} | Prem Pokhrel`} description={test.instructions || 'Scheduled numerical test.'} />
-        <span className="eyebrow">Scheduled Test · {test.durationMinutes} minutes</span>
+        <Seo title={`${test.title} | Prem Pokhrel`} description={test.instructions || 'Scheduled test.'} />
+        <span className="eyebrow">Scheduled Test · {test.durationMinutes} minutes · {totalPoints} marks</span>
         <h2>{test.title}</h2>
         {test.instructions && <p className="scheduled-test__instructions">{test.instructions}</p>}
         <div className="scheduled-test__notice">
@@ -277,10 +411,10 @@ function ScheduledTestPage() {
 
   return (
     <section>
-      <Seo title={`${test.title} | Prem Pokhrel`} description="Scheduled numerical test attempt." />
+      <Seo title={`${test.title} | Prem Pokhrel`} description="Scheduled test attempt." />
       <div className="scheduled-test__header">
         <div>
-          <span className="eyebrow">Scheduled Test</span>
+          <span className="eyebrow">Scheduled Test · {totalPoints} marks</span>
           <h2>{test.title}</h2>
           <p className="scheduled-summary__detail">{student.name} · Class {student.studentClass} · Section {student.section} · Roll {student.rollNo}</p>
         </div>
@@ -297,42 +431,135 @@ function ScheduledTestPage() {
       )}
       <div className="scheduled-test__questions">
         {test.questions.map((question, index) => {
-          const given = Number.parseFloat(answers[index] || '')
-          const answered = Boolean((answers[index] || '').trim())
-          const correct = isClose(given, question.answer, question.tolerance)
+          const isNumerical = question.type === 'numerical'
+          const att = attachments[index]
+
           return (
             <fieldset className="scheduled-test__question" key={index}>
-              <legend>{index + 1}. {question.question} <span>({question.points} pts)</span></legend>
-              <input
-                type="number"
-                step="any"
-                inputMode="decimal"
-                value={answers[index] || ''}
-                disabled={submitted}
-                onChange={(event) => setAnswers((current) => current.map((answer, answerIndex) => answerIndex === index ? event.target.value : answer))}
-                aria-label={`Answer to question ${index + 1}`}
-              />
-              {revealAnswers && (
-                <p className={`scheduled-feedback ${correct ? 'scheduled-feedback--correct' : 'scheduled-feedback--incorrect'}`}>
-                  {answered && correct ? 'Correct.' : `Not quite — the correct answer was ${question.answer}.`}
-                </p>
+              <legend>Q{index + 1}. <span>({question.points} {question.points === 1 ? 'mark' : 'marks'})</span></legend>
+              <div style={{ whiteSpace: 'pre-line', marginBottom: '0.75rem' }}>{question.question}</div>
+
+              {isNumerical ? (
+                <>
+                  <input
+                    type="number"
+                    step="any"
+                    inputMode="decimal"
+                    value={answers[index] || ''}
+                    disabled={submitted}
+                    onChange={(event) => setAnswers((current) => current.map((answer, answerIndex) => answerIndex === index ? event.target.value : answer))}
+                    aria-label={`Answer to question ${index + 1}`}
+                  />
+                  {revealAnswers && (() => {
+                    const given = Number.parseFloat(answers[index] || '')
+                    const answered = Boolean((answers[index] || '').trim())
+                    const correct = isClose(given, question.answer, question.tolerance)
+                    return (
+                      <p className={`scheduled-feedback ${correct ? 'scheduled-feedback--correct' : 'scheduled-feedback--incorrect'}`}>
+                        {answered && correct ? 'Correct.' : `Not quite — the correct answer was ${question.answer}.`}
+                      </p>
+                    )
+                  })()}
+                </>
+              ) : (
+                <div className="practice-writing-block">
+                  {(question.inputMode === 'text' || question.inputMode === 'hybrid' || (submitted && (answers[index] || '').trim())) && (
+                    <textarea
+                      className="practice-question__text-input"
+                      rows={question.inputMode === 'text' ? 3 : 2}
+                      value={answers[index] || ''}
+                      disabled={submitted}
+                      placeholder={question.inputMode === 'text' ? 'Type your answer here…' : 'Optional: add notes or final answer here…'}
+                      onChange={(event) => setAnswers((current) => current.map((answer, answerIndex) => answerIndex === index ? event.target.value : answer))}
+                      aria-label={`Answer to question ${index + 1}`}
+                    />
+                  )}
+
+                  {(question.inputMode === 'upload' || question.inputMode === 'hybrid' || (submitted && att)) && (
+                    <div className="practice-upload-section">
+                      <input
+                        type="file"
+                        accept="image/*,application/pdf"
+                        className="visually-hidden"
+                        ref={(el) => { fileInputRefs.current[index] = el }}
+                        onChange={(e) => handleFileSelect(index, e.target.files?.[0] || null)}
+                        disabled={submitted}
+                        id={`scheduled-upload-q${index}`}
+                      />
+                      {!submitted && !att && (
+                        <div
+                          className="practice-upload-dropzone"
+                          onClick={() => fileInputRefs.current[index]?.click()}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') fileInputRefs.current[index]?.click()
+                          }}
+                        >
+                          <span className="practice-upload-dropzone__icon" aria-hidden="true">📎</span>
+                          <div>
+                            <strong>Upload handwritten photo or PDF</strong>
+                            <small>Supports camera photos (JPG, PNG, WebP) and PDFs</small>
+                          </div>
+                          <span className="practice-upload-dropzone__btn">Browse / Snap</span>
+                        </div>
+                      )}
+                      {att && (
+                        <div className="practice-image-card">
+                          {att.previewUrl ? (
+                            <div className="practice-image-card__thumb-wrap">
+                              <img src={att.previewUrl} alt={`Attachment for Q${index + 1}`} className="practice-image-card__thumb" />
+                            </div>
+                          ) : (
+                            <div className="practice-image-card__thumb-wrap" aria-hidden="true">
+                              <span style={{ fontSize: '2rem' }}>📄</span>
+                            </div>
+                          )}
+                          <div className="practice-image-card__info">
+                            <strong>{att.kind === 'pdf' ? 'PDF Attached' : 'Photo Attached'}</strong>
+                            <small>{att.file.name} ({(att.file.size / 1024).toFixed(0)} KB)</small>
+                            {!submitted && (
+                              <div className="practice-image-card__actions">
+                                <button type="button" className="practice-image-action-btn practice-image-action-btn--change" onClick={() => fileInputRefs.current[index]?.click()}>
+                                  Replace
+                                </button>
+                                <button type="button" className="practice-image-action-btn practice-image-action-btn--delete" onClick={() => removeAttachment(index)}>
+                                  Remove
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </fieldset>
           )
         })}
       </div>
       {!submitted ? (
-        <button className="scheduled-test__submit" type="button" onClick={() => void handleSubmit(false)} disabled={!answers.every((answer) => answer.trim())}>
-          Submit test
+        <button className="scheduled-test__submit" type="button" onClick={() => void handleSubmit(false)} disabled={answeredCount === 0 || submitting}>
+          {submitting ? uploadStatus || 'Submitting…' : `Submit test (${answeredCount}/${test.questions.length} answered)`}
         </button>
       ) : (
         <div className="scheduled-test__result" role="status" aria-live="polite">
-          <strong>Score: {numericalScore} / {numericalTotal}</strong>
-          {saveState === 'saving' && <p>Saving your submission…</p>}
-          {saveState === 'saved' && <p>Submission saved. This roll number cannot submit again. Correct answers appear when the test closes.</p>}
+          {numericalTotal > 0 && <strong>Auto-graded numerical score: {numericalScore} / {numericalTotal}</strong>}
+          {hasWritingQuestions && <p>Written &amp; uploaded answers will be graded by your teacher.</p>}
+          {saveState === 'saving' && <p>{uploadStatus || 'Saving your submission…'}</p>}
+          {saveState === 'saved' && <p>Submission saved. This roll number cannot submit again.</p>}
           {saveState === 'duplicate' && <p>This class, section, and roll number already submitted. The new attempt was not saved.</p>}
-          {saveState === 'failed' && <p>Your score is shown above, but the submission could not be saved. Please tell your teacher.</p>}
-          {!revealAnswers && <p className="scheduled-summary__detail">Answer key is hidden until {formatScheduledDate(test.closesAt)}.</p>}
+          {saveState === 'not_on_roster' && <p>These details are not on the active class roster. Please check with your teacher.</p>}
+          {saveState === 'failed' && (
+            <div>
+              <p>The submission could not be saved due to a connection issue.</p>
+              <button type="button" className="scheduled-test__submit" onClick={() => void handleSubmit(autoSubmitted, true)} disabled={submitting}>
+                {submitting ? 'Retrying…' : 'Retry Submit'}
+              </button>
+            </div>
+          )}
+          {!revealAnswers && numericalTotal > 0 && <p className="scheduled-summary__detail">Answer key is hidden until {formatScheduledDate(test.closesAt)}.</p>}
         </div>
       )}
     </section>

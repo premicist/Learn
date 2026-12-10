@@ -1,5 +1,13 @@
-import { supabase, supabaseEnabled, type PracticeAnswerValue, type SubmitResult } from './supabase'
 import type { ScheduledTest } from '../data/content'
+import { fetchAppsScriptJson, type PracticeAnswerValue } from './googleDriveSubmission'
+
+const scheduledScriptUrl = (
+  import.meta.env.VITE_GOOGLE_SCHEDULED_SCRIPT_URL ||
+  import.meta.env.VITE_GOOGLE_SCRIPT_URL ||
+  ''
+).trim()
+
+export const scheduledTestsEnabled = Boolean(scheduledScriptUrl)
 
 export type ScheduledTestStatus = 'upcoming' | 'open' | 'closed' | 'invalid'
 
@@ -22,6 +30,10 @@ export type ScheduledTestSubmission = {
   numerical_score: number
   numerical_total: number
 }
+
+export type SubmitResult =
+  | { ok: true; numerical_score?: number; numerical_total?: number }
+  | { ok: false; reason: 'not-configured' | 'error' | 'duplicate' | 'not_on_roster'; message?: string }
 
 export type AttemptCheck = 'available' | 'taken' | 'unknown'
 export type RosterCheck = 'allowed' | 'not_listed' | 'unknown'
@@ -59,14 +71,19 @@ export async function isOnClassRoster(
   section: string,
   rollNo: string,
 ): Promise<RosterCheck> {
-  if (!supabaseEnabled || !supabase) return 'unknown'
-  const { data, error } = await supabase.rpc('is_on_class_roster', {
-    student_class: studentClass,
-    student_section: section,
-    student_roll_no: rollNo,
+  if (!scheduledScriptUrl) return 'unknown'
+
+  const params = new URLSearchParams({
+    action: 'check_roster',
+    class: studentClass,
+    section,
+    roll_no: rollNo,
   })
-  if (error) return 'unknown'
-  return data === true ? 'allowed' : 'not_listed'
+  const res = await fetchAppsScriptJson<{ ok: boolean; allowed?: boolean }>(
+    `${scheduledScriptUrl}?${params.toString()}`,
+  )
+  if (!res.ok) return 'unknown'
+  return res.data.allowed === true ? 'allowed' : 'not_listed'
 }
 
 export async function hasScheduledTestSubmission(
@@ -75,58 +92,74 @@ export async function hasScheduledTestSubmission(
   section: string,
   rollNo: string,
 ): Promise<AttemptCheck> {
-  if (!supabaseEnabled || !supabase) return 'unknown'
-  const { data, error } = await supabase.rpc('has_scheduled_test_submission', {
-    test_id: testId,
-    student_class: studentClass,
-    student_section: section,
-    student_roll_no: rollNo,
+  if (!scheduledScriptUrl) return 'unknown'
+
+  const params = new URLSearchParams({
+    action: 'check_attempt',
+    testId,
+    class: studentClass,
+    section,
+    roll_no: rollNo,
   })
-  if (error) return 'unknown'
-  return data === true ? 'taken' : 'available'
+  const res = await fetchAppsScriptJson<{ ok: boolean; taken?: boolean }>(
+    `${scheduledScriptUrl}?${params.toString()}`,
+  )
+  if (!res.ok) return 'unknown'
+  return res.data.taken === true ? 'taken' : 'available'
 }
 
 export async function submitScheduledTest(submission: ScheduledTestSubmission): Promise<SubmitResult> {
-  if (!supabase) {
-    console.warn('Supabase is not configured — this scheduled-test submission was NOT saved.')
+  if (!scheduledScriptUrl) {
+    console.warn('VITE_GOOGLE_SCHEDULED_SCRIPT_URL is not configured — this scheduled-test submission was NOT saved.')
     return { ok: false, reason: 'not-configured' }
   }
 
-  // 1. Attempt secure, server-verified scoring RPC
-  try {
-    const { data, error } = await supabase.rpc('submit_scheduled_test_verified', {
-      p_scheduled_test_id: submission.scheduled_test_id,
-      p_subject_id: submission.subject_id,
-      p_student_name: submission.student_name,
-      p_class: submission.class,
-      p_section: submission.section,
-      p_roll_no: submission.roll_no,
-      p_answers: submission.answers,
-    })
+  const res = await fetchAppsScriptJson<{
+    ok: boolean
+    reason?: string
+    message?: string
+    numerical_score?: number
+    numerical_total?: number
+  }>(scheduledScriptUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'submit_test',
+      ...submission,
+    }),
+  })
 
-    if (!error && data && typeof data === 'object') {
-      const res = data as { ok?: boolean; reason?: string; message?: string }
-      if (res.ok) return { ok: true }
-      if (res.reason === 'duplicate') return { ok: false, reason: 'duplicate' }
-      if (res.reason) return { ok: false, reason: 'error', message: res.message || res.reason }
-    }
-  } catch {
-    // Fall back to direct table insert if RPC is not provisioned
+  if (!res.ok) {
+    return { ok: false, reason: 'error', message: res.error }
   }
 
-  // 2. Direct table insert fallback
-  const { error } = await supabase.from('scheduled_test_submissions').insert(submission)
-  if (error?.code === '23505') return { ok: false, reason: 'duplicate' }
-  if (error) return { ok: false, reason: 'error', message: error.message }
-  return { ok: true }
+  if (res.data.reason === 'duplicate') return { ok: false, reason: 'duplicate' }
+  if (res.data.reason === 'not_on_roster') return { ok: false, reason: 'not_on_roster' }
+  if (res.data.reason) return { ok: false, reason: 'error', message: res.data.message || res.data.reason }
+
+  return {
+    ok: true,
+    numerical_score: res.data.numerical_score,
+    numerical_total: res.data.numerical_total,
+  }
 }
 
-export async function getScheduledTestLeaderboard(testId: string): Promise<{ rows: ScheduledLeaderboardRow[]; error?: string }> {
-  if (!supabaseEnabled || !supabase) return { rows: [] }
-  const { data, error } = await supabase.rpc('get_scheduled_test_leaderboard', { test_id: testId })
-  if (error) return { rows: [], error: error.message }
+export async function getScheduledTestLeaderboard(
+  testId: string,
+): Promise<{ rows: ScheduledLeaderboardRow[]; error?: string }> {
+  if (!scheduledScriptUrl) return { rows: [] }
+
+  const params = new URLSearchParams({
+    action: 'leaderboard',
+    testId,
+  })
+  const res = await fetchAppsScriptJson<{ ok: boolean; rows?: ScheduledLeaderboardRow[] }>(
+    `${scheduledScriptUrl}?${params.toString()}`,
+  )
+
+  if (!res.ok) return { rows: [], error: res.error }
   return {
-    rows: (Array.isArray(data) ? data : []).map((row) => ({
+    rows: (Array.isArray(res.data.rows) ? res.data.rows : []).map((row) => ({
       position: Number(row.position),
       roll_no: String(row.roll_no || ''),
       class: String(row.class || ''),

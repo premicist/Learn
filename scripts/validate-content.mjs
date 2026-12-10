@@ -338,13 +338,22 @@ export function validateContent(root = path.resolve(import.meta.dirname, '..')) 
         if (data.opensAt && data.closesAt && new Date(data.closesAt) <= new Date(data.opensAt)) errors.push(`${label} closesAt must be after opensAt`)
         if (!Number.isInteger(data.durationMinutes) || data.durationMinutes < 1 || data.durationMinutes > 240) errors.push(`${label} durationMinutes must be an integer from 1 to 240`)
         if (!Array.isArray(data.questions) || data.questions.length === 0) {
-          errors.push(`${label} must contain at least one numerical question`)
+          errors.push(`${label} must contain at least one question`)
         } else {
           data.questions.forEach((question, index) => {
             const questionLabel = `${label} question ${index + 1}`
             if (!question.question) errors.push(`${questionLabel} is missing question text`)
-            if (typeof question.answer !== 'number' || !Number.isFinite(question.answer)) errors.push(`${questionLabel} needs a finite numeric answer`)
-            if (typeof question.tolerance !== 'number' || question.tolerance < 0) errors.push(`${questionLabel} needs a non-negative numeric tolerance`)
+            if (question.type === 'writing') {
+              if (
+                question.inputMode !== undefined &&
+                !['text', 'upload', 'hybrid'].includes(question.inputMode)
+              ) {
+                errors.push(`${questionLabel} inputMode must be 'text', 'upload', or 'hybrid'`)
+              }
+            } else {
+              if (typeof question.answer !== 'number' || !Number.isFinite(question.answer)) errors.push(`${questionLabel} needs a finite numeric answer`)
+              if (typeof question.tolerance !== 'number' || question.tolerance < 0) errors.push(`${questionLabel} needs a non-negative numeric tolerance`)
+            }
             if (question.points !== undefined && (!Number.isInteger(question.points) || question.points < 1)) errors.push(`${questionLabel} points must be a positive integer`)
           })
         }

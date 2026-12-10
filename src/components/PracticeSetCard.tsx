@@ -1,19 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PracticeSet } from '../data/content'
 import {
-  submitPracticeAnswers,
-  uploadPracticeAnswerImage,
-  supabaseEnabled,
-  type PracticeAnswerValue,
-  type WritingAnswerData,
-} from '../lib/supabase'
-import {
-  fileToBase64,
   googleDriveEnabled,
   submitToGoogleDrive,
+  uploadPracticeFile,
   type GooglePracticeSubmission,
   type GoogleSubmissionAnswer,
 } from '../lib/googleDriveSubmission'
+import { isSupportedSubmissionFile } from '../utils/imageCompression'
+import { getStoredProfile } from '../utils/useStudentProfile'
 
 type PracticeSetCardProps = {
   practiceSet: PracticeSet
@@ -26,40 +21,115 @@ type StudentInfo = {
   rollNo: string
 }
 
+type WritingMode = 'type' | 'upload' | 'both'
+
 type WritingState = {
   text: string
-  imageFile: File | null
+  file: File | null
+  fileKind: 'image' | 'pdf' | null
   previewUrl: string | null
   uploadedUrl?: string
-  mode: 'type' | 'upload' | 'both'
+  uploadedFileName?: string
+  mode: WritingMode
+}
+
+type StoredPracticeDraft = {
+  student: StudentInfo
+  numericalAnswers: Record<number, string>
+  writingDrafts: Record<number, { text: string; mode: WritingMode }>
 }
 
 const EMPTY_STUDENT: StudentInfo = { name: '', studentClass: '', section: '', rollNo: '' }
+
+function draftStorageKey(practiceSetId: string) {
+  return `learn:practice-draft:${practiceSetId}`
+}
+
+function readDraft(practiceSetId: string): StoredPracticeDraft | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(draftStorageKey(practiceSetId))
+    return raw ? (JSON.parse(raw) as StoredPracticeDraft) : null
+  } catch {
+    return null
+  }
+}
+
+function writeDraft(practiceSetId: string, draft: StoredPracticeDraft) {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(draftStorageKey(practiceSetId), JSON.stringify(draft))
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+function clearDraft(practiceSetId: string) {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.removeItem(draftStorageKey(practiceSetId))
+  } catch {
+    // Ignore
+  }
+}
 
 function isNumericallyClose(given: number, answer: number, tolerance: number) {
   return Math.abs(given - answer) <= tolerance
 }
 
 function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
-  const [student, setStudent] = useState<StudentInfo>(EMPTY_STUDENT)
+  const [student, setStudent] = useState<StudentInfo>(() => {
+    const draft = readDraft(practiceSet.id)
+    if (draft?.student?.name) return draft.student
+    const profile = getStoredProfile()
+    if (profile?.firstName) {
+      return {
+        ...EMPTY_STUDENT,
+        name: [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim(),
+      }
+    }
+    return EMPTY_STUDENT
+  })
+
   const [started, setStarted] = useState(false)
-  const [numericalAnswers, setNumericalAnswers] = useState<Record<number, string>>({})
+  const [numericalAnswers, setNumericalAnswers] = useState<Record<number, string>>(() => {
+    return readDraft(practiceSet.id)?.numericalAnswers || {}
+  })
   const [writingAnswers, setWritingAnswers] = useState<Record<number, WritingState>>(() => {
+    const draft = readDraft(practiceSet.id)?.writingDrafts
     const initial: Record<number, WritingState> = {}
     practiceSet.questions.forEach((q, index) => {
       if (q.type === 'writing') {
-        initial[index] = { text: '', imageFile: null, previewUrl: null, mode: 'type' }
+        initial[index] = {
+          text: draft?.[index]?.text || '',
+          file: null,
+          fileKind: null,
+          previewUrl: null,
+          mode: draft?.[index]?.mode || 'type',
+        }
       }
     })
     return initial
   })
+
   const [submitted, setSubmitted] = useState(false)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   const [uploadStatus, setUploadStatus] = useState('')
+  const [submitError, setSubmitError] = useState('')
   const [activeModalImage, setActiveModalImage] = useState<{ url: string; title: string } | null>(null)
   const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
 
-  // Clean up object URLs when unmounting or changing files
+  // Persist text & numerical answers as a local draft until submitted
+  useEffect(() => {
+    if (submitted) return
+    const writingDrafts: Record<number, { text: string; mode: WritingMode }> = {}
+    Object.entries(writingAnswers).forEach(([idx, state]) => {
+      writingDrafts[Number(idx)] = { text: state.text, mode: state.mode }
+    })
+    writeDraft(practiceSet.id, { student, numericalAnswers, writingDrafts })
+  }, [numericalAnswers, practiceSet.id, student, submitted, writingAnswers])
+
+  // Clean up object URLs on unmount
   useEffect(() => {
     return () => {
       Object.values(writingAnswers).forEach((state) => {
@@ -74,7 +144,6 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
     student.section.trim() !== '' &&
     student.rollNo.trim() !== ''
 
-  // Question Answer Validation
   const isQuestionAnswered = (index: number) => {
     const question = practiceSet.questions[index]
     if (question.type === 'numerical') {
@@ -83,11 +152,11 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
     }
     const writing = writingAnswers[index]
     if (!writing) return false
-    return writing.text.trim() !== '' || writing.imageFile !== null || Boolean(writing.uploadedUrl)
+    return writing.text.trim() !== '' || writing.file !== null || Boolean(writing.uploadedUrl)
   }
 
   const answeredCount = practiceSet.questions.filter((_, idx) => isQuestionAnswered(idx)).length
-  const allAnswered = answeredCount === practiceSet.questions.length
+  const hasAnyAnswer = answeredCount > 0
 
   const numericalQuestions = practiceSet.questions.filter((q) => q.type === 'numerical')
   const numericalTotal = numericalQuestions.reduce((sum, q) => sum + q.points, 0)
@@ -107,7 +176,7 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
     }))
   }
 
-  function updateWritingMode(index: number, mode: 'type' | 'upload' | 'both') {
+  function updateWritingMode(index: number, mode: WritingMode) {
     setWritingAnswers((prev) => ({
       ...prev,
       [index]: { ...prev[index], mode },
@@ -116,35 +185,41 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
 
   function handleFileSelect(index: number, file: File | null) {
     if (!file) return
-    if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file (JPG, PNG, WebP, etc.).')
+    const check = isSupportedSubmissionFile(file)
+    if (!check.ok) {
+      alert(check.error)
       return
     }
 
-    const previewUrl = URL.createObjectURL(file)
+    const previewUrl = check.kind === 'image' ? URL.createObjectURL(file) : null
     setWritingAnswers((prev) => {
-      if (prev[index]?.previewUrl) URL.revokeObjectURL(prev[index].previewUrl)
+      if (prev[index]?.previewUrl) URL.revokeObjectURL(prev[index].previewUrl!)
       return {
         ...prev,
         [index]: {
           ...prev[index],
-          imageFile: file,
+          file,
+          fileKind: check.kind,
           previewUrl,
+          uploadedUrl: undefined,
+          uploadedFileName: undefined,
         },
       }
     })
   }
 
-  function removeImage(index: number) {
+  function removeFile(index: number) {
     setWritingAnswers((prev) => {
-      if (prev[index]?.previewUrl) URL.revokeObjectURL(prev[index].previewUrl)
+      if (prev[index]?.previewUrl) URL.revokeObjectURL(prev[index].previewUrl!)
       return {
         ...prev,
         [index]: {
           ...prev[index],
-          imageFile: null,
+          file: null,
+          fileKind: null,
           previewUrl: null,
           uploadedUrl: undefined,
+          uploadedFileName: undefined,
         },
       }
     })
@@ -154,72 +229,57 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
   }
 
   async function handleSubmit() {
-    if (!allAnswered) return
-    setSubmitted(true)
+    if (!hasAnyAnswer) return
+    setSubmitError('')
     setSaveState('saving')
-    setUploadStatus('Processing answers…')
+    setUploadStatus('Preparing submission…')
 
     try {
-      const answersById: Record<string, PracticeAnswerValue> = {}
       const googleAnswers: Record<string, GoogleSubmissionAnswer | number | string> = {}
       const writingIndices = practiceSet.questions
         .map((q, idx) => (q.type === 'writing' ? idx : -1))
         .filter((idx) => idx !== -1)
 
-      // Step 1: Process writing images & base64 conversions
+      // Step 1: Upload each attached image/PDF individually to Google Drive
+      const filesToUpload = writingIndices.filter((idx) => writingAnswers[idx]?.file && !writingAnswers[idx]?.uploadedUrl)
       let uploadedCount = 0
-      const totalImagesToUpload = writingIndices.filter((idx) => writingAnswers[idx]?.imageFile).length
 
       for (const idx of writingIndices) {
         const writing = writingAnswers[idx]
         const qKey = `q${idx + 1}`
-        let finalImageUrl = writing.uploadedUrl
-        let base64Obj: { base64: string; mimeType: string } | null = null
+        let fileUrl = writing.uploadedUrl
+        let fileName = writing.uploadedFileName
 
-        if (writing.imageFile) {
+        if (writing.file && !fileUrl && googleDriveEnabled) {
           uploadedCount++
-          setUploadStatus(`Preparing handwritten sheets (${uploadedCount}/${totalImagesToUpload})…`)
-
-          // Convert to base64 for Google Apps Script Webhook
-          if (googleDriveEnabled) {
-            try {
-              base64Obj = await fileToBase64(writing.imageFile)
-            } catch (b64Err) {
-              console.warn('Base64 encoding error:', b64Err)
-            }
+          setUploadStatus(`Uploading attachment (${uploadedCount}/${filesToUpload.length})…`)
+          const uploadRes = await uploadPracticeFile(
+            writing.file,
+            practiceSet.id,
+            qKey,
+            student.rollNo.trim(),
+            student.name.trim(),
+          )
+          if (!uploadRes.ok) {
+            setSaveState('failed')
+            setSubmitError(`Could not upload attachment for Q${idx + 1}: ${uploadRes.error}`)
+            setUploadStatus('')
+            return
           }
-
-          // Upload to Supabase Storage if Supabase is enabled
-          if (supabaseEnabled) {
-            const uploadRes = await uploadPracticeAnswerImage(
-              writing.imageFile,
-              practiceSet.id,
-              idx,
-              student.rollNo.trim(),
-            )
-            if (uploadRes.ok) {
-              finalImageUrl = uploadRes.url
-            } else {
-              console.warn(`Could not upload image for ${qKey} to Supabase:`, uploadRes.error)
-            }
-          }
+          fileUrl = uploadRes.url
+          fileName = uploadRes.fileName
+          // Cache uploaded URL so a retry won't re-upload already-succeeded files
+          setWritingAnswers((prev) => ({
+            ...prev,
+            [idx]: { ...prev[idx], uploadedUrl: fileUrl, uploadedFileName: fileName },
+          }))
         }
 
-        const writingPayload: WritingAnswerData = {}
-        if (writing.text.trim()) writingPayload.text = writing.text.trim()
-        if (finalImageUrl) writingPayload.image_url = finalImageUrl
-
-        answersById[qKey] =
-          Object.keys(writingPayload).length > 0 ? writingPayload : { text: '(No response provided)' }
-
-        // Google Drive Payload for this question
         const gAns: GoogleSubmissionAnswer = {}
         if (writing.text.trim()) gAns.text = writing.text.trim()
-        if (base64Obj) {
-          gAns.image_base64 = base64Obj.base64
-          gAns.image_mime = base64Obj.mimeType
-        } else if (finalImageUrl) {
-          gAns.image_url = finalImageUrl
+        if (fileUrl) {
+          gAns.file_url = fileUrl
+          gAns.file_name = fileName
         }
         googleAnswers[qKey] = Object.keys(gAns).length > 0 ? gAns : '(No response provided)'
       }
@@ -228,18 +288,15 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
       practiceSet.questions.forEach((q, idx) => {
         if (q.type === 'numerical') {
           const qKey = `q${idx + 1}`
-          const numVal = Number.parseFloat(numericalAnswers[idx] || '0')
-          const finalNum = Number.isNaN(numVal) ? 0 : numVal
-          answersById[qKey] = finalNum
-          googleAnswers[qKey] = finalNum
+          const raw = (numericalAnswers[idx] || '').trim()
+          const numVal = raw ? Number.parseFloat(raw) : Number.NaN
+          googleAnswers[qKey] = Number.isNaN(numVal) ? '(No response provided)' : numVal
         }
       })
 
-      let anySuccess = false
-
-      // Step 3A: Submit to Google Drive & Google Sheets if enabled
+      // Step 3: Submit to Google Sheets + Drive
       if (googleDriveEnabled) {
-        setUploadStatus('Saving to Google Drive & Google Sheets…')
+        setUploadStatus('Saving answers to Google Sheets…')
         const gPayload: GooglePracticeSubmission = {
           practice_set_id: practiceSet.id,
           subject_id: practiceSet.subjectId,
@@ -252,35 +309,20 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
           numerical_total: numericalTotal > 0 ? numericalTotal : null,
         }
         const gResult = await submitToGoogleDrive(gPayload)
-        if (gResult.ok) anySuccess = true
+        if (!gResult.ok) {
+          setSaveState('failed')
+          setSubmitError(gResult.error)
+          setUploadStatus('')
+          return
+        }
       }
 
-      // Step 3B: Submit to Supabase if enabled
-      if (supabaseEnabled) {
-        setUploadStatus('Saving to database…')
-        const sResult = await submitPracticeAnswers({
-          practice_set_id: practiceSet.id,
-          subject_id: practiceSet.subjectId,
-          student_name: student.name.trim(),
-          class: student.studentClass.trim(),
-          section: student.section.trim(),
-          roll_no: student.rollNo.trim(),
-          answers: answersById,
-          numerical_score: numericalTotal > 0 ? numericalScore : null,
-          numerical_total: numericalTotal > 0 ? numericalTotal : null,
-        })
-        if (sResult.ok) anySuccess = true
-      }
-
-      // If neither is configured (local dev without keys), still treat as preview success
-      if (!supabaseEnabled && !googleDriveEnabled) {
-        anySuccess = true
-      }
-
-      setSaveState(anySuccess ? 'saved' : 'failed')
+      clearDraft(practiceSet.id)
+      setSubmitted(true)
+      setSaveState('saved')
     } catch (err) {
-      console.error('Submission failed:', err)
       setSaveState('failed')
+      setSubmitError(err instanceof Error ? err.message : 'Submission failed')
     } finally {
       setUploadStatus('')
     }
@@ -354,7 +396,7 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
 
       <div className="practice-progress-wrap">
         <span className="practice-progress">
-          {answeredCount} of {practiceSet.questions.length} answered
+          {answeredCount} of {practiceSet.questions.length} answered (draft auto-saved)
         </span>
         <div className="practice-progress-bar">
           <div
@@ -371,9 +413,10 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
         return (
           <fieldset className="practice-question" key={index}>
             <legend className="practice-question__text">
-              <span className="practice-question__num">Q{index + 1}.</span> {question.question}{' '}
+              <span className="practice-question__num">Q{index + 1}.</span>{' '}
               <span className="practice-question__points">({question.points} pts)</span>
             </legend>
+            <div style={{ whiteSpace: 'pre-line', marginBottom: '0.75rem' }}>{question.question}</div>
 
             {/* Numerical Question Input */}
             {isNumerical && (
@@ -412,14 +455,14 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
                       className={`practice-mode-btn ${writing.mode === 'upload' ? 'is-active' : ''}`}
                       onClick={() => updateWritingMode(index, 'upload')}
                     >
-                      📷 Upload Photo
+                      📎 Upload Photo / PDF
                     </button>
                     <button
                       type="button"
                       className={`practice-mode-btn ${writing.mode === 'both' ? 'is-active' : ''}`}
                       onClick={() => updateWritingMode(index, 'both')}
                     >
-                      📝 Text + Photo
+                      📝 Text + File
                     </button>
                   </div>
                 )}
@@ -439,12 +482,12 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
                   </div>
                 )}
 
-                {/* Image Upload / Camera Dropzone */}
-                {(writing.mode === 'upload' || writing.mode === 'both' || (submitted && writing.previewUrl)) && (
+                {/* Image / PDF Upload Dropzone */}
+                {(writing.mode === 'upload' || writing.mode === 'both' || (submitted && writing.file)) && (
                   <div className="practice-upload-section">
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/*,application/pdf"
                       className="visually-hidden"
                       ref={(el) => {
                         fileInputRefs.current[index] = el
@@ -454,8 +497,7 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
                       id={`file-upload-q${index}`}
                     />
 
-                    {/* Pre-upload Dropzone / Button */}
-                    {!submitted && !writing.previewUrl && (
+                    {!submitted && !writing.file && (
                       <div
                         className="practice-upload-dropzone"
                         onClick={() => fileInputRefs.current[index]?.click()}
@@ -469,40 +511,43 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
                           📸
                         </span>
                         <div>
-                          <strong>Take photo or select handwritten paper</strong>
-                          <small>Supports camera capture &amp; gallery images (JPG, PNG)</small>
+                          <strong>Take photo or select handwritten paper / PDF</strong>
+                          <small>Supports camera photos (JPG, PNG, WebP) and PDFs (max 10 MB)</small>
                         </div>
                         <span className="practice-upload-dropzone__btn">Browse / Snap</span>
                       </div>
                     )}
 
-                    {/* Image Preview Card */}
-                    {writing.previewUrl && (
+                    {writing.file && (
                       <div className="practice-image-card">
-                        <div
-                          className="practice-image-card__thumb-wrap"
-                          onClick={() =>
-                            setActiveModalImage({
-                              url: writing.previewUrl!,
-                              title: `Question ${index + 1} Handwritten Sheet`,
-                            })
-                          }
-                          title="Click to view full image"
-                        >
-                          <img
-                            src={writing.previewUrl}
-                            alt={`Handwritten answer for Question ${index + 1}`}
-                            className="practice-image-card__thumb"
-                          />
-                          <span className="practice-image-card__zoom-badge">🔍 Zoom</span>
-                        </div>
+                        {writing.previewUrl ? (
+                          <div
+                            className="practice-image-card__thumb-wrap"
+                            onClick={() =>
+                              setActiveModalImage({
+                                url: writing.previewUrl!,
+                                title: `Question ${index + 1} Handwritten Sheet`,
+                              })
+                            }
+                            title="Click to view full image"
+                          >
+                            <img
+                              src={writing.previewUrl}
+                              alt={`Handwritten answer for Question ${index + 1}`}
+                              className="practice-image-card__thumb"
+                            />
+                            <span className="practice-image-card__zoom-badge">🔍 Zoom</span>
+                          </div>
+                        ) : (
+                          <div className="practice-image-card__thumb-wrap" aria-hidden="true">
+                            <span style={{ fontSize: '2rem' }}>📄</span>
+                          </div>
+                        )}
                         <div className="practice-image-card__info">
-                          <strong>Handwritten Answer Attached</strong>
-                          {writing.imageFile && (
-                            <small>
-                              {writing.imageFile.name} ({(writing.imageFile.size / 1024).toFixed(0)} KB)
-                            </small>
-                          )}
+                          <strong>{writing.fileKind === 'pdf' ? 'PDF Answer Attached' : 'Handwritten Answer Attached'}</strong>
+                          <small>
+                            {writing.file.name} ({(writing.file.size / 1024).toFixed(0)} KB)
+                          </small>
                           {!submitted && (
                             <div className="practice-image-card__actions">
                               <button
@@ -510,12 +555,12 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
                                 className="practice-image-action-btn practice-image-action-btn--change"
                                 onClick={() => fileInputRefs.current[index]?.click()}
                               >
-                                Replace Photo
+                                Replace File
                               </button>
                               <button
                                 type="button"
                                 className="practice-image-action-btn practice-image-action-btn--delete"
-                                onClick={() => removeImage(index)}
+                                onClick={() => removeFile(index)}
                               >
                                 Remove
                               </button>
@@ -554,7 +599,7 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
 
             {submitted && !isNumerical && (
               <p className="practice-feedback practice-feedback--pending">
-                ✓ Response recorded — your teacher will grade your written/handwritten answer.
+                ✓ Response recorded — your teacher will grade your written/uploaded answer.
               </p>
             )}
           </fieldset>
@@ -564,9 +609,23 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
       {/* Action Footer */}
       <div className="practice-card__actions">
         {!submitted ? (
-          <button type="button" className="practice-submit" onClick={handleSubmit} disabled={!allAnswered}>
-            Submit all answers ({answeredCount}/{practiceSet.questions.length})
-          </button>
+          <div>
+            <button
+              type="button"
+              className="practice-submit"
+              onClick={handleSubmit}
+              disabled={!hasAnyAnswer || saveState === 'saving'}
+            >
+              {saveState === 'saving'
+                ? uploadStatus || 'Saving…'
+                : `Submit answers (${answeredCount}/${practiceSet.questions.length})`}
+            </button>
+            {saveState === 'failed' && submitError && (
+              <p className="practice-save-status practice-save-status--error" role="alert">
+                {submitError} — please try submitting again.
+              </p>
+            )}
+          </div>
         ) : (
           <div className="practice-submitted-summary">
             {numericalTotal > 0 && (
@@ -574,20 +633,9 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
                 Auto-graded score: <strong>{numericalScore}</strong> / {numericalTotal} on numerical questions.
               </p>
             )}
-            {saveState === 'saving' && (
-              <p className="practice-save-status">
-                <span className="spinner" aria-hidden="true" /> {uploadStatus || 'Saving your submission…'}
-              </p>
-            )}
             {saveState === 'saved' && (
               <p className="practice-save-status practice-save-status--ok">
-                ✓ Your submission and handwritten answers have been safely saved for teacher review.
-              </p>
-            )}
-            {saveState === 'failed' && (
-              <p className="practice-save-status practice-save-status--error">
-                Your score above is calculated, but could not connect to Supabase storage. If in development, ensure
-                Supabase credentials are set.
+                ✓ Your submission has been saved to Google Drive &amp; Sheets for teacher review.
               </p>
             )}
           </div>
@@ -620,4 +668,3 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
 }
 
 export default PracticeSetCard
-

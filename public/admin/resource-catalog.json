@@ -24,19 +24,59 @@
     "date": "2026-09-26T00:00:00.000Z"
   },
   {
+    "id": "class11-consumer-behavior-numericals",
+    "type": "note",
+    "title": "Consumer Behaviour Numerical Problems and Solutions",
+    "subjectId": "class-11",
+    "summary": "Step-by-step numerical solutions covering DMU problems (filling TU/MU tables, single-good equilibrium, TU functions) and equi-marginal utility problems (equal prices, different prices, TU tables), plus self-practice problems with answer keys.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-consumer-meaning",
+    "type": "note",
+    "title": "Meaning of Consumer and Consumer Behaviour",
+    "subjectId": "class-11",
+    "summary": "Six-dimension framework for understanding consumer and consumer behaviour, types of consumers, reasons to study consumer behaviour, the two main approaches (cardinal and ordinal), and how consumers make rational economic decisions.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-consumer-producer-surplus",
+    "type": "note",
+    "title": "Consumer Surplus and Producer Surplus",
+    "subjectId": "class-11",
+    "summary": "Detailed study of consumer surplus (Dupuit and Marshall) and producer surplus — definitions, formulas, tabular illustrations, the market equilibrium diagram showing CS and PS, two solved numericals including algebraic calculation, and policy significance.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-cross-elasticity",
+    "type": "note",
+    "title": "Cross Elasticity of Demand and Its Types",
+    "subjectId": "class-11",
+    "summary": "Study of cross elasticity of demand — measuring how the demand for one good responds to a price change in another good — with the formula, three types (substitutes, complements, unrelated), summary table, and two solved numerical examples.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-definitions-of-economics",
+    "type": "note",
+    "title": "Definitions of Economics",
+    "subjectId": "class-11",
+    "summary": "A comprehensive study of the major definitions of economics by Adam Smith, Alfred Marshall, and Lionel Robbins, including their comparison, criticisms, and the superiority of Robbins' scarcity definition.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-demand-theory",
+    "type": "note",
+    "title": "Theory of Demand",
+    "subjectId": "class-11",
+    "summary": "Complete study of effective demand, types of demand, demand function, law of demand with assumptions and exceptions, individual and market demand, reasons for downward sloping demand curve, and the distinction between movement along and shifts of the demand curve.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
     "id": "class11-development-growth",
     "type": "note",
     "title": "Class 11 Economics: Growth and Development",
     "subjectId": "class-11",
     "summary": "Distinguish rising output from broader development and evaluate poverty, inequality, employment, and human resources together.",
-    "date": "2026-08-23"
-  },
-  {
-    "id": "class11-economic-basics",
-    "type": "note",
-    "title": "Class 11 Economics: Basic Concepts and Resources",
-    "subjectId": "class-11",
-    "summary": "A clear starting point for scarcity, choice, opportunity cost, and the resources used in production.",
     "date": "2026-08-23"
   },
   {
@@ -48,12 +88,92 @@
     "date": "2026-08-23"
   },
   {
-    "id": "class11-elasticity-consumer",
+    "id": "class11-elasticity-determinants",
     "type": "note",
-    "title": "Class 11 Economics: Elasticity and Consumer Behaviour",
+    "title": "Determinants and Importance of Price Elasticity of Demand",
     "subjectId": "class-11",
-    "summary": "Understand responsiveness, utility, consumer choice, and the meaning of consumer surplus.",
-    "date": "2026-08-23"
+    "summary": "A comprehensive study of the eight main factors that determine whether demand is elastic or inelastic, and the practical importance of price elasticity of demand for pricing decisions, price discrimination, taxation policy, and international trade.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-elasticity-meaning",
+    "type": "note",
+    "title": "Meaning and Types of Elasticity",
+    "subjectId": "class-11",
+    "summary": "Introduction to the concept of elasticity in economics, the general elasticity formula, and an overview of the main types — price elasticity of demand, income elasticity, cross elasticity, and price elasticity of supply.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-elasticity-numericals",
+    "type": "note",
+    "title": "Elasticity Numerical Problems and Solutions",
+    "subjectId": "class-11",
+    "summary": "Step-by-step solutions to elasticity problems covering price elasticity (percentage and total outlay methods, point elasticity), income elasticity, cross elasticity, and supply elasticity, with self-practice problems and answer keys.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-equilibrium-numericals",
+    "type": "note",
+    "title": "Market Equilibrium Numerical Problems and Solutions",
+    "subjectId": "class-11",
+    "summary": "Step-by-step numerical solutions for market equilibrium problems including finding equilibrium price and quantity, calculating shortage and surplus at different prices, and self-practice problems with answer keys.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-factors-of-production",
+    "type": "note",
+    "title": "Factors of Production and Production Function",
+    "subjectId": "class-11",
+    "summary": "Comprehensive study of the four factors of production (land, labour, capital, organisation/entrepreneurship) with their definitions, characteristics, rewards, and the concept of production function including short-run and long-run distinctions.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-goods-and-services",
+    "type": "note",
+    "title": "Goods and Services and Their Classification",
+    "subjectId": "class-11",
+    "summary": "Covers the meaning of economic goods and services, their key differences, and a comprehensive classification system including free vs economic, consumer vs capital, private vs public, intermediate vs final, and durable vs perishable goods.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-income-elasticity",
+    "type": "note",
+    "title": "Income Elasticity of Demand and Its Types",
+    "subjectId": "class-11",
+    "summary": "Study of income elasticity of demand — its meaning, formula, and all types including positive (luxury and necessity), zero (neutral), and negative (inferior goods) income elasticity, with solved numerical example.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-law-of-dmu",
+    "type": "note",
+    "title": "Law of Diminishing Marginal Utility",
+    "subjectId": "class-11",
+    "summary": "Detailed study of the Law of Diminishing Marginal Utility — its historical background, Marshall's definition, 7 assumptions, tabular illustration, exceptions, criticisms, and importance in economic theory.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-law-of-equi-marginal-utility",
+    "type": "note",
+    "title": "Law of Equi-Marginal Utility (Law of Substitution)",
+    "subjectId": "class-11",
+    "summary": "Complete study of the Law of Equi-Marginal Utility (Gossen's Second Law) including Marshall's definition, two equilibrium conditions, tabular illustration with income allocation, criticisms, and significance in consumption, production, distribution, and public finance.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-market-equilibrium",
+    "type": "note",
+    "title": "Market Equilibrium and Price Determination",
+    "subjectId": "class-11",
+    "summary": "A detailed study of market equilibrium — how prices are determined by the interaction of demand and supply, including the equilibrium schedule, the self-adjusting mechanism, effects of shifts in demand and supply, and government price controls (price ceiling and price floor).",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-micro-macro",
+    "type": "note",
+    "title": "Microeconomics and Macroeconomics",
+    "subjectId": "class-11",
+    "summary": "A detailed study of the two main branches of economics — microeconomics and macroeconomics — including their definitions, scope, tools, interdependence, and an in-depth comparison table.",
+    "date": "2026-10-01T00:00:00.000Z"
   },
   {
     "id": "class11-money-inflation",
@@ -61,14 +181,6 @@
     "title": "Class 11 Economics: Money and Inflation",
     "subjectId": "class-11",
     "summary": "Understand the functions of money, money supply, inflation, deflation, and their effects on households and firms.",
-    "date": "2026-08-23"
-  },
-  {
-    "id": "class11-national-income",
-    "type": "note",
-    "title": "Class 11 Economics: National Income",
-    "subjectId": "class-11",
-    "summary": "Organise GDP and related income measures, compare the main approaches, and avoid double counting.",
     "date": "2026-08-23"
   },
   {
@@ -272,12 +384,100 @@
     "date": "2026-10-02T00:00:00.000Z"
   },
   {
-    "id": "class11-production-and-cost",
+    "id": "class11-origin-of-economics",
     "type": "note",
-    "title": "Class 11 Economics: Production and Cost",
+    "title": "Introduction and Origin of Economics",
     "subjectId": "class-11",
-    "summary": "Learn how firms transform inputs into output and how total, average, marginal, and cost measures fit together.",
-    "date": "2026-08-23"
+    "summary": "Covers the etymology and historical origin of economics, its evolution as a social science, the three central economic problems, and the dual nature of economics as both a science and an art.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-positive-normative",
+    "type": "note",
+    "title": "Positive and Normative Economics",
+    "subjectId": "class-11",
+    "summary": "A detailed examination of positive economics (what is) and normative economics (what should be), including their characteristics, comparison table, and practice exercises to identify economic statements.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-price-elasticity-degrees",
+    "type": "note",
+    "title": "Price Elasticity of Demand and Its Degrees",
+    "subjectId": "class-11",
+    "summary": "Comprehensive study of price elasticity of demand including its definition, formula, five degrees (perfectly elastic, perfectly inelastic, unitary, relatively elastic, relatively inelastic) with tables and diagram descriptions, and a solved numerical example.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-production-theory",
+    "type": "note",
+    "title": "Theory of Production",
+    "subjectId": "class-11",
+    "summary": "Comprehensive study of production theory including the meaning of production, production function, short-run vs long-run, total/average/marginal product with a complete schedule table, three stages of production, and returns to scale in the long run.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-straight-line-basics",
+    "type": "note",
+    "title": "Coordinates, Slope, and Intercepts",
+    "subjectId": "class-11",
+    "summary": "Understand the rectangular coordinate plane, calculate the slope of a straight line, recognize the four types of slope in economics, and find x- and y-intercepts.",
+    "date": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "id": "class11-straight-line-economics",
+    "type": "note",
+    "title": "Economic Applications of Straight Lines",
+    "subjectId": "class-11",
+    "summary": "Apply straight-line equations directly to Linear Demand, Supply, Total Cost, Consumption, and Budget Line functions in Economics.",
+    "date": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "id": "class11-straight-line-forms",
+    "type": "note",
+    "title": "Standard Forms of Straight Line Equations",
+    "subjectId": "class-11",
+    "summary": "Master all standard forms of straight-line equations—Slope-Intercept, Point-Slope, Two-Point, Double-Intercept, and General Form—with step-by-step worked examples.",
+    "date": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "id": "class11-straight-line-intersection",
+    "type": "note",
+    "title": "Parallel, Perpendicular & Intersecting Lines",
+    "subjectId": "class-11",
+    "summary": "Understand parallel and perpendicular line conditions and learn how finding the point of intersection solves Market Equilibrium and Break-Even Analysis.",
+    "date": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "id": "class11-straight-line-numericals",
+    "type": "note",
+    "title": "Board Exam Numerical Problems & Practice",
+    "subjectId": "class-11",
+    "summary": "Master formula cheat-sheet, 1-mark quick questions, 5-mark NEB board problems deriving demand, supply, and cost lines from data points, and self-practice exercises.",
+    "date": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "id": "class11-supply-elasticity",
+    "type": "note",
+    "title": "Price Elasticity of Supply",
+    "subjectId": "class-11",
+    "summary": "Complete study of price elasticity of supply including its meaning, formula, five degrees (perfectly elastic, relatively elastic, unitary, relatively inelastic, perfectly inelastic), determinants with time horizon emphasis, and a solved numerical example.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-supply-theory",
+    "type": "note",
+    "title": "Theory of Supply",
+    "subjectId": "class-11",
+    "summary": "Complete study of the concept of supply including stock vs supply distinction, types of supply, the general and linear supply functions, the Law of Supply with its assumptions and exceptions, and the difference between movement along and shifts of the supply curve.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "class11-utility-concepts",
+    "type": "note",
+    "title": "Concept of Utility and Approaches",
+    "subjectId": "class-11",
+    "summary": "Comprehensive study of the concept of utility in economics — its definition, dimensions (what/who/why/when/where/how), cardinal vs ordinal approaches, total utility and marginal utility with formulas, TU-MU relationship table, and practice problems.",
+    "date": "2026-10-01T00:00:00.000Z"
   },
   {
     "id": "class12-banking-monetary-policy",
@@ -344,12 +544,76 @@
     "date": "2026-10-03"
   },
   {
+    "id": "class12-data-census-sampling-questionnaire",
+    "type": "note",
+    "title": "Census, Sampling, and Questionnaire Design",
+    "subjectId": "class-12",
+    "summary": "Compare census vs. sample surveys, understand basic sampling methods, and learn the essential qualities of a good statistical questionnaire.",
+    "date": "2026-12-07T00:00:00.000Z"
+  },
+  {
+    "id": "class12-data-primary-methods",
+    "type": "note",
+    "title": "Methods of Collecting Primary Data",
+    "subjectId": "class-12",
+    "summary": "Master the five standard methods of collecting primary data—direct personal interview, indirect oral interview, correspondents, mailed questionnaire, and enumerators—with merits, demerits, and suitability.",
+    "date": "2026-12-07T00:00:00.000Z"
+  },
+  {
+    "id": "class12-data-primary-secondary",
+    "type": "note",
+    "title": "Primary vs. Secondary Data and Sources",
+    "subjectId": "class-12",
+    "summary": "Understand the meaning of statistical data, compare primary and secondary data across six key criteria, and explore published and unpublished sources of secondary data.",
+    "date": "2026-12-07T00:00:00.000Z"
+  },
+  {
     "id": "class12-development-economics",
     "type": "note",
     "title": "Development Economics: Poverty, Inequality, and Employment",
     "subjectId": "class-12",
     "summary": "Distinguish growth from development and evaluate poverty, inequality, unemployment, and human resources together.",
     "date": "2026-08-23"
+  },
+  {
+    "id": "class12-dispersion-cv-consistency",
+    "type": "note",
+    "title": "Coefficient of Variation (CV) and Consistency Analysis",
+    "subjectId": "class-12",
+    "summary": "Understand Coefficient of SD and Coefficient of Variation (CV) to compare variability, risk, and consistency across two or more datasets.",
+    "date": "2026-12-01T00:00:00.000Z"
+  },
+  {
+    "id": "class12-dispersion-mean-deviation",
+    "type": "note",
+    "title": "Mean Deviation and Central Tendency Review",
+    "subjectId": "class-12",
+    "summary": "Learn how to calculate Mean Deviation (MD) and Coefficient of MD from Mean, Median, and Mode across individual, discrete, and continuous series.",
+    "date": "2026-12-01T00:00:00.000Z"
+  },
+  {
+    "id": "class12-dispersion-numericals",
+    "type": "note",
+    "title": "Solved Numericals & Board Exam Practice",
+    "subjectId": "class-12",
+    "summary": "Master formula cheat-sheet, 1-mark and 5-mark NEB board exam numericals, and self-practice problems with answer keys for Measures of Dispersion.",
+    "date": "2026-12-01T00:00:00.000Z"
+  },
+  {
+    "id": "class12-dispersion-range-qd",
+    "type": "note",
+    "title": "Introduction, Range, and Quartile Deviation",
+    "subjectId": "class-12",
+    "summary": "Understand absolute vs. relative measures of dispersion, calculate Range and Coefficient of Range, and master Quartile Deviation across individual, discrete, and continuous series.",
+    "date": "2026-12-01T00:00:00.000Z"
+  },
+  {
+    "id": "class12-dispersion-sd-variance",
+    "type": "note",
+    "title": "Standard Deviation and Characteristics of Variance",
+    "subjectId": "class-12",
+    "summary": "Master Standard Deviation (actual mean and direct methods) across individual, discrete, and continuous series, plus Variance and its 6 mathematical characteristics.",
+    "date": "2026-12-01T00:00:00.000Z"
   },
   {
     "id": "class12-division-and-specialization-of-labour",
@@ -398,6 +662,54 @@
     "subjectId": "class-12",
     "summary": "Organise public revenue and expenditure and explain how fiscal policy can influence the economy.",
     "date": "2026-08-23"
+  },
+  {
+    "id": "class12-index-introduction",
+    "type": "note",
+    "title": "Introduction to Index Numbers",
+    "subjectId": "class-12",
+    "summary": "Understand what index numbers are, why they are called economic barometers, key terms like base year and current year, and the three main types of index numbers with a classification chart.",
+    "date": "2026-12-07T00:00:00.000Z"
+  },
+  {
+    "id": "class12-index-laspeyres-paasche",
+    "type": "note",
+    "title": "Laspeyres' and Paasche's Price Index Numbers",
+    "subjectId": "class-12",
+    "summary": "Master Laspeyres' and Paasche's Price Index Numbers in the simplest way—with memory tricks, 4-column table method, comparison matrix, and solved NEB board exam numericals.",
+    "date": "2026-12-07T00:00:00.000Z"
+  },
+  {
+    "id": "class12-index-numericals",
+    "type": "note",
+    "title": "Board Exam Numerical Problems & Practice",
+    "subjectId": "class-12",
+    "summary": "Master formula cheat-sheet, 1-mark quick questions, 5-mark NEB board exam numericals across all Index Number methods, and self-practice exercises with answer keys.",
+    "date": "2026-12-07T00:00:00.000Z"
+  },
+  {
+    "id": "class12-index-price",
+    "type": "note",
+    "title": "Price Index Number",
+    "subjectId": "class-12",
+    "summary": "Learn how Price Index Numbers are calculated using Simple Aggregative, Simple Average of Price Relatives (AM & GM), and Weighted Average of Price Relatives with NEB board numericals.",
+    "date": "2026-12-07T00:00:00.000Z"
+  },
+  {
+    "id": "class12-index-quantity",
+    "type": "note",
+    "title": "Quantity Index Number",
+    "subjectId": "class-12",
+    "summary": "Understand Quantity Index Numbers (Q01), how they measure physical volume changes using Simple Aggregative, Quantity Relatives, and Weighted Quantity methods with worked examples.",
+    "date": "2026-12-07T00:00:00.000Z"
+  },
+  {
+    "id": "class12-index-value",
+    "type": "note",
+    "title": "Value Index Number",
+    "subjectId": "class-12",
+    "summary": "Understand Value Index Numbers (V01), how they combine both price and quantity changes, why separate weights are not needed, and how to compare Price, Quantity, and Value indices.",
+    "date": "2026-12-07T00:00:00.000Z"
   },
   {
     "id": "class12-international-trade",
@@ -1936,6 +2248,30 @@
     "date": "2026-09-26T00:00:00.000Z"
   },
   {
+    "id": "national-income-concepts",
+    "type": "note",
+    "title": "National Income Concepts",
+    "subjectId": "class-11",
+    "summary": "Distinguish GDP, GNP, NDP, NNP, National Income, Personal Income, Disposable Income, and Per Capita Income with step-by-step formulas, relationship flowcharts, and exam tables.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "national-income-measurement",
+    "type": "note",
+    "title": "Measurement of National Income",
+    "subjectId": "class-11",
+    "summary": "Master the three measurement approaches: Product (Value-Added) Method, Income Method, and Expenditure Method, including items included, items excluded, the circular flow proof of equivalence, and inventory mechanics.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "national-income-numericals",
+    "type": "note",
+    "title": "Solved Numerical Illustrations",
+    "subjectId": "class-11",
+    "summary": "Step-by-step solutions to national income numerical problems covering aggregate conversions, personal and disposable income, GDP deflator, value-added, and 8-mark mixed board exam problems.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
     "id": "nature-and-scope-of-economics",
     "type": "note",
     "title": "Nature and Scope of Economics",
@@ -1950,6 +2286,22 @@
     "subjectId": "introduction-to-economics",
     "summary": "Understand how business economics applies microeconomic tools and decision sciences to real-world business management, outlining its functional scope and the strategic role of a business economist.",
     "date": "2026-09-26T00:00:00.000Z"
+  },
+  {
+    "id": "nepal-national-income-difficulties",
+    "type": "note",
+    "title": "National Income in the Context of Nepal",
+    "subjectId": "class-11",
+    "summary": "Examine the specific structural and statistical challenges of measuring national income in Nepal, including the informal sector, subsistence farming, remittances, and barter trade.",
+    "date": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "id": "nominal-real-gdp-deflator",
+    "type": "note",
+    "title": "Nominal vs Real GDP & GDP Deflator",
+    "subjectId": "class-11",
+    "summary": "Understand the vital difference between nominal and real GDP, calculate the GDP deflator, compare CPI with GDP deflator, and analyze why GDP is not an adequate measure of human welfare.",
+    "date": "2026-10-01T00:00:00.000Z"
   },
   {
     "id": "note-demand-supply",

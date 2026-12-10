@@ -275,12 +275,23 @@ const scheduledTests = readMarkdownFolder('scheduled-tests').filter((t) => t.pub
   opensAt: t.opensAt || '',
   closesAt: t.closesAt || '',
   durationMinutes: Number.isFinite(t.durationMinutes) ? t.durationMinutes : 40,
-  questions: (t.questions || []).map((question) => ({
-    question: question.question,
-    answer: question.answer,
-    tolerance: Number.isFinite(question.tolerance) ? question.tolerance : 0,
-    points: Number.isFinite(question.points) ? question.points : 1,
-  })),
+  questions: (t.questions || []).map((question) => {
+    if (question.type === 'writing') {
+      return {
+        type: 'writing',
+        inputMode: question.inputMode === 'text' || question.inputMode === 'upload' ? question.inputMode : 'hybrid',
+        question: question.question,
+        points: Number.isFinite(question.points) ? question.points : 1,
+      }
+    }
+    return {
+      type: 'numerical',
+      question: question.question,
+      answer: question.answer,
+      tolerance: Number.isFinite(question.tolerance) ? question.tolerance : 0,
+      points: Number.isFinite(question.points) ? question.points : 1,
+    }
+  }),
 }))
 const videos = readMarkdownFolder('videos').map((v) => ({
   id: v.id,
@@ -379,12 +390,9 @@ export type Quiz = {
   questions: QuizQuestion[]
 }
 
-export type ScheduledTestQuestion = {
-  question: string
-  answer: number
-  tolerance: number
-  points: number
-}
+export type ScheduledTestQuestion =
+  | { type: 'numerical'; question: string; answer: number; tolerance: number; points: number }
+  | { type: 'writing'; inputMode: 'text' | 'upload' | 'hybrid'; question: string; points: number }
 export type ScheduledTest = {
   id: string
   subjectId: string

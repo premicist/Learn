@@ -3,10 +3,12 @@ import { Link } from 'react-router'
 import Seo from '../components/Seo'
 import {
   fetchTeacherSubmissions,
-  supabaseEnabled,
+  googleDriveEnabled,
+  saveTeacherGrade,
   type TeacherSubmissionRow,
   type WritingAnswerData,
-} from '../lib/supabase'
+} from '../lib/googleDriveSubmission'
+import { getPracticeSetById } from '../data/content'
 
 const DEMO_SUBMISSIONS: TeacherSubmissionRow[] = [
   {
@@ -62,6 +64,13 @@ const DEMO_SUBMISSIONS: TeacherSubmissionRow[] = [
   },
 ]
 
+function extractDriveFileId(url: string): string | null {
+  const pathMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)
+  if (pathMatch?.[1]) return pathMatch[1]
+  const queryMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/)
+  return queryMatch?.[1] || null
+}
+
 export default function TeacherDashboard() {
   const [accessKey, setAccessKey] = useState(() => {
     return sessionStorage.getItem('learn:teacher-key') || ''
@@ -72,6 +81,10 @@ export default function TeacherDashboard() {
   const [error, setError] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [isDemoMode, setIsDemoMode] = useState(false)
+  const [gradeInput, setGradeInput] = useState('')
+  const [remarksInput, setRemarksInput] = useState('')
+  const [gradingState, setGradingState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [openPreviews, setOpenPreviews] = useState<Record<string, boolean>>({})
 
   // Filters
   const [filterPracticeSet, setFilterPracticeSet] = useState('all')
@@ -273,7 +286,17 @@ export default function TeacherDashboard() {
               {isDemoMode ? (
                 <span className="teacher-badge teacher-badge--demo">Demo Data Active</span>
               ) : (
-                <span className="teacher-badge teacher-badge--connected">Connected to Supabase</span>
+                <span className="teacher-badge teacher-badge--connected">Connected to Google Sheets</span>
+              )}
+              {!isDemoMode && (
+                <button
+                  type="button"
+                  className="teacher-btn-secondary"
+                  onClick={() => void loadSubmissions(accessKey)}
+                  disabled={loading}
+                >
+                  {loading ? 'Refreshing…' : '↻ Refresh'}
+                </button>
               )}
               <button type="button" className="teacher-btn-secondary" onClick={handleLogout}>
                 Sign Out
@@ -288,7 +311,7 @@ export default function TeacherDashboard() {
             <div className="teacher-auth-icon" aria-hidden="true">🔒</div>
             <h2>Teacher Authentication</h2>
             <p>
-              Enter the teacher access key configured in your Supabase database to unlock classroom submissions.
+              Enter the teacher access key configured in your Google Apps Script properties to unlock classroom submissions.
             </p>
             <form onSubmit={handleKeySubmit} className="teacher-auth-form">
               <input
@@ -306,9 +329,9 @@ export default function TeacherDashboard() {
 
             {error && <p className="teacher-error-banner" role="alert">{error}</p>}
 
-            {!supabaseEnabled && (
+            {!googleDriveEnabled && (
               <p className="teacher-setup-note">
-                💡 Supabase is not connected in this environment. You can test the dashboard by clicking below:
+                💡 Google Apps Script URL is not configured in this environment. You can test the dashboard by clicking below:
               </p>
             )}
 
@@ -418,6 +441,7 @@ export default function TeacherDashboard() {
                       <th>Roll No</th>
                       <th>Practice Set</th>
                       <th>Score</th>
+                      <th>Grade</th>
                       <th>Submitted Date</th>
                       <th>Action</th>
                     </tr>
@@ -462,6 +486,13 @@ export default function TeacherDashboard() {
                             )}
                           </td>
                           <td>
+                            {row.teacher_grade ? (
+                              <span className="teacher-score-badge score-high">{row.teacher_grade}</span>
+                            ) : (
+                              <span className="teacher-score-badge score-na">Pending</span>
+                            )}
+                          </td>
+                          <td>
                             <small>
                               {new Date(row.submitted_at).toLocaleDateString(undefined, {
                                 month: 'short',
@@ -475,7 +506,16 @@ export default function TeacherDashboard() {
                             <button
                               type="button"
                               className="teacher-btn-expand"
-                              onClick={() => setExpandedId(isExpanded ? null : row.id)}
+                              onClick={() => {
+                                if (isExpanded) {
+                                  setExpandedId(null)
+                                } else {
+                                  setExpandedId(row.id)
+                                  setGradeInput(row.teacher_grade || '')
+                                  setRemarksInput(row.teacher_remarks || '')
+                                  setGradingState('idle')
+                                }
+                              }}
                             >
                               {isExpanded ? 'Hide' : 'Review Work'}
                             </button>
@@ -515,34 +555,133 @@ export default function TeacherDashboard() {
                       </div>
 
                       <div className="teacher-answers-list">
-                        {Object.entries(targetRow.answers || {}).map(([key, value]) => (
-                          <div key={key} className="teacher-answer-card">
-                            <span className="teacher-answer-key">Question {key}:</span>
-                            {value && typeof value === 'object' ? (
-                              <div className="teacher-writing-answer">
-                                {'text' in (value as WritingAnswerData) && (
-                                  <p>{(value as WritingAnswerData).text || '(No text answer entered)'}</p>
-                                )}
-                                {'image_url' in (value as WritingAnswerData) && (
-                                  <div className="teacher-image-attachment">
-                                    <small>Handwritten Submission:</small>
-                                    <br />
-                                    <a
-                                      href={(value as WritingAnswerData).image_url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                    >
-                                      📎 View Full Attachment
-                                    </a>
+                        {(() => {
+                          const practiceSet = getPracticeSetById(targetRow.practice_set_id)
+                          return Object.entries(targetRow.answers || {}).map(([key, value]) => {
+                            const qIdx = Number.parseInt(key.replace(/[^0-9]/g, ''), 10) - 1
+                            const qMeta = practiceSet?.questions?.[qIdx]
+                            return (
+                              <div key={key} className="teacher-answer-card">
+                                <span className="teacher-answer-key">
+                                  Question {key.toUpperCase()}
+                                  {qMeta ? ` (${qMeta.points} pts)` : ''}:
+                                </span>
+                                {qMeta && <p style={{ fontSize: '0.9em', opacity: 0.85, margin: '0.25rem 0 0.5rem' }}>{qMeta.question}</p>}
+                                {value && typeof value === 'object' ? (
+                                  <div className="teacher-writing-answer">
+                                    {'text' in (value as WritingAnswerData) && (value as WritingAnswerData).text && (
+                                      <p>{(value as WritingAnswerData).text}</p>
+                                    )}
+                                    {((value as WritingAnswerData).image_url || (value as WritingAnswerData).file_url) && (() => {
+                                      const fileUrl =
+                                        (value as WritingAnswerData).file_url ||
+                                        (value as WritingAnswerData).image_url ||
+                                        ''
+                                      const driveId = extractDriveFileId(fileUrl)
+                                      const previewKey = `${targetRow.id}-${key}`
+                                      const isPreviewOpen = openPreviews[previewKey] !== false
+                                      return (
+                                        <div className="teacher-image-attachment">
+                                          <div className="teacher-attachment-bar">
+                                            <small>Uploaded Answer Sheet (Image / PDF)</small>
+                                            <div className="teacher-attachment-actions">
+                                              {driveId && (
+                                                <button
+                                                  type="button"
+                                                  className="teacher-btn-secondary"
+                                                  onClick={() =>
+                                                    setOpenPreviews((prev) => ({
+                                                      ...prev,
+                                                      [previewKey]: !isPreviewOpen,
+                                                    }))
+                                                  }
+                                                >
+                                                  {isPreviewOpen ? 'Hide Preview' : 'Show Preview'}
+                                                </button>
+                                              )}
+                                              <a
+                                                href={fileUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="teacher-btn-link"
+                                              >
+                                                ↗ Open in Drive
+                                              </a>
+                                            </div>
+                                          </div>
+                                          {driveId && isPreviewOpen && (
+                                            <iframe
+                                              src={`https://drive.google.com/file/d/${driveId}/preview`}
+                                              title={`Submission preview for ${key}`}
+                                              className="teacher-drive-preview"
+                                              allow="autoplay"
+                                            />
+                                          )}
+                                        </div>
+                                      )
+                                    })()}
                                   </div>
+                                ) : (
+                                  <strong>{String(value)}</strong>
                                 )}
                               </div>
-                            ) : (
-                              <strong>{String(value)}</strong>
-                            )}
-                          </div>
-                        ))}
+                            )
+                          })
+                        })()}
                       </div>
+
+                      {!isDemoMode && targetRow.row_number && (
+                        <form
+                          className="teacher-grade-form"
+                          style={{ marginTop: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end' }}
+                          onSubmit={async (e) => {
+                            e.preventDefault()
+                            if (!targetRow.row_number) return
+                            setGradingState('saving')
+                            const res = await saveTeacherGrade(
+                              accessKey,
+                              targetRow.practice_set_id,
+                              targetRow.row_number,
+                              gradeInput,
+                              remarksInput,
+                            )
+                            if (res.ok) {
+                              setGradingState('saved')
+                              setSubmissions((prev) =>
+                                prev.map((r) =>
+                                  r.id === targetRow.id
+                                    ? { ...r, teacher_grade: gradeInput, teacher_remarks: remarksInput }
+                                    : r,
+                                ),
+                              )
+                            } else {
+                              setGradingState('error')
+                            }
+                          }}
+                        >
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                            <span>Teacher Grade / Total</span>
+                            <input
+                              value={gradeInput}
+                              onChange={(e) => setGradeInput(e.target.value)}
+                              placeholder="e.g. 24/30"
+                            />
+                          </label>
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: 1, minWidth: '200px' }}>
+                            <span>Remarks</span>
+                            <input
+                              value={remarksInput}
+                              onChange={(e) => setRemarksInput(e.target.value)}
+                              placeholder="Feedback for student..."
+                            />
+                          </label>
+                          <button type="submit" className="teacher-btn-primary" disabled={gradingState === 'saving'}>
+                            {gradingState === 'saving' ? 'Saving…' : 'Save Grade to Sheet'}
+                          </button>
+                          {gradingState === 'saved' && <span>✓ Saved</span>}
+                          {gradingState === 'error' && <span>✗ Failed to save</span>}
+                        </form>
+                      )}
                     </div>
                   )
                 })()}
