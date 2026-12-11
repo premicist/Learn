@@ -4,8 +4,8 @@ title: "Data Collection — Sample Scheduled Test (30 Marks)"
 published: true
 instructions: "Section A (5 × 1 = 5 marks): Type short answers online. Section B (3 × 5 = 15 marks): Type online or upload a photo/PDF. Section C (1 × 10 = 10 marks): Write clearly on paper and upload a photo or PDF."
 opensAt: "2026-12-11T06:15:00+05:45"
-closesAt: "2026-12-11T08:15:00+05:45"
-durationMinutes: 120
+closesAt: "2026-12-11T08:55:00+05:45"
+durationMinutes: 160
 questions:
   - type: writing
     inputMode: text
