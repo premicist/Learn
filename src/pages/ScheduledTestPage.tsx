@@ -159,8 +159,13 @@ function ScheduledTestPage() {
 
   useEffect(() => {
     if (!test || !started || !startedAt) return
-    writeAttempt(test.id, { student, startedAt, answers, submitted })
-  }, [answers, started, startedAt, student, submitted, test])
+    writeAttempt(test.id, {
+      student,
+      startedAt,
+      answers,
+      submitted: saveState === 'saved' || saveState === 'duplicate',
+    })
+  }, [answers, saveState, started, startedAt, student, test])
 
   useEffect(() => {
     if (!started || submitted || !deadline || remaining > 0) return
@@ -304,10 +309,15 @@ function ScheduledTestPage() {
     })
 
     setUploadStatus('')
-    if (result.ok) setSaveState('saved')
-    else if (result.reason === 'duplicate') setSaveState('duplicate')
-    else if (result.reason === 'not_on_roster') setSaveState('not_on_roster')
-    else setSaveState('failed')
+    if (result.ok) {
+      setSaveState('saved')
+    } else if (result.reason === 'duplicate') {
+      setSaveState('duplicate')
+    } else if (result.reason === 'not_on_roster') {
+      setSaveState('not_on_roster')
+    } else {
+      setSaveState('failed')
+    }
     setSubmitting(false)
   }
 
