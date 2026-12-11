@@ -849,6 +849,47 @@ curricula:
             title: परिमाणात्मक कौशल अभ्यास (Quantitative Skills Check)
             estimatedMinutes: 12
             description: पाठ्यक्रमभरि प्रयोग हुने गणितीय विधिहरूको अभ्यास।
+      - id: class11-np-u6-2
+        unitGroup: "एकाइ ६: अर्थशास्त्रका लागि परिमाणात्मक प्रविधिहरू"
+        order: 16
+        title: "एकाइ ६.२: सरल रेखाको समीकरण (Equation of Straight Line)"
+        summary: दूरी, मध्य-बिन्दु, ढाल, अन्तःखण्ड, सरल रेखाका मानक रूपहरू, आर्थिक प्रयोग र सन्तुलन प्रतिच्छेदन समस्याहरू।
+        estimatedMinutes: 125
+        outcomes:
+          - दूरी सूत्र, मध्य-बिन्दु सूत्र, ढाल र अन्तःखण्ड गणना गर्न।
+          - ढाल-अन्तःखण्ड, बिन्दु-ढाल, दुई-बिन्दु र द्वि-अन्तःखण्ड रूपबाट समीकरण निकाल्न।
+          - माग, आपूर्ति, कुल लागत, उपभोग, बजेट रेखा र सम-विच्छेद बिन्दुमा सरल रेखा प्रयोग गर्न।
+        lessons:
+          - id: class11-nepali-straight-line-basics
+            title: "१. निर्देशाङ्क, दूरी, मध्य-बिन्दु, ढाल र अन्तःखण्ड"
+            resourceType: note
+            resourceId: class11-nepali-straight-line-basics
+            estimatedMinutes: 25
+            description: निर्देशाङ्क समतल, दूरी सूत्र, मध्य-बिन्दु सूत्र, ढालका प्रकार र x/y अन्तःखण्ड।
+          - id: class11-nepali-straight-line-forms
+            title: "२. सरल रेखाको समीकरणका मानक रूपहरू"
+            resourceType: note
+            resourceId: class11-nepali-straight-line-forms
+            estimatedMinutes: 25
+            description: ढाल-अन्तःखण्ड, बिन्दु-ढाल, दुई-बिन्दु, द्वि-अन्तःखण्ड र सामान्य रेखीय रूप।
+          - id: class11-nepali-straight-line-economics
+            title: "३. अर्थशास्त्रमा सरल रेखाको प्रयोग"
+            resourceType: note
+            resourceId: class11-nepali-straight-line-economics
+            estimatedMinutes: 25
+            description: माग, आपूर्ति, कुल लागत, उपभोग र बजेट रेखामा मध्य-बिन्दु तथा ढालको प्रयोग।
+          - id: class11-nepali-straight-line-intersection
+            title: "४. समानान्तर, लम्बवत र प्रतिच्छेदन रेखाहरू"
+            resourceType: note
+            resourceId: class11-nepali-straight-line-intersection
+            estimatedMinutes: 25
+            description: समानान्तर र लम्बवत शर्त, बजार सन्तुलन र सम-विच्छेद बिन्दु।
+          - id: class11-nepali-straight-line-numericals
+            title: "५. बोर्ड परीक्षा गणितीय अभ्यास र सूत्र सार"
+            resourceType: note
+            resourceId: class11-nepali-straight-line-numericals
+            estimatedMinutes: 25
+            description: सम्पूर्ण सूत्र सार, १ अङ्क र ५ अङ्कका NEB प्रश्नहरू तथा स्व-अभ्यास।
   - id: class-12-economics
     subjectId: class-12
     title: Your guided Economics-II path
