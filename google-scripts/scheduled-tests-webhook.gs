@@ -49,7 +49,7 @@ function setupScheduledTestSheets() {
 
 function clearExamCaches() {
   const cache = CacheService.getScriptCache();
-  cache.remove("roster_v1");
+  cache.remove("roster_v2");
   cache.remove("keys_v1");
 }
 
@@ -67,7 +67,8 @@ function doGet(e) {
       const allowed = isOnClassRoster_(
         String(params.class || ""),
         String(params.section || ""),
-        String(params.roll_no || "")
+        String(params.roll_no || ""),
+        String(params.name || "")
       );
       return responseJson({ ok: true, allowed: allowed });
     }
@@ -149,7 +150,7 @@ function handleSubmitTest_(payload) {
   }
 
   // 1. Check roster (uses 60s ScriptCache)
-  if (!isOnClassRoster_(studentClass, studentSection, rollNo)) {
+  if (!isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
     return responseJson({ ok: true, reason: "not_on_roster" });
   }
 
@@ -273,7 +274,7 @@ function handleSyncRoster_(payload) {
       sheet.getRange(2, 1, merged.length, 5).setValues(merged);
     }
 
-    CacheService.getScriptCache().remove("roster_v1");
+    CacheService.getScriptCache().remove("roster_v2");
     return responseJson({ ok: true, count: newRows.length });
   } finally {
     lock.releaseLock();
@@ -306,13 +307,13 @@ function handleGradeTest_(payload) {
 
 function getRosterEntries_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get("roster_v1");
+  const cached = cache.get("roster_v2");
   if (cached) return JSON.parse(cached);
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(TAB_ROSTER);
   if (!sheet || sheet.getLastRow() < 2) {
-    cache.put("roster_v1", JSON.stringify([]), 60);
+    cache.put("roster_v2", JSON.stringify([]), 60);
     return [];
   }
 
@@ -321,28 +322,29 @@ function getRosterEntries_() {
   for (let i = 1; i < values.length; i++) {
     const activeVal = values[i][4];
     const isActive = activeVal === true || String(activeVal).toLowerCase() === "true" || activeVal === "";
-    const cls = normalizeClassSection_(values[i][0]);
-    const sec = normalizeClassSection_(values[i][1]);
-    const roll = normalizeRollNo_(values[i][2]);
-    if (isActive && cls && roll) {
-      entries.push({ cls: cls, sec: sec, roll: roll });
+    const parsed = parseCompositeIdentity_(values[i][0], values[i][1], values[i][2]);
+    const name = normalizeName_(values[i][3]);
+    if (isActive && parsed.cls && parsed.roll) {
+      entries.push({ cls: parsed.cls, sec: parsed.sec, roll: parsed.roll, name: name });
     }
   }
-  cache.put("roster_v1", JSON.stringify(entries), 60);
+  cache.put("roster_v2", JSON.stringify(entries), 60);
   return entries;
 }
 
-function isOnClassRoster_(studentClass, section, rollNo) {
+function isOnClassRoster_(studentClass, section, rollNo, studentName) {
   const entries = getRosterEntries_();
   if (entries.length === 0) return true; // Open mode when roster is empty
 
-  const c = normalizeClassSection_(studentClass);
-  const s = normalizeClassSection_(section);
-  const r = normalizeRollNo_(rollNo);
+  const parsed = parseCompositeIdentity_(studentClass, section, rollNo);
+  const n = normalizeName_(studentName);
 
   for (let i = 0; i < entries.length; i++) {
-    if (entries[i].cls === c && entries[i].sec === s && entries[i].roll === r) {
-      return true;
+    const entry = entries[i];
+    if (entry.cls === parsed.cls && entry.sec === parsed.sec && entry.roll === parsed.roll) {
+      if (!entry.name || !n || entry.name === n) {
+        return true;
+      }
     }
   }
   return false;
@@ -387,17 +389,12 @@ function hasSubmittedTest_(testId, studentClass, section, rollNo) {
 
 function hasSubmittedInSheet_(sheet, testId, studentClass, section, rollNo) {
   const values = sheet.getDataRange().getValues();
-  const c = normalizeClassSection_(studentClass);
-  const s = normalizeClassSection_(section);
-  const r = normalizeRollNo_(rollNo);
+  const target = parseCompositeIdentity_(studentClass, section, rollNo);
 
   for (let i = 1; i < values.length; i++) {
-    if (
-      String(values[i][1] || "").trim() === testId &&
-      normalizeClassSection_(values[i][4]) === c &&
-      normalizeClassSection_(values[i][5]) === s &&
-      normalizeRollNo_(values[i][6]) === r
-    ) {
+    if (String(values[i][1] || "").trim() !== testId) continue;
+    const rowId = parseCompositeIdentity_(values[i][4], values[i][5], values[i][6]);
+    if (rowId.cls === target.cls && rowId.sec === target.sec && rowId.roll === target.roll) {
       return true;
     }
   }
@@ -508,11 +505,38 @@ function normalizeClassSection_(val) {
   return String(val || "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
+function normalizeClass_(val) {
+  const base = normalizeClassSection_(val);
+  const numMatch = base.match(/\d+/);
+  return numMatch ? numMatch[0] : base;
+}
+
+function normalizeName_(val) {
+  return String(val || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 function normalizeRollNo_(val) {
   const cleaned = String(val || "").trim().replace(/\s+/g, "").toLowerCase();
   if (!cleaned) return "";
   if (/^0+$/.test(cleaned)) return "0";
   return cleaned.replace(/^0+/, "");
+}
+
+function parseCompositeIdentity_(rawClass, rawSection, rawRoll) {
+  const rollStr = String(rawRoll || "").trim();
+  const compMatch = rollStr.match(/^(\d+)\s*([a-zA-Z]+)\s*-\s*(\d+)$/);
+  if (compMatch) {
+    return {
+      cls: normalizeClass_(compMatch[1]),
+      sec: compMatch[2].toLowerCase(),
+      roll: normalizeRollNo_(compMatch[3])
+    };
+  }
+  return {
+    cls: normalizeClass_(rawClass),
+    sec: normalizeClassSection_(rawSection),
+    roll: normalizeRollNo_(rawRoll)
+  };
 }
 
 function responseJson(data) {

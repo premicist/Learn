@@ -70,6 +70,7 @@ export async function isOnClassRoster(
   studentClass: string,
   section: string,
   rollNo: string,
+  studentName = '',
 ): Promise<RosterCheck> {
   if (!scheduledScriptUrl) return 'unknown'
 
@@ -78,6 +79,7 @@ export async function isOnClassRoster(
     class: studentClass,
     section,
     roll_no: rollNo,
+    name: studentName,
   })
   const res = await fetchAppsScriptJson<{ ok: boolean; allowed?: boolean }>(
     `${scheduledScriptUrl}?${params.toString()}`,

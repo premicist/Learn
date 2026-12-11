@@ -360,6 +360,46 @@
     "date": "2026-10-01T00:00:00.000Z"
   },
   {
+    "id": "class11-nepali-straight-line-basics",
+    "type": "note",
+    "title": "निर्देशाङ्क, दूरी, मध्य-बिन्दु, ढाल र अन्तःखण्ड (Coordinates, Distance, Mid-Point, Slope & Intercepts)",
+    "subjectId": "class-11-nepali",
+    "summary": "आयताकार निर्देशाङ्क समतल, दुई बिन्दुबीचको दूरी सूत्र, मध्य-बिन्दु सूत्र, सरल रेखाको ढाल (Slope) र x/y-अन्तःखण्ड निकाल्ने तरिका।",
+    "date": "2026-12-11T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-straight-line-economics",
+    "type": "note",
+    "title": "अर्थशास्त्रमा सरल रेखाको प्रयोग (Economic Applications of Straight Lines)",
+    "subjectId": "class-11-nepali",
+    "summary": "रेखीय माग समीकरण, आपूर्ति समीकरण, कुल लागत फलन, उपभोग फलन र बजेट रेखामा मध्य-बिन्दु तथा ढालको प्रयोग।",
+    "date": "2026-12-11T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-straight-line-forms",
+    "type": "note",
+    "title": "सरल रेखाको समीकरणका मानक रूपहरू (Standard Forms of Straight Line Equations)",
+    "subjectId": "class-11-nepali",
+    "summary": "ढाल-अन्तःखण्ड रूप, बिन्दु-ढाल रूप, दुई-बिन्दु रूप, द्वि-अन्तःखण्ड रूप, सामान्य रेखीय रूप र मध्य-बिन्दुको प्रयोग।",
+    "date": "2026-12-11T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-straight-line-intersection",
+    "type": "note",
+    "title": "समानान्तर, लम्बवत र प्रतिच्छेदन रेखाहरू (Parallel, Perpendicular & Intersecting Lines)",
+    "subjectId": "class-11-nepali",
+    "summary": "समानान्तर र लम्बवत रेखाको शर्त, दुई रेखाको प्रतिच्छेदन बिन्दु, बजार सन्तुलन, सम-विच्छेद बिन्दु (Break-Even Point) तथा दूरी/मध्य-बिन्दु अनुप्रयोग।",
+    "date": "2026-12-11T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-straight-line-numericals",
+    "type": "note",
+    "title": "बोर्ड परीक्षा गणितीय अभ्यास र सूत्र सार (Board Exam Numericals & Formula Cheat-Sheet)",
+    "subjectId": "class-11-nepali",
+    "summary": "सरल रेखाको समीकरण एकाइको सम्पूर्ण सूत्र सार, १ अङ्क र ५ अङ्कका NEB बोर्ड परीक्षा स्तरका हल गरिएका प्रश्नहरू तथा स्व-अभ्यास।",
+    "date": "2026-12-11T00:00:00.000Z"
+  },
+  {
     "id": "class11-nepali-supply-elasticity",
     "type": "note",
     "title": "आपूर्तिको मूल्य लोच (Price Elasticity of Supply)",

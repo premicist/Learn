@@ -219,13 +219,13 @@ function ScheduledTestPage() {
     setIdentityError('')
 
     const [roster, attempt] = await Promise.all([
-      isOnClassRoster(student.studentClass, student.section, student.rollNo),
+      isOnClassRoster(student.studentClass, student.section, student.rollNo, student.name),
       hasScheduledTestSubmission(test.id, student.studentClass, student.section, student.rollNo),
     ])
     setChecking(false)
 
     if (roster === 'not_listed') {
-      setIdentityError('These details are not on the class roster for this exam. Check class, section, and roll number with your teacher.')
+      setIdentityError('These details do not match the class roster. Check your name, class, section, and roll number.')
       return
     }
     if (attempt === 'taken') {
