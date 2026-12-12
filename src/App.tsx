@@ -22,6 +22,7 @@ const ScheduledTestPage = lazy(() => import('./pages/ScheduledTestPage'))
 const Videos = lazy(() => import('./pages/Videos'))
 const VideoPage = lazy(() => import('./pages/VideoPage'))
 const About = lazy(() => import('./pages/About'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const TeacherDashboard = lazy(() => import('./pages/TeacherDashboard'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 // Whiteboard loads lazily so the 2–4 MB Excalidraw bundle never blocks
@@ -60,6 +61,7 @@ function App() {
               <Route path="/videos/:videoId" element={<VideoPage />} />
               <Route path="/teacher" element={<TeacherDashboard />} />
               <Route path="/about" element={<About />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/whiteboard" element={<Whiteboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

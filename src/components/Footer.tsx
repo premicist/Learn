@@ -10,6 +10,10 @@ function Footer() {
           <Link to="/teacher" className="footer__teacher-link">
             Teacher View
           </Link>
+          {' · '}
+          <Link to="/privacy-policy" className="footer__teacher-link">
+            Privacy Policy
+          </Link>
         </p>
       </div>
     </footer>
