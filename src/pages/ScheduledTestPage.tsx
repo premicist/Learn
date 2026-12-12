@@ -77,7 +77,7 @@ function ScheduledTestPage() {
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
   const [answers, setAnswers] = useState<string[]>(() => test?.questions.map(() => '') || [])
-  const [attachments, setAttachments] = useState<Record<number, FileAttachment>>({})
+  const [attachments, setAttachments] = useState<Record<number, FileAttachment[]>>({})
   const [submitted, setSubmitted] = useState(false)
   const [autoSubmitted, setAutoSubmitted] = useState(false)
   const [saveState, setSaveState] = useState<SaveState>('idle')
@@ -127,8 +127,10 @@ function ScheduledTestPage() {
 
   useEffect(() => {
     return () => {
-      Object.values(attachments).forEach((att) => {
-        if (att.previewUrl) URL.revokeObjectURL(att.previewUrl)
+      Object.values(attachments).forEach((list) => {
+        list.forEach((att) => {
+          if (att.previewUrl) URL.revokeObjectURL(att.previewUrl)
+        })
       })
     }
   }, [attachments])
@@ -172,40 +174,54 @@ function ScheduledTestPage() {
     void handleSubmit(true)
   }, [deadline, remaining, started, submitted])
 
-  function handleFileSelect(index: number, file: File | null) {
-    if (!file) return
-    const check = isSupportedSubmissionFile(file)
-    if (!check.ok) {
-      alert(check.error)
-      return
-    }
-    const previewUrl = check.kind === 'image' ? URL.createObjectURL(file) : null
-    setAttachments((prev) => {
-      if (prev[index]?.previewUrl) URL.revokeObjectURL(prev[index].previewUrl!)
-      return {
-        ...prev,
-        [index]: { file, kind: check.kind, previewUrl },
+  function handleFilesSelect(index: number, fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return
+    const MAX_PAGES = 5
+    const added: FileAttachment[] = []
+    for (let i = 0; i < fileList.length; i++) {
+      const file = fileList[i]
+      const check = isSupportedSubmissionFile(file)
+      if (!check.ok) {
+        alert(`${file.name}: ${check.error}`)
+        continue
       }
-    })
-  }
-
-  function removeAttachment(index: number) {
+      const previewUrl = check.kind === 'image' ? URL.createObjectURL(file) : null
+      added.push({ file, kind: check.kind, previewUrl })
+    }
+    if (added.length === 0) return
     setAttachments((prev) => {
-      if (prev[index]?.previewUrl) URL.revokeObjectURL(prev[index].previewUrl!)
-      const next = { ...prev }
-      delete next[index]
-      return next
+      const existing = prev[index] || []
+      const combined = [...existing, ...added].slice(0, MAX_PAGES)
+      if (existing.length + added.length > MAX_PAGES) {
+        alert(`Maximum ${MAX_PAGES} files/pages allowed per question.`)
+      }
+      return { ...prev, [index]: combined }
     })
     if (fileInputRefs.current[index]) {
       fileInputRefs.current[index]!.value = ''
     }
   }
 
+  function removeAttachment(index: number, fileIndex: number) {
+    setAttachments((prev) => {
+      const existing = prev[index] || []
+      const target = existing[fileIndex]
+      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl)
+      const nextList = existing.filter((_, i) => i !== fileIndex)
+      if (nextList.length === 0) {
+        const next = { ...prev }
+        delete next[index]
+        return next
+      }
+      return { ...prev, [index]: nextList }
+    })
+  }
+
   const isQuestionAnswered = (index: number) => {
     if (!test) return false
     const q = test.questions[index]
     if (q.type === 'numerical') return Boolean((answers[index] || '').trim())
-    return Boolean((answers[index] || '').trim() || attachments[index])
+    return Boolean((answers[index] || '').trim() || (attachments[index]?.length || 0) > 0)
   }
 
   const answeredCount = test ? test.questions.filter((_, idx) => isQuestionAnswered(idx)).length : 0
@@ -252,7 +268,10 @@ function ScheduledTestPage() {
     }
 
     const answersById: Record<string, PracticeAnswerValue | null> = {}
-    const pendingFiles = Object.entries(attachments).filter(([, att]) => !att.uploadedUrl)
+    const totalPendingFiles = Object.values(attachments).reduce(
+      (sum, list) => sum + list.filter((att) => !att.uploadedUrl).length,
+      0,
+    )
     let uploadedCount = 0
 
     for (let index = 0; index < test.questions.length; index++) {
@@ -263,34 +282,47 @@ function ScheduledTestPage() {
       if (q.type === 'numerical') {
         answersById[qKey] = rawText ? Number.parseFloat(rawText) : null
       } else {
-        const att = attachments[index]
-        let fileUrl = att?.uploadedUrl
-        if (att && !fileUrl && googleDriveEnabled) {
-          uploadedCount++
-          setUploadStatus(`Uploading attachment (${uploadedCount}/${pendingFiles.length})…`)
-          const uploadRes = await uploadPracticeFile(
-            att.file,
-            test.id,
-            qKey,
-            student.rollNo.trim(),
-            student.name.trim(),
-          )
-          if (!uploadRes.ok) {
-            setUploadStatus('')
-            setSaveState('failed')
-            setSubmitting(false)
-            return
+        const list = attachments[index] || []
+        const fileUrls: string[] = []
+
+        for (let fi = 0; fi < list.length; fi++) {
+          const att = list[fi]
+          let fileUrl = att.uploadedUrl
+          if (!fileUrl && googleDriveEnabled) {
+            uploadedCount++
+            setUploadStatus(`Uploading page (${uploadedCount}/${totalPendingFiles})…`)
+            const uploadRes = await uploadPracticeFile(
+              att.file,
+              test.id,
+              list.length > 1 ? `${qKey}_p${fi + 1}` : qKey,
+              student.rollNo.trim(),
+              student.name.trim(),
+            )
+            if (!uploadRes.ok) {
+              setUploadStatus('')
+              setSaveState('failed')
+              setSubmitting(false)
+              return
+            }
+            fileUrl = uploadRes.url
+            const savedUrl = fileUrl
+            const savedName = uploadRes.fileName
+            setAttachments((prev) => ({
+              ...prev,
+              [index]: (prev[index] || []).map((item, idx) =>
+                idx === fi ? { ...item, uploadedUrl: savedUrl, uploadedFileName: savedName } : item,
+              ),
+            }))
           }
-          fileUrl = uploadRes.url
-          setAttachments((prev) => ({
-            ...prev,
-            [index]: { ...prev[index], uploadedUrl: fileUrl, uploadedFileName: uploadRes.fileName },
-          }))
+          if (fileUrl) fileUrls.push(fileUrl)
         }
 
         const writingData: WritingAnswerData = {}
         if (rawText) writingData.text = rawText
-        if (fileUrl) writingData.file_url = fileUrl
+        if (fileUrls.length > 0) {
+          writingData.file_url = fileUrls[0]
+          if (fileUrls.length > 1) writingData.file_urls = fileUrls
+        }
         answersById[qKey] = Object.keys(writingData).length > 0 ? writingData : null
       }
     }
@@ -442,7 +474,7 @@ function ScheduledTestPage() {
       <div className="scheduled-test__questions">
         {test.questions.map((question, index) => {
           const isNumerical = question.type === 'numerical'
-          const att = attachments[index]
+          const attList = attachments[index] || []
 
           return (
             <fieldset className="scheduled-test__question" key={index}>
@@ -485,18 +517,19 @@ function ScheduledTestPage() {
                     />
                   )}
 
-                  {(question.inputMode === 'upload' || question.inputMode === 'hybrid' || (submitted && att)) && (
+                  {(question.inputMode === 'upload' || question.inputMode === 'hybrid' || (submitted && attList.length > 0)) && (
                     <div className="practice-upload-section">
                       <input
                         type="file"
+                        multiple
                         accept="image/*,application/pdf"
                         className="visually-hidden"
                         ref={(el) => { fileInputRefs.current[index] = el }}
-                        onChange={(e) => handleFileSelect(index, e.target.files?.[0] || null)}
+                        onChange={(e) => handleFilesSelect(index, e.target.files)}
                         disabled={submitted}
                         id={`scheduled-upload-q${index}`}
                       />
-                      {!submitted && !att && (
+                      {!submitted && attList.length === 0 && (
                         <div
                           className="practice-upload-dropzone"
                           onClick={() => fileInputRefs.current[index]?.click()}
@@ -508,17 +541,17 @@ function ScheduledTestPage() {
                         >
                           <span className="practice-upload-dropzone__icon" aria-hidden="true">📎</span>
                           <div>
-                            <strong>Upload handwritten photo or PDF</strong>
-                            <small>Supports camera photos (JPG, PNG, WebP) and PDFs</small>
+                            <strong>Upload handwritten photo(s) or PDF</strong>
+                            <small>Supports multiple pages (up to 5 photos/PDFs per question)</small>
                           </div>
                           <span className="practice-upload-dropzone__btn">Browse / Snap</span>
                         </div>
                       )}
-                      {att && (
-                        <div className="practice-image-card">
+                      {attList.map((att, fi) => (
+                        <div className="practice-image-card" key={`${att.file.name}-${fi}`} style={{ marginBottom: '0.5rem' }}>
                           {att.previewUrl ? (
                             <div className="practice-image-card__thumb-wrap">
-                              <img src={att.previewUrl} alt={`Attachment for Q${index + 1}`} className="practice-image-card__thumb" />
+                              <img src={att.previewUrl} alt={`Page ${fi + 1} for Q${index + 1}`} className="practice-image-card__thumb" />
                             </div>
                           ) : (
                             <div className="practice-image-card__thumb-wrap" aria-hidden="true">
@@ -526,20 +559,27 @@ function ScheduledTestPage() {
                             </div>
                           )}
                           <div className="practice-image-card__info">
-                            <strong>{att.kind === 'pdf' ? 'PDF Attached' : 'Photo Attached'}</strong>
+                            <strong>{att.kind === 'pdf' ? `PDF Page/File ${fi + 1}` : `Photo Page ${fi + 1}`}</strong>
                             <small>{att.file.name} ({(att.file.size / 1024).toFixed(0)} KB)</small>
                             {!submitted && (
                               <div className="practice-image-card__actions">
-                                <button type="button" className="practice-image-action-btn practice-image-action-btn--change" onClick={() => fileInputRefs.current[index]?.click()}>
-                                  Replace
-                                </button>
-                                <button type="button" className="practice-image-action-btn practice-image-action-btn--delete" onClick={() => removeAttachment(index)}>
+                                <button type="button" className="practice-image-action-btn practice-image-action-btn--delete" onClick={() => removeAttachment(index, fi)}>
                                   Remove
                                 </button>
                               </div>
                             )}
                           </div>
                         </div>
+                      ))}
+                      {!submitted && attList.length > 0 && attList.length < 5 && (
+                        <button
+                          type="button"
+                          className="practice-image-action-btn practice-image-action-btn--change"
+                          onClick={() => fileInputRefs.current[index]?.click()}
+                          style={{ marginTop: '0.25rem' }}
+                        >
+                          + Add another page ({attList.length}/5)
+                        </button>
                       )}
                     </div>
                   )}

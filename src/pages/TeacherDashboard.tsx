@@ -572,53 +572,61 @@ export default function TeacherDashboard() {
                                     {'text' in (value as WritingAnswerData) && (value as WritingAnswerData).text && (
                                       <p>{(value as WritingAnswerData).text}</p>
                                     )}
-                                    {((value as WritingAnswerData).image_url || (value as WritingAnswerData).file_url) && (() => {
-                                      const fileUrl =
-                                        (value as WritingAnswerData).file_url ||
-                                        (value as WritingAnswerData).image_url ||
-                                        ''
-                                      const driveId = extractDriveFileId(fileUrl)
-                                      const previewKey = `${targetRow.id}-${key}`
-                                      const isPreviewOpen = openPreviews[previewKey] !== false
-                                      return (
-                                        <div className="teacher-image-attachment">
-                                          <div className="teacher-attachment-bar">
-                                            <small>Uploaded Answer Sheet (Image / PDF)</small>
-                                            <div className="teacher-attachment-actions">
-                                              {driveId && (
-                                                <button
-                                                  type="button"
-                                                  className="teacher-btn-secondary"
-                                                  onClick={() =>
-                                                    setOpenPreviews((prev) => ({
-                                                      ...prev,
-                                                      [previewKey]: !isPreviewOpen,
-                                                    }))
-                                                  }
+                                    {(() => {
+                                      const data = value as WritingAnswerData
+                                      const urls =
+                                        Array.isArray(data.file_urls) && data.file_urls.length > 0
+                                          ? data.file_urls
+                                          : [data.file_url || data.image_url || ''].filter(Boolean)
+                                      if (urls.length === 0) return null
+                                      return urls.map((fileUrl, urlIdx) => {
+                                        const driveId = extractDriveFileId(fileUrl)
+                                        const previewKey = `${targetRow.id}-${key}-${urlIdx}`
+                                        const isPreviewOpen = openPreviews[previewKey] !== false
+                                        return (
+                                          <div className="teacher-image-attachment" key={previewKey}>
+                                            <div className="teacher-attachment-bar">
+                                              <small>
+                                                {urls.length > 1
+                                                  ? `Uploaded Page ${urlIdx + 1} of ${urls.length}`
+                                                  : 'Uploaded Answer Sheet (Image / PDF)'}
+                                              </small>
+                                              <div className="teacher-attachment-actions">
+                                                {driveId && (
+                                                  <button
+                                                    type="button"
+                                                    className="teacher-btn-secondary"
+                                                    onClick={() =>
+                                                      setOpenPreviews((prev) => ({
+                                                        ...prev,
+                                                        [previewKey]: !isPreviewOpen,
+                                                      }))
+                                                    }
+                                                  >
+                                                    {isPreviewOpen ? 'Hide Preview' : 'Show Preview'}
+                                                  </button>
+                                                )}
+                                                <a
+                                                  href={fileUrl}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  className="teacher-btn-link"
                                                 >
-                                                  {isPreviewOpen ? 'Hide Preview' : 'Show Preview'}
-                                                </button>
-                                              )}
-                                              <a
-                                                href={fileUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="teacher-btn-link"
-                                              >
-                                                ↗ Open in Drive
-                                              </a>
+                                                  ↗ Open in Drive
+                                                </a>
+                                              </div>
                                             </div>
+                                            {driveId && isPreviewOpen && (
+                                              <iframe
+                                                src={`https://drive.google.com/file/d/${driveId}/preview`}
+                                                title={`Submission preview for ${key} page ${urlIdx + 1}`}
+                                                className="teacher-drive-preview"
+                                                allow="autoplay"
+                                              />
+                                            )}
                                           </div>
-                                          {driveId && isPreviewOpen && (
-                                            <iframe
-                                              src={`https://drive.google.com/file/d/${driveId}/preview`}
-                                              title={`Submission preview for ${key}`}
-                                              className="teacher-drive-preview"
-                                              allow="autoplay"
-                                            />
-                                          )}
-                                        </div>
-                                      )
+                                        )
+                                      })
                                     })()}
                                   </div>
                                 ) : (

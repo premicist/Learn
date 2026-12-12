@@ -8,6 +8,7 @@ export type WritingAnswerData = {
   text?: string
   image_url?: string
   file_url?: string
+  file_urls?: string[]
   file_name?: string
 }
 
