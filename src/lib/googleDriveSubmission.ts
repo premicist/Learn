@@ -160,31 +160,31 @@ export async function submitToGoogleDrive(
 }
 
 export async function fetchTeacherSubmissions(
-  pin: string,
+  token: string,
   filter?: { practiceSetId?: string; studentClass?: string; section?: string },
 ): Promise<{ ok: true; rows: TeacherSubmissionRow[] } | { ok: false; error: string }> {
   if (!googleScriptUrl) {
     return { ok: false, error: 'Google Script URL is not configured in .env' }
   }
 
-  const params = new URLSearchParams({
-    action: 'list',
-    pin,
+  const res = await fetchAppsScriptJson<{ ok: boolean; rows?: TeacherSubmissionRow[] }>(googleScriptUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'list',
+      token: token.trim(),
+      practiceSetId: filter?.practiceSetId || '',
+      class: filter?.studentClass || '',
+      section: filter?.section || '',
+    }),
   })
-  if (filter?.practiceSetId) params.set('practiceSetId', filter.practiceSetId)
-  if (filter?.studentClass) params.set('class', filter.studentClass)
-  if (filter?.section) params.set('section', filter.section)
-
-  const res = await fetchAppsScriptJson<{ ok: boolean; rows?: TeacherSubmissionRow[] }>(
-    `${googleScriptUrl}?${params.toString()}`,
-  )
 
   if (!res.ok) return res
   return { ok: true, rows: Array.isArray(res.data.rows) ? res.data.rows : [] }
 }
 
 export async function saveTeacherGrade(
-  pin: string,
+  token: string,
   practiceSetId: string,
   rowNumber: number,
   grade: string,
@@ -199,7 +199,7 @@ export async function saveTeacherGrade(
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
       action: 'grade_practice',
-      pin,
+      token: token.trim(),
       practice_set_id: practiceSetId,
       row_number: rowNumber,
       teacher_grade: grade,

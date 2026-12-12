@@ -311,12 +311,12 @@ export default function TeacherDashboard() {
             <div className="teacher-auth-icon" aria-hidden="true">🔒</div>
             <h2>Teacher Authentication</h2>
             <p>
-              Enter the teacher access key configured in your Google Apps Script properties to unlock classroom submissions.
+              Enter the <code>TEACHER_API_TOKEN</code> configured in your Google Apps Script properties to unlock classroom submissions.
             </p>
             <form onSubmit={handleKeySubmit} className="teacher-auth-form">
               <input
                 type="password"
-                placeholder="Enter Teacher Access Key (e.g. econ2026)"
+                placeholder="Enter Teacher API Token"
                 value={keyInput}
                 onChange={(e) => setKeyInput(e.target.value)}
                 autoComplete="current-password"
