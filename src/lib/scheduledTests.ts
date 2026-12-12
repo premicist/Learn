@@ -35,6 +35,24 @@ export type SubmitResult =
   | { ok: true; numerical_score?: number; numerical_total?: number }
   | { ok: false; reason: 'not-configured' | 'error' | 'duplicate' | 'not_on_roster'; message?: string }
 
+export type LiveActiveStudent = {
+  session_id: string
+  roll_no: string
+  student_class: string
+  section: string
+  student_name: string
+  started_at: number
+  last_ping: number
+}
+
+export type ScheduledTestLiveStats = {
+  active_count: number
+  active_students: LiveActiveStudent[]
+  submissions_count: number
+  roster_size: number
+  timestamp: string
+}
+
 export type AttemptCheck = 'available' | 'taken' | 'unknown'
 export type RosterCheck = 'allowed' | 'not_listed' | 'unknown'
 
@@ -168,5 +186,98 @@ export async function getScheduledTestLeaderboard(
       section: String(row.section || ''),
       score: Number(row.score || 0),
     })),
+  }
+}
+
+export type SessionReport = {
+  ok: boolean
+  active_count?: number
+  reason?: string
+}
+
+export type SessionStudent = {
+  student_name: string
+  class: string
+  section: string
+  roll_no: string
+}
+
+/**
+ * Report live presence for a scheduled test (start / heartbeat ping / end).
+ * Fire-and-forget: safe to call on `beforeunload` thanks to `keepalive`.
+ */
+export async function reportScheduledTestSession(
+  action: 'start_session' | 'ping_session' | 'end_session',
+  testId: string,
+  student: SessionStudent,
+): Promise<SessionReport> {
+  if (!scheduledScriptUrl) return { ok: false, reason: 'not-configured' }
+
+  try {
+    const res = await fetch(scheduledScriptUrl, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action,
+        scheduled_test_id: testId,
+        ...student,
+      }),
+    })
+    if (!res.ok) return { ok: false, reason: `Server returned ${res.status}` }
+
+    const data = (await res.json().catch(() => null)) as
+      | { ok?: boolean; active_count?: number; reason?: string }
+      | null
+    if (!data || data.ok !== true) {
+      return { ok: false, reason: data?.reason || 'unknown' }
+    }
+    return { ok: true, active_count: data.active_count }
+  } catch (err) {
+    return { ok: false, reason: err instanceof Error ? err.message : 'Network error' }
+  }
+}
+
+export async function fetchScheduledTestLiveStats(
+  testId: string,
+  teacherToken: string,
+): Promise<{ ok: true; stats: ScheduledTestLiveStats } | { ok: false; error: string }> {
+  if (!scheduledScriptUrl) return { ok: false, error: 'not-configured' }
+
+  const params = new URLSearchParams({
+    action: 'live_activity',
+    testId,
+    token: teacherToken,
+  })
+  const res = await fetchAppsScriptJson<{
+    ok: boolean
+    active_count?: number
+    active_students?: Array<Partial<LiveActiveStudent>>
+    submissions_count?: number
+    roster_size?: number
+    timestamp?: string
+    error?: string
+  }>(`${scheduledScriptUrl}?${params.toString()}`)
+
+  if (!res.ok) return { ok: false, error: res.error }
+
+  const d = res.data
+  return {
+    ok: true,
+    stats: {
+      active_count: Number(d.active_count ?? 0),
+      active_students: (Array.isArray(d.active_students) ? d.active_students : []).map((s) => ({
+        session_id: String(s.session_id || ''),
+        roll_no: String(s.roll_no || ''),
+        student_class: String(s.student_class || ''),
+        section: String(s.section || ''),
+        student_name: String(s.student_name || ''),
+        started_at: Number(s.started_at ?? 0),
+        last_ping: Number(s.last_ping ?? 0),
+      })),
+      submissions_count: Number(d.submissions_count ?? 0),
+      roster_size: Number(d.roster_size ?? 0),
+      timestamp: String(d.timestamp || ''),
+    },
   }
 }

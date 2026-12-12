@@ -10,6 +10,7 @@ import {
   getScheduledTestStatus,
   hasScheduledTestSubmission,
   isOnClassRoster,
+  reportScheduledTestSession,
   submitScheduledTest,
 } from '../lib/scheduledTests'
 import {
@@ -87,6 +88,7 @@ function ScheduledTestPage() {
   const [identityError, setIdentityError] = useState('')
   const [restored, setRestored] = useState(false)
   const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
+  const sessionRef = useRef<{ testId: string; student: StudentInfo } | null>(null)
 
   const status = test ? getScheduledTestStatus(test, now) : 'invalid'
   const deadline = test && startedAt ? getScheduledTestDeadline(test, startedAt) : null
@@ -173,6 +175,41 @@ function ScheduledTestPage() {
     if (!started || submitted || !deadline || remaining > 0) return
     void handleSubmit(true)
   }, [deadline, remaining, started, submitted])
+
+  // Live presence heartbeat: report the student as "appearing" while the test is in progress,
+  // so the teacher dashboard can show a live count of active test-takers.
+  useEffect(() => {
+    if (!test || !started) return
+    sessionRef.current = { testId: test.id, student }
+
+    const toPayload = () => ({
+      student_name: student.name.trim(),
+      class: student.studentClass.trim(),
+      section: student.section.trim(),
+      roll_no: student.rollNo.trim(),
+    })
+
+    // Report the moment the student starts (or restores) the test
+    void reportScheduledTestSession('start_session', test.id, toPayload())
+
+    // Periodic heartbeat while the test is in progress and not yet submitted
+    const interval = window.setInterval(() => {
+      void reportScheduledTestSession('ping_session', test.id, toPayload())
+    }, 20_000)
+
+    // Report leaving the page (tab close / refresh / navigation) while still in progress
+    const handleBeforeUnload = () => {
+      if (saveState !== 'saved' && saveState !== 'duplicate') {
+        void reportScheduledTestSession('end_session', test.id, toPayload())
+      }
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+    }
+  }, [test, started, saveState, student])
 
   function handleFilesSelect(index: number, fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return

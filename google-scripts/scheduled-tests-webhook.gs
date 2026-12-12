@@ -27,6 +27,10 @@ function onOpen() {
     .addToUi();
 }
 
+const ACTIVE_SESSION_TTL_SECONDS = 180;
+const ACTIVE_SESSION_STALE_MS = 90_000;
+const MAX_ACTIVE_SESSIONS = 50;
+
 function setupScheduledTestSheets() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureTab_(ss, TAB_ROSTER, ["class", "section", "roll_no", "student_name", "active"]);
@@ -100,6 +104,22 @@ function doGet(e) {
       });
     }
 
+    if (action === "live_activity") {
+      if (!isValidToken_(String(params.token || ""))) {
+        return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
+      }
+      const testId = String(params.testId || "").trim();
+      const active = getActiveSessions_(testId);
+      return responseJson({
+        ok: true,
+        active_count: active.length,
+        active_students: active,
+        submissions_count: countSubmissionsForTest_(testId),
+        roster_size: activeRosterCount_(),
+        timestamp: new Date().toISOString()
+      });
+    }
+
     if (action === "list_submissions") {
       return responseJson({ ok: false, error: "Use POST for teacher actions" });
     }
@@ -136,6 +156,18 @@ function doPost(e) {
       return responseJson({ ok: true, rows: listScheduledSubmissions_(String(payload.testId || "").trim()) });
     }
 
+    if (action === "end_session") {
+      return handleSessionAction_(payload, false);
+    }
+
+    if (action === "start_session") {
+      return handleSessionAction_(payload, true);
+    }
+
+    if (action === "ping_session") {
+      return handleSessionAction_(payload, true);
+    }
+
     if (action === "sync_roster") {
       return handleSyncRoster_(payload);
     }
@@ -153,6 +185,128 @@ function doPost(e) {
     Logger.log("Scheduled doPost Error: " + err.toString());
     return responseJson({ ok: false, error: err.toString() });
   }
+}
+
+function handleSessionAction_(payload, isActive) {
+  const testId = String(payload.scheduled_test_id || "").trim();
+  const studentClass = String(payload.class || "").trim();
+  const studentSection = String(payload.section || "").trim();
+  const rollNo = String(payload.roll_no || "").trim();
+  const studentName = String(payload.student_name || "").trim();
+
+  if (!testId || !studentClass || !studentSection || !rollNo) {
+    return responseJson({ ok: false, reason: "error", message: "Missing required session details" });
+  }
+
+  // 1. Roster gate first (open mode when the roster is empty - same rule as submit_test)
+  if (!isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
+    return responseJson({ ok: false, reason: "not_on_roster" });
+  }
+
+  // 2. Students who already submitted are no longer "active"
+  if (hasSubmittedTest_(testId, studentClass, studentSection, rollNo)) {
+    removeActiveSession_(testId, studentClass, studentSection, rollNo);
+    return responseJson({ ok: true, reason: "submitted" });
+  }
+
+  if (isActive) {
+    const activeCount = upsertActiveSession_(testId, studentClass, studentSection, rollNo, studentName);
+    return responseJson({ ok: true, active_count: activeCount });
+  }
+  removeActiveSession_(testId, studentClass, studentSection, rollNo);
+  return responseJson({ ok: true });
+}
+
+function getActiveSessions_(testId) {
+  if (!testId) return [];
+  const cached = CacheService.getScriptCache().get("active_sessions_" + testId);
+  if (!cached) return [];
+  let map = {};
+  try {
+    map = JSON.parse(cached);
+  } catch (e) {
+    return [];
+  }
+
+  const now = Date.now();
+  const active = [];
+  for (const key in map) {
+    const s = map[key];
+    if (s && now - Number(s.lastPing || 0) < ACTIVE_SESSION_STALE_MS) {
+      active.push({
+        session_id: key,
+        roll_no: String(s.rollNo || ""),
+        student_class: String(s.studentClass || ""),
+        section: String(s.section || ""),
+        student_name: String(s.studentName || ""),
+        started_at: Number(s.startedAt || 0),
+        last_ping: Number(s.lastPing || 0)
+      });
+    }
+  }
+  active.sort(function (a, b) { return a.started_at - b.started_at; });
+  return active;
+}
+
+function upsertActiveSession_(testId, studentClass, studentSection, rollNo, studentName) {
+  const cache = CacheService.getScriptCache();
+  const cacheKey = "active_sessions_" + testId;
+  const now = Date.now();
+
+  let map = {};
+  const cached = cache.get(cacheKey);
+  if (cached) {
+    try { map = JSON.parse(cached); } catch (e) { map = {}; }
+  }
+
+  const identityKey = studentClass + "|" + studentSection + "|" + rollNo;
+  const existing = map[identityKey];
+  map[identityKey] = {
+    startedAt: existing ? Number(existing.startedAt || now) : now,
+    lastPing: now,
+    rollNo: rollNo,
+    studentClass: studentClass,
+    section: studentSection,
+    studentName: studentName || (existing && existing.studentName) || ""
+  };
+
+  cache.put(cacheKey, JSON.stringify(map), ACTIVE_SESSION_TTL_SECONDS);
+  return Object.keys(map).length;
+}
+
+function removeActiveSession_(testId, studentClass, studentSection, rollNo) {
+  const cache = CacheService.getScriptCache();
+  const cacheKey = "active_sessions_" + testId;
+  const cached = cache.get(cacheKey);
+  if (!cached) return;
+  let map = {};
+  try { map = JSON.parse(cached); } catch (e) { map = {}; }
+  delete map[studentClass + "|" + studentSection + "|" + rollNo];
+  cache.put(cacheKey, JSON.stringify(map), ACTIVE_SESSION_TTL_SECONDS);
+}
+
+function activeRosterCount_() {
+  return getRosterEntries_().length;
+}
+
+function countSubmissionsForTest_(testId) {
+  if (!testId) return 0;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(TAB_SUBMISSIONS);
+  if (!sheet || sheet.getLastRow() < 2) return 0;
+  const values = sheet.getDataRange().getValues();
+  let count = 0;
+  const seen = {};
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][1] || "").trim() !== testId) continue;
+    const parsed = parseCompositeIdentity_(values[i][4], values[i][5], values[i][6]);
+    const idKey = parsed.cls + "|" + parsed.sec + "|" + parsed.roll;
+    if (!seen[idKey]) {
+      seen[idKey] = true;
+      count++;
+    }
+  }
+  return count;
 }
 
 function handleSubmitTest_(payload) {
@@ -230,6 +384,9 @@ function handleSubmitTest_(payload) {
 
     // Invalidate leaderboard cache for this test
     CacheService.getScriptCache().remove("lb_" + testId);
+
+    // Student is no longer active after a successful submission
+    removeActiveSession_(testId, studentClass, studentSection, rollNo);
 
     return responseJson({
       ok: true,

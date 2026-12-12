@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import Seo from '../components/Seo'
 import {
@@ -8,6 +8,14 @@ import {
   type TeacherSubmissionRow,
   type WritingAnswerData,
 } from '../lib/googleDriveSubmission'
+import {
+  fetchScheduledTestLiveStats,
+  formatScheduledDate,
+  getScheduledTestStatus,
+  scheduledTestsEnabled,
+  type ScheduledTestLiveStats,
+} from '../lib/scheduledTests'
+import { scheduledTests } from '../data/content'
 import { getPracticeSetById } from '../data/content'
 
 const DEMO_SUBMISSIONS: TeacherSubmissionRow[] = [
@@ -71,6 +79,13 @@ function extractDriveFileId(url: string): string | null {
   return queryMatch?.[1] || null
 }
 
+function formatElapsedMs(milliseconds: number): string {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000))
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
 export default function TeacherDashboard() {
   const [accessKey, setAccessKey] = useState(() => {
     return sessionStorage.getItem('learn:teacher-key') || ''
@@ -91,6 +106,55 @@ export default function TeacherDashboard() {
   const [filterClass, setFilterClass] = useState('all')
   const [filterSection, setFilterSection] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
+
+  // Live scheduled-test monitor
+  const monitorTests = useMemo(() => {
+    return scheduledTests
+      .filter((t) => t.published)
+      .sort((a, b) => Date.parse(a.opensAt) - Date.parse(b.opensAt))
+  }, [])
+  const [monitorTestId, setMonitorTestId] = useState('')
+  const [liveStats, setLiveStats] = useState<ScheduledTestLiveStats | null>(null)
+  const [liveError, setLiveError] = useState('')
+  const [liveRefreshing, setLiveRefreshing] = useState(false)
+  const [liveNow, setLiveNow] = useState(Date.now())
+
+  const monitorTest = monitorTests.find((t) => t.id === monitorTestId)
+  const monitorStatus = monitorTest ? getScheduledTestStatus(monitorTest, liveNow) : null
+
+  useEffect(() => {
+    if (!monitorTestId && monitorTests.length > 0) {
+      const open = monitorTests.find((t) => getScheduledTestStatus(t) === 'open')
+      setMonitorTestId((open || monitorTests[0]).id)
+    }
+  }, [monitorTestId, monitorTests])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setLiveNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const loadLiveStats = useCallback(async () => {
+    if (!monitorTestId || !accessKey || isDemoMode || !scheduledTestsEnabled) return
+    setLiveRefreshing(true)
+    setLiveError('')
+    const res = await fetchScheduledTestLiveStats(monitorTestId, accessKey)
+    if (res.ok) {
+      setLiveStats(res.stats)
+    } else if (res.error !== 'not-configured') {
+      setLiveError(res.error)
+    }
+    setLiveRefreshing(false)
+  }, [monitorTestId, accessKey, isDemoMode])
+
+  useEffect(() => {
+    if (!monitorTestId || !accessKey || isDemoMode || !scheduledTestsEnabled) return
+    void loadLiveStats()
+    const timer = window.setInterval(() => {
+      void loadLiveStats()
+    }, 15_000)
+    return () => window.clearInterval(timer)
+  }, [loadLiveStats, monitorTestId, accessKey, isDemoMode])
 
   const loadSubmissions = async (key: string) => {
     if (!key.trim()) return
@@ -361,6 +425,122 @@ export default function TeacherDashboard() {
                 <strong className="teacher-kpi-val">{stats.highScorers}</strong>
               </div>
             </div>
+
+            {/* Live Scheduled-Test Monitor */}
+            {!isDemoMode && scheduledTestsEnabled && monitorTests.length > 0 && (
+              <div className="teacher-live-card">
+                <div className="teacher-live-header">
+                  <div className="teacher-live-title-wrap">
+                    <span className={`teacher-live-pulse ${monitorStatus === 'open' ? 'on' : ''}`} aria-hidden="true" />
+                    <h3>Live Test Monitor</h3>
+                    <span className="teacher-live-sub">Students appearing right now · auto-refreshes every 15s</span>
+                  </div>
+                  <div className="teacher-live-controls">
+                    <select
+                      value={monitorTestId}
+                      onChange={(e) => setMonitorTestId(e.target.value)}
+                      aria-label="Monitor scheduled test"
+                    >
+                      {monitorTests.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.title}
+                          {getScheduledTestStatus(t, liveNow) === 'open' ? ' (open now)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="teacher-btn-secondary"
+                      onClick={() => void loadLiveStats()}
+                      disabled={liveRefreshing}
+                    >
+                      {liveRefreshing ? 'Refreshing…' : '↻ Refresh now'}
+                    </button>
+                  </div>
+                </div>
+
+                {monitorTest && (
+                  <div className="teacher-live-stats">
+                    <div className="teacher-live-stat teacher-live-stat--live">
+                      <strong>{liveStats ? liveStats.active_count : '—'}</strong>
+                      <span>Currently appearing</span>
+                    </div>
+                    <div className="teacher-live-stat">
+                      <strong>{liveStats ? liveStats.submissions_count : '—'}</strong>
+                      <span>Submissions received</span>
+                    </div>
+                    <div className="teacher-live-stat">
+                      <strong>{liveStats ? liveStats.roster_size : '—'}</strong>
+                      <span>Active roster students</span>
+                    </div>
+                    <div className="teacher-live-stat">
+                      <strong>
+                        {
+                          monitorStatus === 'open'
+                            ? 'Open now'
+                            : monitorStatus === 'upcoming'
+                              ? `Opens ${formatScheduledDate(monitorTest.opensAt)}`
+                              : `Closed ${formatScheduledDate(monitorTest.closesAt)}`
+                        }
+                      </strong>
+                      <span>Test window</span>
+                    </div>
+                  </div>
+                )}
+
+                {liveError && <p className="teacher-error-banner" role="alert">Live monitor: {liveError}</p>}
+
+                {monitorStatus === 'open' && liveStats && (
+                  liveStats.active_students.length > 0 ? (
+                    <table className="teacher-live-table">
+                      <thead>
+                        <tr>
+                          <th>Student</th>
+                          <th>Class & Section</th>
+                          <th>Roll No</th>
+                          <th>Started</th>
+                          <th>Elapsed</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {liveStats.active_students.map((s) => (
+                          <tr key={s.session_id}>
+                            <td><strong>{s.student_name || '—'}</strong></td>
+                            <td>Class {s.student_class} - {s.section}</td>
+                            <td>{s.roll_no}</td>
+                            <td>
+                              {s.started_at
+                                ? new Date(s.started_at).toLocaleTimeString(undefined, {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })
+                                : '—'}
+                            </td>
+                            <td>
+                              <span className="teacher-live-elapsed">
+                                {formatElapsedMs(liveNow - s.started_at)}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <p className="teacher-live-empty">No students have started this test yet.</p>
+                  )
+                )}
+                {monitorStatus === 'closed' && liveStats && (
+                  <p className="teacher-live-empty">
+                    This test is closed. {liveStats.submissions_count} submission{liveStats.submissions_count === 1 ? '' : 's'} received in total.
+                  </p>
+                )}
+                {monitorStatus === 'upcoming' && (
+                  <p className="teacher-live-empty">
+                    Live activity will appear as soon as students start the test.
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Filter Bar & Export */}
             <div className="teacher-filter-bar">
