@@ -6,6 +6,7 @@ import SubjectCard from '../components/SubjectCard'
 import Seo from '../components/Seo'
 import PersonalizationModal from '../components/PersonalizationModal'
 import InteractiveMarketCurve from '../components/InteractiveMarketCurve'
+import ScheduledTestNotice from '../components/ScheduledTestNotice'
 import { useLessonProgress } from '../utils/useLessonProgress'
 import { useBookmarks } from '../utils/useBookmarks'
 import { useStudentProfile } from '../utils/useStudentProfile'
@@ -271,7 +272,9 @@ function Home() {
   return (
     <>
       <Seo title="Economics, explained | Prem Pokhrel" description="Notes, articles, quizzes, and videos in economics for school, bachelor’s, and master’s level learners." />
-      
+
+      <ScheduledTestNotice />
+
       {/* Personalization Welcome Modal */}
       <PersonalizationModal
         isOpen={isModalOpen}

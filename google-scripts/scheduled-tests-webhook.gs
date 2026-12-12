@@ -93,7 +93,11 @@ function doGet(e) {
 
     if (action === "leaderboard") {
       const testId = String(params.testId || "").trim();
-      return responseJson({ ok: true, rows: getLeaderboard_(testId) });
+      return responseJson({
+        ok: true,
+        published: isResultsPublished_(testId),
+        rows: getLeaderboard_(testId)
+      });
     }
 
     if (action === "list_submissions") {
@@ -138,6 +142,10 @@ function doPost(e) {
 
     if (action === "grade_test") {
       return handleGradeTest_(payload);
+    }
+
+    if (action === "publish_results") {
+      return handlePublishResults_(payload);
     }
 
     return responseJson({ ok: false, error: "Unknown action: " + action });
@@ -308,9 +316,43 @@ function handleGradeTest_(payload) {
     }
     sheet.getRange(rowNumber, 11).setValue(String(payload.teacher_grade || ""));
     sheet.getRange(rowNumber, 12).setValue(String(payload.teacher_remarks || ""));
+    const tid = String(sheet.getRange(rowNumber, 2).getValue() || "").trim();
+    if (tid) CacheService.getScriptCache().remove("lb_" + tid);
     return responseJson({ ok: true });
   } finally {
     lock.releaseLock();
+  }
+}
+
+function handlePublishResults_(payload) {
+  if (!isValidToken_(payload.token)) {
+    return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
+  }
+  const testId = String(payload.test_id || payload.scheduled_test_id || "").trim();
+  if (!testId) return responseJson({ ok: false, error: "Missing test_id" });
+
+  const published = payload.published !== false;
+  const props = PropertiesService.getScriptProperties();
+  let map = {};
+  try { map = JSON.parse(props.getProperty("PUBLISHED_TESTS") || "{}"); } catch (e) { map = {}; }
+  if (published) {
+    map[testId] = new Date().toISOString();
+  } else {
+    delete map[testId];
+  }
+  props.setProperty("PUBLISHED_TESTS", JSON.stringify(map));
+  CacheService.getScriptCache().remove("lb_" + testId);
+  return responseJson({ ok: true, test_id: testId, published: published });
+}
+
+function isResultsPublished_(testId) {
+  if (!testId) return false;
+  const props = PropertiesService.getScriptProperties();
+  try {
+    const map = JSON.parse(props.getProperty("PUBLISHED_TESTS") || "{}");
+    return Boolean(map[testId]);
+  } catch (e) {
+    return false;
   }
 }
 
@@ -427,8 +469,11 @@ function getLeaderboard_(testId) {
 
   for (let i = 1; i < values.length; i++) {
     if (String(values[i][1] || "").trim() !== testId) continue;
+    const rawTeacherGrade = String(values[i][10] || "").trim();
+    const parsedTeacherGrade = parseFloat(rawTeacherGrade);
+    const hasTeacherGrade = rawTeacherGrade !== "" && !isNaN(parsedTeacherGrade);
     const total = Number(values[i][8] || 0);
-    if (total <= 0) continue;
+    if (!hasTeacherGrade && total <= 0) continue;
 
     const cls = String(values[i][4] || "").trim();
     const sec = String(values[i][5] || "").trim();
@@ -441,7 +486,7 @@ function getLeaderboard_(testId) {
       roll_no: roll,
       class: cls,
       section: sec,
-      score: Number(values[i][7] || 0),
+      score: hasTeacherGrade ? parsedTeacherGrade : Number(values[i][7] || 0),
       submitted_at: String(values[i][0] || "")
     });
   }
