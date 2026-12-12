@@ -4,11 +4,9 @@
  * Setup Instructions:
  * 1. Create a Google Sheet named e.g. "Economics Student Practice Submissions".
  * 2. Click "Extensions" -> "Apps Script", paste this entire file, and Save.
- * 3. (Optional) In Project Settings -> Script Properties, add:
- *    - TEACHER_PIN = your-secret-pin (defaults to "econ2026" if unset)
- * 4. Click "Deploy" -> "New deployment" -> Type: "Web app"
- *    - Execute as: "Me"
- *    - Who has access: "Anyone"
+ * 3. In Project Settings -> Script Properties, add:
+ *    - TEACHER_API_TOKEN = random 32+ character secret
+ * 4. Click "Deploy" -> "Manage deployments" -> Edit -> "New version" -> "Deploy".
  * 5. Copy the Web App URL into .env:
  *    VITE_GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/.../exec"
  */
@@ -22,9 +20,17 @@ const ALLOWED_MIME_TYPES = {
   "application/pdf": "pdf"
 };
 
-function getTeacherPin_() {
-  const configured = PropertiesService.getScriptProperties().getProperty("TEACHER_PIN");
-  return configured && configured.trim() ? configured.trim() : "econ2026";
+function isValidToken_(provided) {
+  const expected = PropertiesService.getScriptProperties().getProperty("TEACHER_API_TOKEN");
+  if (!expected || !provided || typeof provided !== "string") return false;
+  const cleanExpected = expected.trim();
+  const cleanProvided = provided.trim();
+  if (!cleanExpected || cleanProvided.length !== cleanExpected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < cleanExpected.length; i++) {
+    diff |= cleanProvided.charCodeAt(i) ^ cleanExpected.charCodeAt(i);
+  }
+  return diff === 0;
 }
 
 function doGet(e) {
@@ -33,16 +39,7 @@ function doGet(e) {
     const action = String(params.action || "").trim();
 
     if (action === "list") {
-      const pin = String(params.pin || "").trim();
-      if (!pin || pin !== getTeacherPin_()) {
-        return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access key" });
-      }
-      const rows = listPracticeSubmissions_({
-        practiceSetId: String(params.practiceSetId || "").trim(),
-        studentClass: String(params.class || "").trim(),
-        section: String(params.section || "").trim()
-      });
-      return responseJson({ ok: true, rows: rows });
+      return responseJson({ ok: false, error: "Use POST for teacher actions" });
     }
 
     return responseJson({
@@ -71,7 +68,20 @@ function doPost(e) {
       return handleFileUpload_(payload);
     }
 
-    // Action 2: Teacher grading update
+    // Action 2: Teacher list submissions (POST + token)
+    if (action === "list") {
+      if (!isValidToken_(payload.token)) {
+        return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
+      }
+      const rows = listPracticeSubmissions_({
+        practiceSetId: String(payload.practiceSetId || "").trim(),
+        studentClass: String(payload.class || "").trim(),
+        section: String(payload.section || "").trim()
+      });
+      return responseJson({ ok: true, rows: rows });
+    }
+
+    // Action 3: Teacher grading update
     if (action === "grade_practice") {
       return handleGradePractice_(payload);
     }
@@ -210,9 +220,8 @@ function handleSubmitPractice_(payload) {
 }
 
 function handleGradePractice_(payload) {
-  const pin = String(payload.pin || "").trim();
-  if (!pin || pin !== getTeacherPin_()) {
-    return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access key" });
+  if (!isValidToken_(payload.token)) {
+    return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
   }
 
   const practiceSetId = String(payload.practice_set_id || "").trim();

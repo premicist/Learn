@@ -9,8 +9,8 @@
  *    - Class_Roster (class | section | roll_no | student_name | active)
  *    - Test_Keys (scheduled_test_id | question_index | answer | tolerance | points)
  *    - Scheduled_Submissions
- * 4. (Optional) In Project Settings -> Script Properties, set TEACHER_PIN (defaults to "econ2026").
- * 5. Deploy -> New deployment -> Web app -> Execute as: "Me", Who has access: "Anyone".
+ * 4. In Project Settings -> Script Properties, set TEACHER_API_TOKEN to a random 32+ character secret.
+ * 5. Deploy -> Manage deployments -> Edit -> New version -> Deploy.
  * 6. Copy the Web App URL into .env:
  *    VITE_GOOGLE_SCHEDULED_SCRIPT_URL="https://script.google.com/macros/s/.../exec"
  */
@@ -53,9 +53,17 @@ function clearExamCaches() {
   cache.remove("keys_v1");
 }
 
-function getTeacherPin_() {
-  const configured = PropertiesService.getScriptProperties().getProperty("TEACHER_PIN");
-  return configured && configured.trim() ? configured.trim() : "econ2026";
+function isValidToken_(provided) {
+  const expected = PropertiesService.getScriptProperties().getProperty("TEACHER_API_TOKEN");
+  if (!expected || !provided || typeof provided !== "string") return false;
+  const cleanExpected = expected.trim();
+  const cleanProvided = provided.trim();
+  if (!cleanExpected || cleanProvided.length !== cleanExpected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < cleanExpected.length; i++) {
+    diff |= cleanProvided.charCodeAt(i) ^ cleanExpected.charCodeAt(i);
+  }
+  return diff === 0;
 }
 
 function doGet(e) {
@@ -89,11 +97,7 @@ function doGet(e) {
     }
 
     if (action === "list_submissions") {
-      const pin = String(params.pin || "").trim();
-      if (!pin || pin !== getTeacherPin_()) {
-        return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access key" });
-      }
-      return responseJson({ ok: true, rows: listScheduledSubmissions_(String(params.testId || "").trim()) });
+      return responseJson({ ok: false, error: "Use POST for teacher actions" });
     }
 
     return responseJson({
@@ -119,6 +123,13 @@ function doPost(e) {
 
     if (action === "submit_test") {
       return handleSubmitTest_(payload);
+    }
+
+    if (action === "list_submissions") {
+      if (!isValidToken_(payload.token)) {
+        return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
+      }
+      return responseJson({ ok: true, rows: listScheduledSubmissions_(String(payload.testId || "").trim()) });
     }
 
     if (action === "sync_roster") {
@@ -223,9 +234,8 @@ function handleSubmitTest_(payload) {
 }
 
 function handleSyncRoster_(payload) {
-  const pin = String(payload.pin || "").trim();
-  if (!pin || pin !== getTeacherPin_()) {
-    return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access key" });
+  if (!isValidToken_(payload.token)) {
+    return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
   }
 
   const students = Array.isArray(payload.students) ? payload.students : [];
@@ -282,9 +292,8 @@ function handleSyncRoster_(payload) {
 }
 
 function handleGradeTest_(payload) {
-  const pin = String(payload.pin || "").trim();
-  if (!pin || pin !== getTeacherPin_()) {
-    return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access key" });
+  if (!isValidToken_(payload.token)) {
+    return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
   }
   const rowNumber = Number(payload.row_number || 0);
   if (rowNumber < 2) return responseJson({ ok: false, error: "Invalid row number" });
