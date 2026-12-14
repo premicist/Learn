@@ -10,6 +10,7 @@ import InlineResource from './InlineResource'
 import NoteVisualBlock from './NoteVisualBlock'
 import MermaidDiagram from './MermaidDiagram'
 import DiagramCard from './DiagramCard'
+import PdfViewer from './PdfViewer'
 import 'katex/dist/katex.min.css'
 
 const CHART_COLORS = ['#146b63', '#b4872a', '#b23a2b', '#47607a', '#0e4a45']
@@ -205,6 +206,15 @@ function NoteMarkdown({ content }: { content: string }) {
               return <div data-inline-content="true"><InlineResource {...resource} /></div>
             } catch {
               return <div data-inline-content="true"><p className="note-inline-error">This resource link could not be read.</p></div>
+            }
+          }
+          if (inlineLanguage === 'pdf' || inlineLanguage === 'pdf-viewer') {
+            try {
+              const pdfData = JSON.parse(String(children).trim()) as { src?: string; title?: string }
+              if (!pdfData.src) throw new Error('Missing src')
+              return <div data-inline-content="true"><PdfViewer src={pdfData.src} title={pdfData.title} /></div>
+            } catch {
+              return <div data-inline-content="true"><p className="note-inline-error">This PDF viewer block could not be read.</p></div>
             }
           }
           return <code className={className} {...rest}>{children}</code>
