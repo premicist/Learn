@@ -1277,20 +1277,61 @@ curricula:
         unitGroup: "Unit 3: Macroeconomics"
         order: 7
         title: "Unit 3.2: Government Finance"
-        summary: Organise public revenue and expenditure and explain fiscal policy
-          choices.
-        estimatedMinutes: 35
+        summary: Master government finance concepts, public expenditure, taxation systems, Nepal's revenue sources, public borrowing, government budgets, and NEB exam exercises.
+        estimatedMinutes: 205
         outcomes:
-          - Classify public revenue and expenditure.
-          - Explain government budgets and fiscal policy choices.
+          - Explain the concept, scope, and importance of government finance and classify public expenditure.
+          - Distinguish between direct/indirect taxes and proportional, progressive, regressive, and digressive taxation systems.
+          - Analyze Nepal's government revenue sources, internal/external borrowing, and balanced/surplus/deficit budgets.
         lessons:
           - id: class12-government-finance
-            title: Government finance and fiscal policy
+            title: "1. Introduction, Concept & Importance of Government Finance"
             resourceType: note
             resourceId: class12-government-finance
-            estimatedMinutes: 35
-            description: Organise public revenue and expenditure and explain fiscal policy
-              choices.
+            estimatedMinutes: 25
+            description: Meaning, scope, public vs. private finance, and importance in developing economies like Nepal.
+          - id: class12-govt-expenditure
+            title: "2. Government Expenditure"
+            resourceType: note
+            resourceId: class12-govt-expenditure
+            estimatedMinutes: 25
+            description: Recurrent vs. capital expenditure, productive vs. unproductive spending, and causes of rising expenditure in Nepal.
+          - id: class12-tax-and-taxation-systems
+            title: "3. Concept of Tax & Taxation Systems"
+            resourceType: note
+            resourceId: class12-tax-and-taxation-systems
+            estimatedMinutes: 30
+            description: Direct vs. indirect taxes, proportional, progressive, regressive, and digressive tax systems, and canons of taxation.
+          - id: class12-govt-revenue-nepal
+            title: "4. Government Revenue & Its Sources (Reference to Nepal)"
+            resourceType: note
+            resourceId: class12-govt-revenue-nepal
+            estimatedMinutes: 30
+            description: Tax revenue (VAT, customs, income tax, excise), non-tax revenue, foreign grants, and revenue challenges in Nepal.
+          - id: class12-govt-borrowing
+            title: "5. Government Borrowing (Public Debt)"
+            resourceType: note
+            resourceId: class12-govt-borrowing
+            estimatedMinutes: 25
+            description: Need for borrowing, internal vs. external debt instruments in Nepal, and productive vs. unproductive debt burden.
+          - id: class12-govt-budget
+            title: "6. Government Budget"
+            resourceType: note
+            resourceId: class12-govt-budget
+            estimatedMinutes: 25
+            description: Components, balanced, surplus, and deficit budgets, and Nepal's Jestha 15 budget process.
+          - id: class12-govt-finance-exercises
+            title: "7. Unit 3.2 Exercises & Exam Practice"
+            resourceType: note
+            resourceId: class12-govt-finance-exercises
+            estimatedMinutes: 30
+            description: NEB-style VSAQs, SAQs, LAQs with model answers and tax/budget numericals.
+          - id: class12-govt-finance-check
+            title: Government Finance Check
+            resourceType: quiz
+            resourceId: quiz-class12-govt-finance
+            estimatedMinutes: 15
+            description: Test public expenditure, taxation systems, Nepal's revenue sources, borrowing, and budgets.
       - id: class12-u3-3
         unitGroup: "Unit 3: Macroeconomics"
         order: 8
