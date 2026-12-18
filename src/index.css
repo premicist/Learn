@@ -11814,3 +11814,454 @@ main:has(.whiteboard-page) {
   color: var(--ink-soft);
   border-top: 1px solid var(--line);
 }
+
+/* ==========================================================================
+   Git-Backed Browser CMS (/cms)
+   ========================================================================== */
+
+.cms-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.cms-login-card {
+  max-width: 560px;
+  margin: 2rem auto;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+
+.cms-login-card h1 {
+  margin: 0.5rem 0 0.4rem;
+  font-size: 1.5rem;
+}
+
+.cms-muted {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.cms-badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--teal-deep, #146b63);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cms-steps {
+  margin: 1rem 0 1.25rem;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.cms-login-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.cms-login-form label,
+.cms-meta-grid label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.cms-login-form input[type='text'],
+.cms-login-form input[type='password'],
+.cms-meta-grid input,
+.cms-meta-grid select,
+.cms-sidebar__head input,
+.cms-commit-input,
+.cms-commit-bar__path input {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.cms-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cms-checkbox {
+  display: flex !important;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 500 !important;
+  color: var(--ink) !important;
+  cursor: pointer;
+}
+
+.cms-checkbox input {
+  width: auto !important;
+}
+
+.cms-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cms-warn {
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.cms-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  margin-bottom: 0.9rem;
+}
+
+.cms-topbar__left,
+.cms-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cms-user {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.cms-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cms-tab {
+  padding: 0.38rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cms-tab.is-active {
+  background: var(--teal-deep, #146b63);
+  border-color: var(--teal-deep, #146b63);
+  color: #fff;
+}
+
+.cms-btn {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cms-btn--primary {
+  background: var(--teal-deep, #146b63);
+  border-color: var(--teal-deep, #146b63);
+  color: #fff;
+}
+
+.cms-btn--danger {
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+
+.cms-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cms-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.cms-banner--ok {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.cms-banner--err {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+.cms-workspace {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.cms-sidebar {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.cms-sidebar__head {
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.cms-file-list {
+  max-height: 74vh;
+  overflow-y: auto;
+  padding: 0.4rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.cms-file-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.81rem;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cms-file-item:hover {
+  background: rgba(20, 107, 99, 0.08);
+}
+
+.cms-file-item.is-active {
+  background: rgba(20, 107, 99, 0.14);
+  color: var(--teal-deep, #146b63);
+  font-weight: 700;
+}
+
+.cms-editor-pane {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 0.9rem;
+  min-height: 74vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cms-empty {
+  margin: auto;
+  text-align: center;
+  max-width: 440px;
+  padding: 3rem 1rem;
+}
+
+.cms-commit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.cms-commit-bar__path {
+  flex: 1 1 220px;
+}
+
+.cms-commit-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cms-commit-input {
+  width: 220px !important;
+}
+
+.cms-view-toggle {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.cms-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft, #f8fafc);
+}
+
+.cms-meta-wide {
+  grid-column: 1 / -1;
+}
+
+.cms-meta-checks {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.cms-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cms-tool {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cms-split {
+  display: grid;
+  gap: 0.85rem;
+  min-height: 540px;
+}
+
+.cms-split--split {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cms-split--edit,
+.cms-split--preview {
+  grid-template-columns: 1fr;
+}
+
+.cms-textarea {
+  width: 100%;
+  min-height: 540px;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.cms-textarea--full {
+  min-height: 640px;
+}
+
+.cms-preview {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  max-height: 680px;
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+.cms-media-panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 1rem;
+}
+
+.cms-media-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cms-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.cms-media-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.cms-media-card__name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.cms-media-card__meta {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 960px) {
+  .cms-workspace {
+    grid-template-columns: 1fr;
+  }
+  .cms-split--split {
+    grid-template-columns: 1fr;
+  }
+}

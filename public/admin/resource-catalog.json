@@ -24,6 +24,46 @@
     "date": "2026-09-26T00:00:00.000Z"
   },
   {
+    "id": "class11-calculus-economic-applications",
+    "type": "note",
+    "title": "3. Economic Applications of Simple Derivatives",
+    "subjectId": "class-11",
+    "summary": "Use simple derivatives to compute MU, MP, MC, MR, Marginal Profit (Mπ), profit-maximizing output (MR = MC), and price/income elasticities.",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "id": "class11-calculus-exercise-6-2",
+    "type": "note",
+    "title": "5. Exercise 6.2: Complete Worked Solutions (Solved PDF)",
+    "subjectId": "class-11",
+    "summary": "Interactive PDF viewer and downloadable step-by-step solutions to all problems (Q1–Q15) of Exercise 6.2 from the CDC Grade 11 Economics textbook.",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "id": "class11-calculus-intro",
+    "type": "note",
+    "title": "1. Concept of Derivative & First Principles",
+    "subjectId": "class-11",
+    "summary": "Understand continuous variables, intuitive limits, geometric slope of a tangent, simple vs. partial derivatives, and step-by-step differentiation from first principles.",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "id": "class11-calculus-partial-basics",
+    "type": "note",
+    "title": "4. Partial Derivatives & Economic Applications",
+    "subjectId": "class-11",
+    "summary": "Compute first-order partial derivatives (MU₁, MU₂, MP_L, MP_K) and prove Cobb–Douglas / homogeneous production identities.",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "id": "class11-calculus-simple-rules",
+    "type": "note",
+    "title": "2. Rules of Simple Differentiation",
+    "subjectId": "class-11",
+    "summary": "Master all 9 rules of simple differentiation in 3 bite-sized stages—everyday rules, product/quotient, and chain/parametric/exp/log.",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
     "id": "class11-consumer-behavior-numericals",
     "type": "note",
     "title": "Consumer Behaviour Numerical Problems and Solutions",
@@ -190,6 +230,46 @@
     "subjectId": "class-11",
     "summary": "Use economic concepts to study Nepal’s natural resources, agriculture, industry, tourism, transport, and communication.",
     "date": "2026-08-23"
+  },
+  {
+    "id": "class11-nepali-calculus-economic-applications",
+    "type": "note",
+    "title": "३. सरल अवकलजका आर्थिक प्रयोगहरू (Economic Applications)",
+    "subjectId": "class-11-nepali",
+    "summary": "MU, MP, MC, MR, सीमान्त नाफा (Mπ), अधिकतम नाफा परिमाण (MR = MC), र माग/पूर्ति/आय लचकता।",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-calculus-exercise-6-2",
+    "type": "note",
+    "title": "५. अभ्यास ६.२: सम्पूर्ण प्रश्नहरूको समाधान (Solved PDF)",
+    "subjectId": "class-11-nepali",
+    "summary": "कक्षा ११ अर्थशास्त्र पाठ्यपुस्तकको अभ्यास ६.२ का प्रश्न नं. १ देखि १५ सम्मका सम्पूर्ण चरणबद्ध समाधानहरूको PDF भ्यूअर।",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-calculus-intro",
+    "type": "note",
+    "title": "१. अवकलजको अवधारणा र प्रथम सिद्धान्त (Concept & First Principles)",
+    "subjectId": "class-11-nepali",
+    "summary": "अविच्छिन्न चर, सीमाको सामान्य अवधारणा, स्पर्शरेखाको ढलान, सरल र आंशिक अवकलज तथा प्रथम सिद्धान्तबाट अवकलन।",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-calculus-partial-basics",
+    "type": "note",
+    "title": "४. आंशिक अवकलज र आर्थिक प्रयोगहरू (Partial Derivatives)",
+    "subjectId": "class-11-nepali",
+    "summary": "प्रथम-क्रम आंशिक अवकलज (MU₁, MU₂, MP_L, MP_K) र कब-डगलस उत्पादन फलनको प्रमाण।",
+    "date": "2026-12-14T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-calculus-simple-rules",
+    "type": "note",
+    "title": "२. सरल अवकलनका नियमहरू (Rules of Simple Differentiation)",
+    "subjectId": "class-11-nepali",
+    "summary": "९ वटै नियमहरू ३ सजिलो चरणमा—दैनिक नियम, गुणनफल/भागफल नियम, र शृङ्खला/प्राचलिक/घातीय/लघुगणक नियम।",
+    "date": "2026-12-14T00:00:00.000Z"
   },
   {
     "id": "class11-nepali-consumer-behavior-numericals",
@@ -362,9 +442,9 @@
   {
     "id": "class11-nepali-straight-line-basics",
     "type": "note",
-    "title": "निर्देशाङ्क, दूरी, मध्य-बिन्दु, ढाल र अन्तःखण्ड (Coordinates, Distance, Mid-Point, Slope & Intercepts)",
+    "title": "निर्देशाङ्क, दूरी, मध्य-बिन्दु, ढलान र अन्तःखण्ड (Coordinates, Distance, Mid-Point, Slope & Intercepts)",
     "subjectId": "class-11-nepali",
-    "summary": "आयताकार निर्देशाङ्क समतल, दुई बिन्दुबीचको दूरी सूत्र, मध्य-बिन्दु सूत्र, सरल रेखाको ढाल (Slope) र x/y-अन्तःखण्ड निकाल्ने तरिका।",
+    "summary": "आयताकार निर्देशाङ्क समतल, दुई बिन्दुबीचको दूरी सूत्र, मध्य-बिन्दु सूत्र, सरल रेखाको ढलान (Slope) र x/y-अन्तःखण्ड निकाल्ने तरिका।",
     "date": "2026-12-11T00:00:00.000Z"
   },
   {
@@ -372,15 +452,23 @@
     "type": "note",
     "title": "अर्थशास्त्रमा सरल रेखाको प्रयोग (Economic Applications of Straight Lines)",
     "subjectId": "class-11-nepali",
-    "summary": "रेखीय माग समीकरण, आपूर्ति समीकरण, कुल लागत फलन, उपभोग फलन र बजेट रेखामा मध्य-बिन्दु तथा ढालको प्रयोग।",
+    "summary": "रेखीय माग समीकरण, आपूर्ति समीकरण, कुल लागत फलन, उपभोग फलन र बजेट रेखामा मध्य-बिन्दु तथा ढलानको प्रयोग।",
     "date": "2026-12-11T00:00:00.000Z"
+  },
+  {
+    "id": "class11-nepali-straight-line-exercise-6-1",
+    "type": "note",
+    "title": "अभ्यास ६.१: सम्पूर्ण हल गरिएका प्रश्नहरू (Exercise 6.1 Solutions Q1–Q20)",
+    "subjectId": "class-11-nepali",
+    "summary": "सरल रेखाको समीकरण अभ्यास ६.१ का १ देखि २० सम्मका सम्पूर्ण प्रश्नहरूको चरणबद्ध नेपाली समाधान।",
+    "date": "2026-12-14T00:00:00.000Z"
   },
   {
     "id": "class11-nepali-straight-line-forms",
     "type": "note",
     "title": "सरल रेखाको समीकरणका मानक रूपहरू (Standard Forms of Straight Line Equations)",
     "subjectId": "class-11-nepali",
-    "summary": "ढाल-अन्तःखण्ड रूप, बिन्दु-ढाल रूप, दुई-बिन्दु रूप, द्वि-अन्तःखण्ड रूप, सामान्य रेखीय रूप र मध्य-बिन्दुको प्रयोग।",
+    "summary": "ढलान-अन्तःखण्ड रूप, बिन्दु-ढलान रूप, दुई-बिन्दु रूप, द्वि-अन्तःखण्ड रूप, सामान्य रेखीय रूप र मध्य-बिन्दुको प्रयोग।",
     "date": "2026-12-11T00:00:00.000Z"
   },
   {
@@ -470,6 +558,14 @@
     "subjectId": "class-11",
     "summary": "Apply straight-line equations directly to Linear Demand, Supply, Total Cost, Consumption, and Budget Line functions in Economics.",
     "date": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "id": "class11-straight-line-exercise-6-1",
+    "type": "note",
+    "title": "Exercise 6.1: Complete Worked Solutions (Q1–Q20)",
+    "subjectId": "class-11",
+    "summary": "Step-by-step solutions to all 20 problems of Exercise 6.1 covering slope, parallel axis lines, slope-intercept, point-slope, and double-intercept forms.",
+    "date": "2026-12-14T00:00:00.000Z"
   },
   {
     "id": "class11-straight-line-forms",
@@ -698,10 +794,50 @@
   {
     "id": "class12-government-finance",
     "type": "note",
-    "title": "Government Finance and Fiscal Policy",
+    "title": "1. Introduction, Concept & Importance of Government Finance",
     "subjectId": "class-12",
-    "summary": "Organise public revenue and expenditure and explain how fiscal policy can influence the economy.",
-    "date": "2026-08-23"
+    "summary": "Understand the meaning, scope, and growing importance of government (public) finance, and how it differs from private finance.",
+    "date": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "id": "class12-govt-borrowing",
+    "type": "note",
+    "title": "5. Government Borrowing (Public Debt)",
+    "subjectId": "class-12",
+    "summary": "Understand why governments borrow, internal vs. external borrowing sources in Nepal, productive vs. unproductive debt, and the burden of public debt.",
+    "date": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "id": "class12-govt-budget",
+    "type": "note",
+    "title": "6. Government Budget",
+    "subjectId": "class-12",
+    "summary": "Learn the meaning, components, types (Balanced, Surplus, Deficit), and the budget formulation and execution process in Nepal.",
+    "date": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "id": "class12-govt-expenditure",
+    "type": "note",
+    "title": "2. Government Expenditure",
+    "subjectId": "class-12",
+    "summary": "Explore the meaning, classifications (recurrent vs. capital, productive vs. unproductive), causes of rising spending, and importance of government expenditure.",
+    "date": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "id": "class12-govt-finance-exercises",
+    "type": "note",
+    "title": "7. Unit 3.2 Exercises & Exam Practice",
+    "subjectId": "class-12",
+    "summary": "NEB-style Very Short, Short, and Long Answer Questions (with model answers) plus taxation and budget numerical exercises for Class 12 Government Finance.",
+    "date": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "id": "class12-govt-revenue-nepal",
+    "type": "note",
+    "title": "4. Government Revenue & Its Sources (Reference to Nepal)",
+    "subjectId": "class-12",
+    "summary": "Understand public revenue and examine Nepal's tax revenue (VAT, Customs, Income Tax, Excise) and non-tax revenue sources.",
+    "date": "2026-12-15T00:00:00.000Z"
   },
   {
     "id": "class12-index-introduction",
@@ -918,6 +1054,14 @@
     "subjectId": "class-12",
     "summary": "Understand the classical Subsistence Theory of Wages (Iron Law of Wages) developed by Quesnay and Ricardo, its Malthusian population mechanism, assumptions, and critical evaluation in question-answer format.",
     "date": "2026-10-03"
+  },
+  {
+    "id": "class12-tax-and-taxation-systems",
+    "type": "note",
+    "title": "3. Concept of Tax & Taxation Systems",
+    "subjectId": "class-12",
+    "summary": "Master the concept of tax, direct vs. indirect taxes, and the four taxation systems (Proportional, Progressive, Regressive, and Digressive) with examples.",
+    "date": "2026-12-15T00:00:00.000Z"
   },
   {
     "id": "class12-wage-fund-theory",
@@ -2616,6 +2760,14 @@
     "date": "2026-06-15T00:00:00.000Z"
   },
   {
+    "id": "quiz-class11-differential-calculus",
+    "type": "quiz",
+    "title": "Differential Calculus (Simple & Partial) Check",
+    "subjectId": "class-11",
+    "summary": "",
+    "date": ""
+  },
+  {
     "id": "quiz-class11-elasticity",
     "type": "quiz",
     "title": "Class 11 Elasticity and Utility Check",
@@ -2667,6 +2819,14 @@
     "id": "quiz-class12-foundations",
     "type": "quiz",
     "title": "Class 12 Allocation and Systems Check",
+    "subjectId": "class-12",
+    "summary": "",
+    "date": ""
+  },
+  {
+    "id": "quiz-class12-govt-finance",
+    "type": "quiz",
+    "title": "Class 12 Government Finance Check",
     "subjectId": "class-12",
     "summary": "",
     "date": ""

@@ -19,6 +19,23 @@ Every modern government—whether federal, provincial, or local—needs financia
 > **Classic Definition (Hugh Dalton):**
 > *"Public finance is concerned with the income and expenditure of public authorities and with the adjustment of one to the other."*
 
+```mermaid
+flowchart TD
+    GF["GOVERNMENT FINANCE"] --> G["GOVERNMENT (Public Authorities)"]
+    GF --> F["FINANCE (Monetary Resources)"]
+
+    G --> G1["Federal, Provincial & Local Bodies"]
+    G1 --> G2["Aims at social welfare, public goods, infrastructure & economic stability"]
+
+    F --> F1["Raising, Spending & Managing Funds"]
+    F1 --> F2["Includes Public Revenue, Public Expenditure, Borrowing & Budgeting"]
+
+    G2 --> C["GOVERNMENT FINANCE (Collectively)"]
+    F2 --> C
+
+    C --> D["Study of the income, expenditure, borrowing, and budget management of public authorities—and the adjustment of one to the other—for national welfare and economic stability."]
+```
+
 ---
 
 ## 2. Concept & Scope of Government Finance

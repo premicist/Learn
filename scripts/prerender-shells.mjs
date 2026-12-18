@@ -181,6 +181,7 @@ const primaryRoutes = [
   { route: '/about', title: 'About Prem Pokhrel — Economics, Explained', description: 'Learn more about Prem Pokhrel and the Economics Learning Platform mission.' },
   { route: '/whiteboard', title: 'Interactive Economics Whiteboard & Diagram Studio', description: 'Free digital blackboard pre-loaded with neoclassical, Keynesian, and market equilibrium curves.' },
   { route: '/teacher', title: 'Teacher Dashboard — Prem Pokhrel ECON', description: 'Filter and export classroom student practice submissions.' },
+  { route: '/cms', title: 'Content Studio (CMS) — Prem Pokhrel ECON', description: 'Git-backed browser CMS for authoring notes, quizzes, practice sets, and media.' },
 ]
 
 for (const r of primaryRoutes) {
