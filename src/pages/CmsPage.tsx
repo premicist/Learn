@@ -126,17 +126,24 @@ export default function CmsPage() {
 
   const handleSignIn = useCallback(
     async (cfgToUse: GitHubConfig) => {
-      if (!cfgToUse.token.trim()) {
+      const cleanCfg: GitHubConfig = {
+        owner: cfgToUse.owner.trim(),
+        repo: cfgToUse.repo.trim(),
+        branch: cfgToUse.branch.trim() || 'main',
+        token: cfgToUse.token.trim(),
+      }
+      if (!cleanCfg.token) {
         setAuthError('Please paste a GitHub Fine-Grained Personal Access Token.')
         return
       }
+      setConfig(cleanCfg)
       setAuthLoading(true)
       setAuthError('')
       try {
-        const res = await verifyGitHubAccess(cfgToUse)
+        const res = await verifyGitHubAccess(cleanCfg)
         setUser(res.user)
         setCanPush(res.canPush)
-        const payload = JSON.stringify(cfgToUse)
+        const payload = JSON.stringify(cleanCfg)
         if (rememberToken) {
           localStorage.setItem(STORAGE_KEY, payload)
           sessionStorage.removeItem(STORAGE_KEY)
@@ -144,7 +151,7 @@ export default function CmsPage() {
           sessionStorage.setItem(STORAGE_KEY, payload)
           localStorage.removeItem(STORAGE_KEY)
         }
-        await loadDirectory('notes', cfgToUse)
+        await loadDirectory('notes', cleanCfg)
       } catch (err) {
         setAuthError(err instanceof Error ? err.message : 'Authentication failed')
         setUser(null)

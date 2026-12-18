@@ -58,16 +58,25 @@ export function arrayBufferToBase64(buffer: ArrayBuffer): string {
 }
 
 async function ghFetch<T>(config: GitHubConfig, endpoint: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${endpoint}`, {
-    ...init,
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${config.token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(init?.headers || {}),
-    },
-  })
+  const cleanToken = config.token.trim()
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}${endpoint}`, {
+      ...init,
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${cleanToken}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(init?.headers || {}),
+      },
+    })
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : 'Network error'
+    throw new Error(
+      `Could not reach api.github.com (${detail}). Check your internet connection, disable any ad-blocker/shield blocking GitHub API, and make sure your token has no extra spaces or line breaks.`
+    )
+  }
 
   if (!res.ok) {
     let message = `GitHub API error (${res.status})`
