@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { getScheduledTestById } from '../data/content'
 import { getSubjectById } from '../data/levels'
 import ScheduledTestSummary from '../components/ScheduledTestSummary'
+import NoteMarkdown from '../components/NoteMarkdown'
 import {
   formatRemainingTime,
   formatScheduledDate,
@@ -88,6 +89,7 @@ function ScheduledTestPage() {
   const [identityError, setIdentityError] = useState('')
   const [restored, setRestored] = useState(false)
   const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
+  const cameraInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
   const sessionRef = useRef<{ testId: string; student: StudentInfo } | null>(null)
 
   const status = test ? getScheduledTestStatus(test, now) : 'invalid'
@@ -516,7 +518,9 @@ function ScheduledTestPage() {
           return (
             <fieldset className="scheduled-test__question" key={index}>
               <legend>Q{index + 1}. <span>({question.points} {question.points === 1 ? 'mark' : 'marks'})</span></legend>
-              <div style={{ whiteSpace: 'pre-line', marginBottom: '0.75rem' }}>{question.question}</div>
+              <div className="scheduled-test__question-body note-body" style={{ marginBottom: '0.75rem' }}>
+                <NoteMarkdown content={question.question} />
+              </div>
 
               {isNumerical ? (
                 <>
@@ -562,26 +566,49 @@ function ScheduledTestPage() {
                         accept="image/*,application/pdf"
                         className="visually-hidden"
                         ref={(el) => { fileInputRefs.current[index] = el }}
-                        onChange={(e) => handleFilesSelect(index, e.target.files)}
+                        onChange={(e) => {
+                          handleFilesSelect(index, e.target.files)
+                          e.target.value = ''
+                        }}
                         disabled={submitted}
                         id={`scheduled-upload-q${index}`}
                       />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="visually-hidden"
+                        ref={(el) => { cameraInputRefs.current[index] = el }}
+                        onChange={(e) => {
+                          handleFilesSelect(index, e.target.files)
+                          e.target.value = ''
+                        }}
+                        disabled={submitted}
+                        id={`scheduled-camera-q${index}`}
+                      />
                       {!submitted && attList.length === 0 && (
-                        <div
-                          className="practice-upload-dropzone"
-                          onClick={() => fileInputRefs.current[index]?.click()}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') fileInputRefs.current[index]?.click()
-                          }}
-                        >
+                        <div className="practice-upload-dropzone">
                           <span className="practice-upload-dropzone__icon" aria-hidden="true">📎</span>
                           <div>
                             <strong>Upload handwritten photo(s) or PDF</strong>
                             <small>Supports multiple pages (up to 5 photos/PDFs per question)</small>
                           </div>
-                          <span className="practice-upload-dropzone__btn">Browse / Snap</span>
+                          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                            <button
+                              type="button"
+                              className="practice-upload-dropzone__btn"
+                              onClick={() => cameraInputRefs.current[index]?.click()}
+                            >
+                              📷 Take Photo
+                            </button>
+                            <button
+                              type="button"
+                              className="practice-upload-dropzone__btn"
+                              onClick={() => fileInputRefs.current[index]?.click()}
+                            >
+                              📁 Choose Files / PDF
+                            </button>
+                          </div>
                         </div>
                       )}
                       {attList.map((att, fi) => (
@@ -609,14 +636,22 @@ function ScheduledTestPage() {
                         </div>
                       ))}
                       {!submitted && attList.length > 0 && attList.length < 5 && (
-                        <button
-                          type="button"
-                          className="practice-image-action-btn practice-image-action-btn--change"
-                          onClick={() => fileInputRefs.current[index]?.click()}
-                          style={{ marginTop: '0.25rem' }}
-                        >
-                          + Add another page ({attList.length}/5)
-                        </button>
+                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
+                          <button
+                            type="button"
+                            className="practice-image-action-btn practice-image-action-btn--change"
+                            onClick={() => cameraInputRefs.current[index]?.click()}
+                          >
+                            📷 Snap Next Page ({attList.length}/5)
+                          </button>
+                          <button
+                            type="button"
+                            className="practice-image-action-btn practice-image-action-btn--change"
+                            onClick={() => fileInputRefs.current[index]?.click()}
+                          >
+                            + Add Files / PDF ({attList.length}/5)
+                          </button>
+                        </div>
                       )}
                     </div>
                   )}

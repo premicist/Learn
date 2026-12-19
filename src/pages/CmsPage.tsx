@@ -17,7 +17,7 @@ import {
   type GitHubUser,
 } from '../lib/githubCms'
 
-type CollectionId = 'notes' | 'quizzes' | 'practice-sets' | 'blog' | 'curriculum' | 'media'
+type CollectionId = 'notes' | 'quizzes' | 'practice-sets' | 'scheduled-tests' | 'blog' | 'curriculum' | 'media'
 type ViewMode = 'split' | 'edit' | 'preview'
 
 const STORAGE_KEY = 'learn_cms_gh_config_v1'
@@ -33,6 +33,7 @@ const COLLECTION_DIRS: Record<Exclude<CollectionId, 'curriculum' | 'media'>, str
   notes: 'content/notes',
   quizzes: 'content/quizzes',
   'practice-sets': 'content/practice-sets',
+  'scheduled-tests': 'content/scheduled-tests',
   blog: 'content/blog',
 }
 
@@ -253,6 +254,13 @@ export default function CmsPage() {
         `---\nsubjectId: ${fmSubjectId}\ntitle: "New Practice Set"\ninstructions: "Numerical answers are auto-graded. Upload photos/PDFs for written work."\nquestions:\n  - type: numerical\n    question: "Calculate..."\n    answer: 10\n    tolerance: 0.01\n    points: 5\n  - type: writing\n    question: "Derive..."\n    points: 5\n---\n`
       )
       setCommitMessage('Add new practice set via /cms')
+    } else if (collection === 'scheduled-tests') {
+      const d = todayIso()
+      setActivePath('content/scheduled-tests/new-scheduled-test.md')
+      setRawText(
+        `---\nsubjectId: ${fmSubjectId}\ntitle: "New Scheduled Test"\npublished: true\ninstructions: "Section A: Type short answers online. Section B/C: Type online or upload clear photos/PDFs of your notebook work."\nopensAt: "${d}T07:00:00+05:45"\nclosesAt: "${d}T08:30:00+05:45"\ndurationMinutes: 90\nquestions:\n  - type: writing\n    inputMode: text\n    points: 1\n    question: "[VSAQ] Define..."\n  - type: writing\n    inputMode: hybrid\n    points: 5\n    question: "[SAQ] Explain..."\n  - type: writing\n    inputMode: upload\n    points: 10\n    question: "[Long / Numerical] Solve and upload photo/PDF..."\n---\n`
+      )
+      setCommitMessage('Add new scheduled test via /cms')
     }
   }
 
@@ -315,7 +323,7 @@ export default function CmsPage() {
     }
 
     let targetPath = activePath
-    if (isNewFile && (collection === 'quizzes' || collection === 'practice-sets')) {
+    if (isNewFile && (collection === 'quizzes' || collection === 'practice-sets' || collection === 'scheduled-tests')) {
       const cleanSlug = (newFilename.trim() || `item-${Date.now()}`).replace(/\.md$/i, '')
       targetPath = `${COLLECTION_DIRS[collection]}/${cleanSlug}.md`
     }
@@ -332,7 +340,20 @@ export default function CmsPage() {
       if (collection === 'curriculum') {
         yaml.load(content)
       } else if (content.startsWith('---\n')) {
-        parseFrontmatter(content)
+        const parsed = parseFrontmatter(content)
+        if (collection === 'scheduled-tests') {
+          const fm = parsed.frontmatter
+          if (!fm.title || !fm.subjectId) throw new Error('Scheduled test requires subjectId and title.')
+          const opens = new Date(String(fm.opensAt || '')).getTime()
+          const closes = new Date(String(fm.closesAt || '')).getTime()
+          if (Number.isNaN(opens) || Number.isNaN(closes) || closes <= opens) {
+            throw new Error('Scheduled test needs valid opensAt and closesAt (closesAt must be after opensAt).')
+          }
+          const dur = Number(fm.durationMinutes)
+          if (!Number.isInteger(dur) || dur < 1 || dur > 240) {
+            throw new Error('durationMinutes must be an integer between 1 and 240.')
+          }
+        }
       }
 
       const msg = commitMessage.trim() || `${isNewFile ? 'Create' : 'Update'} ${targetPath} via /cms`
@@ -558,14 +579,18 @@ export default function CmsPage() {
         </div>
 
         <nav className="cms-tabs" aria-label="Content collections">
-          {(['notes', 'quizzes', 'practice-sets', 'blog', 'curriculum', 'media'] as CollectionId[]).map((col) => (
+          {(['notes', 'quizzes', 'practice-sets', 'scheduled-tests', 'blog', 'curriculum', 'media'] as CollectionId[]).map((col) => (
             <button
               key={col}
               type="button"
               className={`cms-tab ${collection === col ? 'is-active' : ''}`}
               onClick={() => void switchCollection(col)}
             >
-              {col === 'practice-sets' ? 'Practice Sets' : col.charAt(0).toUpperCase() + col.slice(1)}
+              {col === 'practice-sets'
+                ? 'Practice Sets'
+                : col === 'scheduled-tests'
+                  ? 'Scheduled Tests'
+                  : col.charAt(0).toUpperCase() + col.slice(1)}
             </button>
           ))}
         </nav>

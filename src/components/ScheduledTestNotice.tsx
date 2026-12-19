@@ -4,24 +4,35 @@ import { scheduledTests, type ScheduledTest } from '../data/content'
 import { getSubjectById } from '../data/levels'
 import { formatScheduledDate, getScheduledTestStatus } from '../lib/scheduledTests'
 
-function pickActiveNoticeTest(tests: ScheduledTest[], now: number): { test: ScheduledTest; status: 'open' | 'upcoming' } | null {
+type ActiveNoticeItem = { test: ScheduledTest; status: 'open' | 'upcoming' }
+
+function pickActiveNoticeTests(tests: ScheduledTest[], now: number): ActiveNoticeItem[] {
   const open = tests
     .filter((test) => getScheduledTestStatus(test, now) === 'open')
-    .sort((a, b) => Date.parse(a.closesAt) - Date.parse(b.closesAt))[0]
-  if (open) return { test: open, status: 'open' }
+    .sort((a, b) => Date.parse(a.closesAt) - Date.parse(b.closesAt))
+    .map((test) => ({ test, status: 'open' as const }))
 
   const upcoming = tests
     .filter((test) => getScheduledTestStatus(test, now) === 'upcoming')
-    .sort((a, b) => Date.parse(a.opensAt) - Date.parse(b.opensAt))[0]
-  if (upcoming) return { test: upcoming, status: 'upcoming' }
+    .sort((a, b) => Date.parse(a.opensAt) - Date.parse(b.opensAt))
+    .map((test) => ({ test, status: 'upcoming' as const }))
 
-  return null
+  return [...open, ...upcoming]
 }
 
 function ScheduledTestNotice() {
   const [now, setNow] = useState(Date.now())
-  const active = useMemo(() => pickActiveNoticeTest(scheduledTests, now), [now])
+  const activeItems = useMemo(() => pickActiveNoticeTests(scheduledTests, now), [now])
+  const primary = activeItems[0] ?? null
   const [popupOpen, setPopupOpen] = useState(false)
+
+  const sessionKey = useMemo(
+    () =>
+      activeItems.length > 0
+        ? `learn:notice-dismissed:${activeItems.map((i) => `${i.test.id}:${i.status}`).join('|')}`
+        : '',
+    [activeItems]
+  )
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000)
@@ -29,19 +40,18 @@ function ScheduledTestNotice() {
   }, [])
 
   useEffect(() => {
-    if (!active) {
+    if (!sessionKey) {
       setPopupOpen(false)
       return
     }
-    const key = `learn:notice-dismissed:${active.test.id}:${active.status}`
     try {
-      if (window.sessionStorage.getItem(key) !== '1') {
+      if (window.sessionStorage.getItem(sessionKey) !== '1') {
         setPopupOpen(true)
       }
     } catch {
       setPopupOpen(true)
     }
-  }, [active?.test.id, active?.status])
+  }, [sessionKey])
 
   useEffect(() => {
     if (!popupOpen) return
@@ -52,17 +62,18 @@ function ScheduledTestNotice() {
     return () => window.removeEventListener('keydown', onKeyDown)
   })
 
-  if (!active) return null
+  if (!primary) return null
 
-  const { test, status } = active
+  const { test, status } = primary
   const subject = getSubjectById(test.subjectId)
   const totalMarks = test.questions.reduce((sum, q) => sum + q.points, 0)
   const testHref = `/scheduled-tests/${test.id}`
 
   function dismissPopup() {
     setPopupOpen(false)
+    if (!sessionKey) return
     try {
-      window.sessionStorage.setItem(`learn:notice-dismissed:${test.id}:${status}`, '1')
+      window.sessionStorage.setItem(sessionKey, '1')
     } catch {
       // Ignore storage errors
     }
@@ -70,28 +81,34 @@ function ScheduledTestNotice() {
 
   return (
     <>
-      {/* Top Notice Bar on Landing Page */}
-      <div
-        className={`test-notice-bar ${status === 'open' ? 'test-notice-bar--live' : 'test-notice-bar--upcoming'}`}
-        role="region"
-        aria-label="Scheduled test announcement"
-      >
-        <div className="test-notice-bar__content">
-          <span className="test-notice-bar__pill">
-            {status === 'open' ? 'LIVE NOW' : 'UPCOMING TEST'}
-          </span>
-          <span className="test-notice-bar__text">
-            <strong>{test.title}</strong>
-            {subject ? ` · ${subject.title}` : ''}
-            {` · ${status === 'open' ? `Closes ${formatScheduledDate(test.closesAt)}` : `Opens ${formatScheduledDate(test.opensAt)}`}`}
-          </span>
-        </div>
-        <Link to={testHref} className="test-notice-bar__cta">
-          Click Here →
-        </Link>
-      </div>
+      {/* Top Notice Bars on Landing Page */}
+      {activeItems.map((item) => {
+        const itemSubject = getSubjectById(item.test.subjectId)
+        return (
+          <div
+            key={item.test.id}
+            className={`test-notice-bar ${item.status === 'open' ? 'test-notice-bar--live' : 'test-notice-bar--upcoming'}`}
+            role="region"
+            aria-label="Scheduled test announcement"
+          >
+            <div className="test-notice-bar__content">
+              <span className="test-notice-bar__pill">
+                {item.status === 'open' ? 'LIVE NOW' : 'UPCOMING TEST'}
+              </span>
+              <span className="test-notice-bar__text">
+                <strong>{item.test.title}</strong>
+                {itemSubject ? ` · ${itemSubject.title}` : ''}
+                {` · ${item.status === 'open' ? `Closes ${formatScheduledDate(item.test.closesAt)}` : `Opens ${formatScheduledDate(item.test.opensAt)}`}`}
+              </span>
+            </div>
+            <Link to={`/scheduled-tests/${item.test.id}`} className="test-notice-bar__cta">
+              Click Here →
+            </Link>
+          </div>
+        )
+      })}
 
-      {/* Pop-up Notice Modal (once per session per test status) */}
+      {/* Pop-up Notice Modal (once per session for the active test set) */}
       {popupOpen && (
         <div
           className="test-notice-modal-backdrop"
@@ -138,6 +155,25 @@ function ScheduledTestNotice() {
                 Close
               </button>
             </div>
+
+            {activeItems.length > 1 && (
+              <div className="test-notice-modal__schedule" style={{ marginTop: '0.9rem' }}>
+                {activeItems.slice(1).map((extra) => {
+                  const extraSub = getSubjectById(extra.test.subjectId)
+                  const extraMarks = extra.test.questions.reduce((s, q) => s + q.points, 0)
+                  return (
+                    <div key={extra.test.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <span>
+                        <strong>{extra.test.title}</strong> ({extraSub?.title || extra.test.subjectId} · {extraMarks} Marks · Opens {formatScheduledDate(extra.test.opensAt)})
+                      </span>
+                      <Link to={`/scheduled-tests/${extra.test.id}`} className="test-notice-bar__cta" onClick={dismissPopup}>
+                        Open Test →
+                      </Link>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}
