@@ -28,7 +28,7 @@ function onOpen() {
 }
 
 const ACTIVE_SESSION_TTL_SECONDS = 180;
-const ACTIVE_SESSION_STALE_MS = 90_000;
+const ACTIVE_SESSION_STALE_MS = 90000;
 const MAX_ACTIVE_SESSIONS = 50;
 
 function setupScheduledTestSheets() {
