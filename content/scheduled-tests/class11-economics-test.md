@@ -2,6 +2,7 @@
 subjectId: class-11
 title: "Economics (XI) — Bilingual Class Test (40 Marks)"
 published: true
+skipRosterCheck: true
 instructions: "All questions are compulsory. सबै प्रश्नहरू अनिवार्य छन्। Duration: 2 Hours (10:00 AM – 12:00 PM) | Full Marks: 40. Section A (4×1=4): Type short answers online. Section B & C (4×6 + 2×6 = 36): Type online or upload clear photos/PDFs of your notebook work."
 opensAt: "2026-12-20T10:00:00+05:45"
 closesAt: "2026-12-20T12:00:00+05:45"

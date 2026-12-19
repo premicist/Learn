@@ -271,6 +271,7 @@ const scheduledTests = readMarkdownFolder('scheduled-tests').filter((t) => t.pub
   subjectId: t.subjectId,
   title: t.title,
   published: t.published === true,
+  skipRosterCheck: t.skipRosterCheck === true,
   instructions: t.instructions || '',
   opensAt: t.opensAt || '',
   closesAt: t.closesAt || '',
@@ -398,6 +399,7 @@ export type ScheduledTest = {
   subjectId: string
   title: string
   published: boolean
+  skipRosterCheck?: boolean
   instructions: string
   opensAt: string
   closesAt: string

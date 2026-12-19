@@ -192,17 +192,17 @@ function ScheduledTestPage() {
     })
 
     // Report the moment the student starts (or restores) the test
-    void reportScheduledTestSession('start_session', test.id, toPayload())
+    void reportScheduledTestSession('start_session', test.id, toPayload(), Boolean(test.skipRosterCheck))
 
     // Periodic heartbeat while the test is in progress and not yet submitted
     const interval = window.setInterval(() => {
-      void reportScheduledTestSession('ping_session', test.id, toPayload())
+      void reportScheduledTestSession('ping_session', test.id, toPayload(), Boolean(test.skipRosterCheck))
     }, 20_000)
 
     // Report leaving the page (tab close / refresh / navigation) while still in progress
     const handleBeforeUnload = () => {
       if (saveState !== 'saved' && saveState !== 'duplicate') {
-        void reportScheduledTestSession('end_session', test.id, toPayload())
+        void reportScheduledTestSession('end_session', test.id, toPayload(), Boolean(test.skipRosterCheck))
       }
     }
     window.addEventListener('beforeunload', handleBeforeUnload)
@@ -274,7 +274,9 @@ function ScheduledTestPage() {
     setIdentityError('')
 
     const [roster, attempt] = await Promise.all([
-      isOnClassRoster(student.studentClass, student.section, student.rollNo, student.name),
+      test.skipRosterCheck
+        ? Promise.resolve('allowed' as const)
+        : isOnClassRoster(student.studentClass, student.section, student.rollNo, student.name),
       hasScheduledTestSubmission(test.id, student.studentClass, student.section, student.rollNo),
     ])
     setChecking(false)
@@ -377,6 +379,7 @@ function ScheduledTestPage() {
       answers: answersById,
       numerical_score: numericalScore,
       numerical_total: numericalTotal,
+      skip_roster_check: Boolean(test.skipRosterCheck),
     })
 
     setUploadStatus('')

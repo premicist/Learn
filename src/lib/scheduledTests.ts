@@ -29,6 +29,7 @@ export type ScheduledTestSubmission = {
   answers: Record<string, PracticeAnswerValue | null>
   numerical_score: number
   numerical_total: number
+  skip_roster_check?: boolean
 }
 
 export type SubmitResult =
@@ -210,6 +211,7 @@ export async function reportScheduledTestSession(
   action: 'start_session' | 'ping_session' | 'end_session',
   testId: string,
   student: SessionStudent,
+  skipRosterCheck = false,
 ): Promise<SessionReport> {
   if (!scheduledScriptUrl) return { ok: false, reason: 'not-configured' }
 
@@ -221,6 +223,7 @@ export async function reportScheduledTestSession(
       body: JSON.stringify({
         action,
         scheduled_test_id: testId,
+        skip_roster_check: skipRosterCheck,
         ...student,
       }),
     })

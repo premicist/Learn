@@ -198,8 +198,8 @@ function handleSessionAction_(payload, isActive) {
     return responseJson({ ok: false, reason: "error", message: "Missing required session details" });
   }
 
-  // 1. Roster gate first (open mode when the roster is empty - same rule as submit_test)
-  if (!isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
+  // 1. Roster gate first (open mode when the roster is empty or skip_roster_check is true)
+  if (!payload.skip_roster_check && !isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
     return responseJson({ ok: false, reason: "not_on_roster" });
   }
 
@@ -322,8 +322,8 @@ function handleSubmitTest_(payload) {
     return responseJson({ ok: false, reason: "error", message: "Missing required student or test details" });
   }
 
-  // 1. Check roster (uses 60s ScriptCache)
-  if (!isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
+  // 1. Check roster (uses 60s ScriptCache; skipped when skip_roster_check is true)
+  if (!payload.skip_roster_check && !isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
     return responseJson({ ok: true, reason: "not_on_roster" });
   }
 

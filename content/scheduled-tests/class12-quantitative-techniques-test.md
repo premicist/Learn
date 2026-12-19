@@ -2,6 +2,7 @@
 subjectId: class-12
 title: "Economics II (Quantitative Techniques) — Class Test (40 Marks)"
 published: true
+skipRosterCheck: true
 instructions: "Topics: Collection of Data | Measures of Dispersion | Index Numbers. Total Marks: 40 | Duration: 2 Hours (8:00 PM – 10:00 PM). Type short 1-mark answers online; for table-based numericals and long answers, solve neatly on paper and upload clear photos or a PDF."
 opensAt: "2026-12-19T20:00:00+05:45"
 closesAt: "2026-12-19T22:00:00+05:45"
