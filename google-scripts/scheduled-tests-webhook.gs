@@ -57,6 +57,14 @@ function clearExamCaches() {
   cache.remove("keys_v1");
 }
 
+function isRosterSkippedForTest_(testId) {
+  if (!testId) return false;
+  const raw = PropertiesService.getScriptProperties().getProperty("OPEN_TEST_IDS") || "";
+  if (!raw) return false;
+  const list = raw.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  return list.indexOf(testId) !== -1;
+}
+
 function isValidToken_(provided) {
   const expected = PropertiesService.getScriptProperties().getProperty("TEACHER_API_TOKEN");
   if (!expected || !provided || typeof provided !== "string") return false;
@@ -97,27 +105,16 @@ function doGet(e) {
 
     if (action === "leaderboard") {
       const testId = String(params.testId || "").trim();
+      const published = isResultsPublished_(testId);
       return responseJson({
         ok: true,
-        published: isResultsPublished_(testId),
-        rows: getLeaderboard_(testId)
+        published: published,
+        rows: published ? getLeaderboard_(testId) : []
       });
     }
 
     if (action === "live_activity") {
-      if (!isValidToken_(String(params.token || ""))) {
-        return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
-      }
-      const testId = String(params.testId || "").trim();
-      const active = getActiveSessions_(testId);
-      return responseJson({
-        ok: true,
-        active_count: active.length,
-        active_students: active,
-        submissions_count: countSubmissionsForTest_(testId),
-        roster_size: activeRosterCount_(),
-        timestamp: new Date().toISOString()
-      });
+      return responseJson({ ok: false, error: "Use POST for teacher actions" });
     }
 
     if (action === "list_submissions") {
@@ -132,7 +129,7 @@ function doGet(e) {
     });
   } catch (err) {
     Logger.log("Scheduled doGet Error: " + err.toString());
-    return responseJson({ ok: false, error: err.toString() });
+    return responseJson({ ok: false, error: "Internal server error" });
   }
 }
 
@@ -154,6 +151,22 @@ function doPost(e) {
         return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
       }
       return responseJson({ ok: true, rows: listScheduledSubmissions_(String(payload.testId || "").trim()) });
+    }
+
+    if (action === "live_activity") {
+      if (!isValidToken_(payload.token)) {
+        return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
+      }
+      const testId = String(payload.testId || "").trim();
+      const active = getActiveSessions_(testId);
+      return responseJson({
+        ok: true,
+        active_count: active.length,
+        active_students: active,
+        submissions_count: countSubmissionsForTest_(testId),
+        roster_size: activeRosterCount_(),
+        timestamp: new Date().toISOString()
+      });
     }
 
     if (action === "end_session") {
@@ -183,7 +196,7 @@ function doPost(e) {
     return responseJson({ ok: false, error: "Unknown action: " + action });
   } catch (err) {
     Logger.log("Scheduled doPost Error: " + err.toString());
-    return responseJson({ ok: false, error: err.toString() });
+    return responseJson({ ok: false, error: "Internal server error" });
   }
 }
 
@@ -198,8 +211,8 @@ function handleSessionAction_(payload, isActive) {
     return responseJson({ ok: false, reason: "error", message: "Missing required session details" });
   }
 
-  // 1. Roster gate first (open mode when the roster is empty or skip_roster_check is true)
-  if (!payload.skip_roster_check && !isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
+  // 1. Roster gate first (open mode when roster is empty or testId is in ScriptProperties OPEN_TEST_IDS)
+  if (!isRosterSkippedForTest_(testId) && !isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
     return responseJson({ ok: false, reason: "not_on_roster" });
   }
 
@@ -322,15 +335,15 @@ function handleSubmitTest_(payload) {
     return responseJson({ ok: false, reason: "error", message: "Missing required student or test details" });
   }
 
-  // 1. Check roster (uses 60s ScriptCache; skipped when skip_roster_check is true)
-  if (!payload.skip_roster_check && !isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
+  // 1. Check roster (uses 60s ScriptCache; skipped when testId is in ScriptProperties OPEN_TEST_IDS)
+  if (!isRosterSkippedForTest_(testId) && !isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
     return responseJson({ ok: true, reason: "not_on_roster" });
   }
 
-  // 2. Server-side grading if Test_Keys exist for this testId (otherwise use client score)
+  // 2. Server-side grading from Test_Keys (never trust client-supplied numerical_score)
   const keys = getTestKeys_(testId);
-  let score = Number(payload.numerical_score || 0);
-  let total = Number(payload.numerical_total || 0);
+  let score = 0;
+  let total = 0;
 
   if (keys.length > 0) {
     score = 0;

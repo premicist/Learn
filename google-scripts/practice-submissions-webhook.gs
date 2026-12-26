@@ -20,6 +20,8 @@ const ALLOWED_MIME_TYPES = {
   "application/pdf": "pdf"
 };
 
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB decoded file limit
+
 function isValidToken_(provided) {
   const expected = PropertiesService.getScriptProperties().getProperty("TEACHER_API_TOKEN");
   if (!expected || !provided || typeof provided !== "string") return false;
@@ -50,7 +52,7 @@ function doGet(e) {
     });
   } catch (err) {
     Logger.log("doGet Error: " + err.toString());
-    return responseJson({ ok: false, error: err.toString() });
+    return responseJson({ ok: false, error: "Internal server error" });
   }
 }
 
@@ -90,7 +92,7 @@ function doPost(e) {
     return handleSubmitPractice_(payload);
   } catch (err) {
     Logger.log("Webhook Error: " + err.toString());
-    return responseJson({ ok: false, error: err.toString() });
+    return responseJson({ ok: false, error: "Internal server error" });
   }
 }
 
@@ -111,13 +113,30 @@ function handleFileUpload_(payload) {
     return responseJson({ ok: false, error: "Unsupported file type: " + mimeType });
   }
 
-  const driveFolder = getOrCreateDriveFolder_(practiceSetId);
   const base64Data = rawBase64.replace(/^data:[^;]+;base64,/, "");
+  if (base64Data.length > Math.ceil((MAX_UPLOAD_BYTES * 4) / 3) + 16) {
+    return responseJson({ ok: false, error: "File too large (max 2 MB)" });
+  }
+
+  // Basic per-(roll, question) rate limit: max 8 uploads per 10 minutes
   const cleanRoll = rollNo.replace(/[^a-zA-Z0-9_-]/g, "_") || "anon";
+  const cache = CacheService.getScriptCache();
+  const rateKey = "up_" + practiceSetId.slice(0, 30) + "_" + cleanRoll + "_" + qKey;
+  const count = Number(cache.get(rateKey) || 0);
+  if (count >= 8) {
+    return responseJson({ ok: false, error: "Upload rate limit reached — please wait a few minutes" });
+  }
+  cache.put(rateKey, String(count + 1), 600);
+
+  const decodedBytes = Utilities.base64Decode(base64Data);
+  if (decodedBytes.length > MAX_UPLOAD_BYTES) {
+    return responseJson({ ok: false, error: "File too large (max 2 MB)" });
+  }
+
+  const driveFolder = getOrCreateDriveFolder_(practiceSetId);
   const cleanName = studentName.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40) || "student";
   const fileName = qKey + "_Roll" + cleanRoll + "_" + cleanName + "_" + Date.now() + "." + ext;
 
-  const decodedBytes = Utilities.base64Decode(base64Data);
   const blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
   const driveFile = driveFolder.createFile(blob);
 

@@ -338,11 +338,6 @@ export async function fetchScheduledTestLiveStats(
 ): Promise<{ ok: true; stats: ScheduledTestLiveStats } | { ok: false; error: string }> {
   if (!scheduledScriptUrl) return { ok: false, error: 'not-configured' }
 
-  const params = new URLSearchParams({
-    action: 'live_activity',
-    testId,
-    token: teacherToken,
-  })
   const res = await fetchAppsScriptJson<{
     ok: boolean
     active_count?: number
@@ -351,7 +346,15 @@ export async function fetchScheduledTestLiveStats(
     roster_size?: number
     timestamp?: string
     error?: string
-  }>(`${scheduledScriptUrl}?${params.toString()}`)
+  }>(scheduledScriptUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'live_activity',
+      testId,
+      token: teacherToken.trim(),
+    }),
+  })
 
   if (!res.ok) return { ok: false, error: res.error }
 
