@@ -171,7 +171,7 @@ export default function QuickSearchModal({ isOpen, onClose }: QuickSearchModalPr
             ref={inputRef}
             type="search"
             className="quick-search-input"
-            placeholder="Search notes, topics, quizzes, formulas… (Esc to close)"
+            placeholder="Search notes, topics, quizzes…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

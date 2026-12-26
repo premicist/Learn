@@ -134,6 +134,15 @@ export default function TeacherDashboard() {
   const [schedRemarksInput, setSchedRemarksInput] = useState('')
   const [schedGradingState, setSchedGradingState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const schedModalRef = useRef<HTMLDivElement | null>(null)
+  const detailBoxRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (expandedId) {
+      requestAnimationFrame(() => {
+        detailBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
+  }, [expandedId])
 
   const monitorTest = monitorTests.find((t) => t.id === monitorTestId)
   const monitorStatus = monitorTest ? getScheduledTestStatus(monitorTest, liveNow) : null
@@ -592,39 +601,46 @@ export default function TeacherDashboard() {
 
                 {monitorStatus === 'open' && liveStats && (
                   liveStats.active_students.length > 0 ? (
-                    <table className="teacher-live-table">
-                      <thead>
-                        <tr>
-                          <th>Student</th>
-                          <th>Class & Section</th>
-                          <th>Roll No</th>
-                          <th>Started</th>
-                          <th>Elapsed</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {liveStats.active_students.map((s) => (
-                          <tr key={s.session_id}>
-                            <td><strong>{s.student_name || '—'}</strong></td>
-                            <td>Class {s.student_class} - {s.section}</td>
-                            <td>{s.roll_no}</td>
-                            <td>
-                              {s.started_at
-                                ? new Date(s.started_at).toLocaleTimeString(undefined, {
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })
-                                : '—'}
-                            </td>
-                            <td>
-                              <span className="teacher-live-elapsed">
-                                {formatElapsedMs(liveNow - s.started_at)}
-                              </span>
-                            </td>
+                    <div
+                      className="teacher-table-wrap"
+                      role="region"
+                      tabIndex={0}
+                      aria-label="Students currently taking the test"
+                    >
+                      <table className="teacher-live-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Student</th>
+                            <th scope="col">Class &amp; Section</th>
+                            <th scope="col">Roll No</th>
+                            <th scope="col">Started</th>
+                            <th scope="col">Elapsed</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {liveStats.active_students.map((s) => (
+                            <tr key={s.session_id}>
+                              <th scope="row">{s.student_name || '—'}</th>
+                              <td data-label="Class & Section">Class {s.student_class} - {s.section}</td>
+                              <td data-label="Roll No">{s.roll_no}</td>
+                              <td data-label="Started">
+                                {s.started_at
+                                  ? new Date(s.started_at).toLocaleTimeString(undefined, {
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })
+                                  : '—'}
+                              </td>
+                              <td data-label="Elapsed">
+                                <span className="teacher-live-elapsed">
+                                  {formatElapsedMs(liveNow - s.started_at)}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   ) : (
                     <p className="teacher-live-empty">No students have started this test yet.</p>
                   )
@@ -641,8 +657,8 @@ export default function TeacherDashboard() {
                 )}
 
                 {/* Scheduled Test Submissions & Grading Table */}
-                <div style={{ marginTop: '1.15rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div className="teacher-live-subs-section">
+                  <div className="teacher-live-subs-header">
                     <strong>Submitted Answer Sheets ({scheduledSubs.length})</strong>
                     {scheduledSubsError && <span className="teacher-error-banner">{scheduledSubsError}</span>}
                   </div>
@@ -651,44 +667,51 @@ export default function TeacherDashboard() {
                       {scheduledSubsLoading ? 'Loading submitted answers…' : 'No submitted answer sheets for this test yet.'}
                     </p>
                   ) : (
-                    <table className="teacher-live-table">
-                      <thead>
-                        <tr>
-                          <th>Student</th>
-                          <th>Class &amp; Section</th>
-                          <th>Roll No</th>
-                          <th>Submitted</th>
-                          <th>Marks</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {scheduledSubs.map((sub) => (
-                          <tr key={`${sub.row_number}-${sub.roll_no}`}>
-                            <td><strong>{sub.student_name}</strong></td>
-                            <td>Class {sub.class} - {sub.section}</td>
-                            <td>{sub.roll_no}</td>
-                            <td>{sub.submitted_at ? new Date(sub.submitted_at).toLocaleString() : '—'}</td>
-                            <td>
-                              {sub.teacher_grade
-                                ? <strong>{sub.teacher_grade}</strong>
-                                : sub.numerical_total > 0
-                                  ? `${sub.numerical_score}/${sub.numerical_total} (auto)`
-                                  : 'Ungraded'}
-                            </td>
-                            <td>
-                              <button
-                                type="button"
-                                className="teacher-btn-primary"
-                                onClick={() => openScheduledReview(sub)}
-                              >
-                                Review &amp; Grade
-                              </button>
-                            </td>
+                    <div
+                      className="teacher-table-wrap"
+                      role="region"
+                      tabIndex={0}
+                      aria-label="Submitted answer sheets for grading"
+                    >
+                      <table className="teacher-live-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Student</th>
+                            <th scope="col">Class &amp; Section</th>
+                            <th scope="col">Roll No</th>
+                            <th scope="col">Submitted</th>
+                            <th scope="col">Marks</th>
+                            <th scope="col">Action</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {scheduledSubs.map((sub) => (
+                            <tr key={`${sub.row_number}-${sub.roll_no}`}>
+                              <th scope="row">{sub.student_name}</th>
+                              <td data-label="Class & Section">Class {sub.class} - {sub.section}</td>
+                              <td data-label="Roll No">{sub.roll_no}</td>
+                              <td data-label="Submitted">{sub.submitted_at ? new Date(sub.submitted_at).toLocaleString() : '—'}</td>
+                              <td data-label="Marks">
+                                {sub.teacher_grade
+                                  ? <strong>{sub.teacher_grade}</strong>
+                                  : sub.numerical_total > 0
+                                    ? `${sub.numerical_score}/${sub.numerical_total} (auto)`
+                                    : 'Ungraded'}
+                              </td>
+                              <td data-label="Action">
+                                <button
+                                  type="button"
+                                  className="teacher-btn-primary"
+                                  onClick={() => openScheduledReview(sub)}
+                                >
+                                  Review &amp; Grade
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </div>
               </div>
@@ -757,25 +780,45 @@ export default function TeacherDashboard() {
                   disabled={filteredRows.length === 0}
                   title="Export filtered records to an Excel-compatible CSV file"
                 >
-                  📥 Export to CSV ({filteredRows.length})
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Export to CSV ({filteredRows.length})
                 </button>
               </div>
             </div>
 
             {/* Table */}
-            <div className="teacher-table-wrap">
+            <div
+              className="teacher-table-wrap"
+              role="region"
+              tabIndex={0}
+              aria-label="Practice set submissions"
+            >
               {filteredRows.length > 0 ? (
                 <table className="teacher-table">
                   <thead>
                     <tr>
-                      <th>Student</th>
-                      <th>Class & Section</th>
-                      <th>Roll No</th>
-                      <th>Practice Set</th>
-                      <th>Score</th>
-                      <th>Grade</th>
-                      <th>Submitted Date</th>
-                      <th>Action</th>
+                      <th scope="col">Student</th>
+                      <th scope="col">Class &amp; Section</th>
+                      <th scope="col">Roll No</th>
+                      <th scope="col">Practice Set</th>
+                      <th scope="col">Score</th>
+                      <th scope="col">Grade</th>
+                      <th scope="col">Submitted Date</th>
+                      <th scope="col">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -790,17 +833,17 @@ export default function TeacherDashboard() {
 
                       return (
                         <tr key={row.id}>
-                          <td>
-                            <strong>{row.student_name}</strong>
-                          </td>
-                          <td>
+                          <th scope="row">
+                            {row.student_name}
+                          </th>
+                          <td data-label="Class & Section">
                             Class {row.class} - {row.section}
                           </td>
-                          <td>{row.roll_no}</td>
-                          <td>
+                          <td data-label="Roll No">{row.roll_no}</td>
+                          <td data-label="Practice Set">
                             <code>{row.practice_set_id}</code>
                           </td>
-                          <td>
+                          <td data-label="Score">
                             {pct !== null ? (
                               <span
                                 className={`teacher-score-badge ${
@@ -817,14 +860,14 @@ export default function TeacherDashboard() {
                               <span className="teacher-score-badge score-na">N/A</span>
                             )}
                           </td>
-                          <td>
+                          <td data-label="Grade">
                             {row.teacher_grade ? (
                               <span className="teacher-score-badge score-high">{row.teacher_grade}</span>
                             ) : (
                               <span className="teacher-score-badge score-na">Pending</span>
                             )}
                           </td>
-                          <td>
+                          <td data-label="Submitted">
                             <small>
                               {new Date(row.submitted_at).toLocaleDateString(undefined, {
                                 month: 'short',
@@ -834,7 +877,7 @@ export default function TeacherDashboard() {
                               })}
                             </small>
                           </td>
-                          <td>
+                          <td data-label="Action">
                             <button
                               type="button"
                               className="teacher-btn-expand"
@@ -866,7 +909,7 @@ export default function TeacherDashboard() {
 
             {/* Expanded Submission Detail Drawer / Box */}
             {expandedId && (
-              <div className="teacher-detail-box">
+              <div className="teacher-detail-box" ref={detailBoxRef}>
                 {(() => {
                   const targetRow = submissions.find((s) => s.id === expandedId)
                   if (!targetRow) return null
@@ -966,7 +1009,7 @@ export default function TeacherDashboard() {
                                     })()}
                                   </div>
                                 ) : (
-                                  <strong>{String(value)}</strong>
+                                  <strong className="teacher-answer-scalar">{String(value)}</strong>
                                 )}
                               </div>
                             )
@@ -977,7 +1020,6 @@ export default function TeacherDashboard() {
                       {!isDemoMode && targetRow.row_number && (
                         <form
                           className="teacher-grade-form"
-                          style={{ marginTop: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end' }}
                           onSubmit={async (e) => {
                             e.preventDefault()
                             if (!targetRow.row_number) return
@@ -1003,7 +1045,7 @@ export default function TeacherDashboard() {
                             }
                           }}
                         >
-                          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                          <label className="teacher-grade-field teacher-grade-field--grade">
                             <span>Teacher Grade / Total</span>
                             <input
                               value={gradeInput}
@@ -1011,7 +1053,7 @@ export default function TeacherDashboard() {
                               placeholder="e.g. 24/30"
                             />
                           </label>
-                          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: 1, minWidth: '200px' }}>
+                          <label className="teacher-grade-field teacher-grade-field--remarks">
                             <span>Remarks</span>
                             <input
                               value={remarksInput}
@@ -1035,7 +1077,7 @@ export default function TeacherDashboard() {
             {/* Scheduled Test Review & Per-Question Grading Modal */}
             {reviewingScheduled && (
               <div
-                className="test-notice-modal-backdrop"
+                className="test-notice-modal-backdrop teacher-sched-modal-backdrop"
                 onClick={() => setReviewingScheduled(null)}
                 role="dialog"
                 aria-modal="true"
@@ -1043,36 +1085,20 @@ export default function TeacherDashboard() {
               >
                 <div
                   ref={schedModalRef}
-                  className="test-notice-modal"
-                  style={{ maxWidth: '860px', width: '95vw', maxHeight: '88vh', overflowY: 'auto', paddingTop: 0 }}
+                  className="test-notice-modal teacher-sched-modal"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div
-                    style={{
-                      position: 'sticky',
-                      top: 0,
-                      zIndex: 10,
-                      background: 'var(--paper)',
-                      borderBottom: '1px solid var(--line)',
-                      padding: '0.85rem 0 0.7rem',
-                      marginBottom: '0.85rem',
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: '0.6rem',
-                    }}
-                  >
+                  <div className="teacher-sched-modal__header">
                     <div>
                       <span className="test-notice-bar__pill is-live">
                         Student {reviewingIndex >= 0 ? reviewingIndex + 1 : 1} of {scheduledSubs.length}
                       </span>
-                      <h2 style={{ margin: '0.25rem 0 0.1rem' }}>{reviewingScheduled.student_name}</h2>
-                      <p className="test-notice-modal__meta" style={{ margin: 0 }}>
+                      <h2 className="teacher-sched-modal__title">{reviewingScheduled.student_name}</h2>
+                      <p className="test-notice-modal__meta teacher-sched-modal__meta">
                         Class {reviewingScheduled.class} · Section {reviewingScheduled.section} · Roll No {reviewingScheduled.roll_no}
                       </p>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <div className="teacher-sched-modal__nav">
                       <button
                         type="button"
                         className="teacher-btn-secondary"
@@ -1101,7 +1127,7 @@ export default function TeacherDashboard() {
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gap: '1rem', margin: '1rem 0' }}>
+                  <div className="teacher-sched-modal__qlist">
                     {(monitorTest?.questions || []).map((q, qIdx) => {
                       type SchedAnsObj = {
                         text?: string
@@ -1123,17 +1149,17 @@ export default function TeacherDashboard() {
                           : [ansObj?.file_url || ansObj?.image_url || ''].filter(Boolean)
 
                       return (
-                        <div key={qIdx} style={{ border: '1px solid var(--line)', borderRadius: '10px', padding: '0.85rem' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                        <div key={qIdx} className="teacher-sched-modal__qcard">
+                          <div className="teacher-sched-modal__qhead">
                             <strong>Q{qIdx + 1} ({q.points} {q.points === 1 ? 'mark' : 'marks'})</strong>
-                            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem' }}>
+                            <label className="teacher-sched-modal__mark-label">
                               <span>Mark:</span>
                               <input
                                 type="number"
                                 step="0.5"
                                 min={0}
                                 max={q.points}
-                                style={{ width: '72px', padding: '0.25rem 0.4rem' }}
+                                className="teacher-sched-modal__mark-input"
                                 value={schedQMarks[qIdx] ?? ''}
                                 onChange={(e) => {
                                   const next = { ...schedQMarks, [qIdx]: e.target.value }
@@ -1148,18 +1174,18 @@ export default function TeacherDashboard() {
                               />
                             </label>
                           </div>
-                          <div className="note-body" style={{ fontSize: '0.92rem', margin: '0 0 0.65rem' }}>
+                          <div className="note-body teacher-sched-modal__qtext">
                             <NoteMarkdown content={q.question} />
                           </div>
 
                           {typedText && (
-                            <div style={{ background: 'var(--paper-soft, #f8fafc)', padding: '0.6rem', borderRadius: '8px', whiteSpace: 'pre-wrap', marginBottom: '0.5rem' }}>
+                            <div className="teacher-sched-modal__typed">
                               {typedText}
                             </div>
                           )}
 
                           {urls.length > 0 && (
-                            <div style={{ display: 'grid', gap: '0.65rem' }}>
+                            <div className="teacher-sched-modal__attachments">
                               {urls.map((fileUrl, urlIdx) => {
                                 const driveId = extractDriveFileId(fileUrl)
                                 const previewKey = `sched-${reviewingScheduled.row_number}-${qIdx}-${urlIdx}`
@@ -1212,7 +1238,7 @@ export default function TeacherDashboard() {
                           )}
 
                           {!typedText && urls.length === 0 && (
-                            <p style={{ fontSize: '0.82rem', color: 'var(--ink-soft)', margin: 0 }}>No answer submitted.</p>
+                            <p className="teacher-sched-modal__empty">No answer submitted.</p>
                           )}
                         </div>
                       )
@@ -1220,7 +1246,7 @@ export default function TeacherDashboard() {
                   </div>
 
                   <form
-                    style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'flex-end', borderTop: '1px solid var(--line)', paddingTop: '0.9rem' }}
+                    className="teacher-sched-modal__form"
                     onSubmit={async (e) => {
                       e.preventDefault()
                       if (!accessKey || !reviewingScheduled.row_number) return
@@ -1245,67 +1271,67 @@ export default function TeacherDashboard() {
                       }
                     }}
                   >
-                    <label style={{ display: 'grid', gap: '0.25rem' }}>
+                    <label className="teacher-sched-modal__field teacher-sched-modal__field--total">
                       <span>Total Marks</span>
                       <input
                         value={schedGradeInput}
                         onChange={(e) => setSchedGradeInput(e.target.value)}
                         placeholder="e.g. 34"
-                        style={{ width: '110px', padding: '0.45rem' }}
                       />
                     </label>
-                    <label style={{ display: 'grid', gap: '0.25rem', flex: 1, minWidth: '200px' }}>
+                    <label className="teacher-sched-modal__field teacher-sched-modal__field--remarks">
                       <span>Remarks</span>
                       <input
                         value={schedRemarksInput}
                         onChange={(e) => setSchedRemarksInput(e.target.value)}
                         placeholder="Feedback for student..."
-                        style={{ padding: '0.45rem' }}
                       />
                     </label>
-                    <button type="submit" className="teacher-btn-primary" disabled={schedGradingState === 'saving'}>
-                      {schedGradingState === 'saving' ? 'Saving…' : 'Save Marks to Sheet 2'}
-                    </button>
-                    {nextScheduledSub && (
+                    <div className="teacher-sched-modal__form-actions">
+                      <button type="submit" className="teacher-btn-primary" disabled={schedGradingState === 'saving'}>
+                        {schedGradingState === 'saving' ? 'Saving…' : 'Save Marks to Sheet 2'}
+                      </button>
+                      {nextScheduledSub && (
+                        <button
+                          type="button"
+                          className="teacher-btn-secondary"
+                          disabled={schedGradingState === 'saving'}
+                          onClick={async () => {
+                            if (!accessKey || !reviewingScheduled.row_number) return
+                            setSchedGradingState('saving')
+                            const res = await gradeScheduledSubmission(
+                              accessKey,
+                              reviewingScheduled.row_number,
+                              schedGradeInput.trim(),
+                              schedRemarksInput.trim(),
+                            )
+                            if (res.ok) {
+                              setScheduledSubs((prev) =>
+                                prev.map((r) =>
+                                  r.row_number === reviewingScheduled.row_number
+                                    ? { ...r, teacher_grade: schedGradeInput.trim(), teacher_remarks: schedRemarksInput.trim() }
+                                    : r,
+                                ),
+                              )
+                              openScheduledReview(nextScheduledSub)
+                            } else {
+                              setSchedGradingState('error')
+                            }
+                          }}
+                        >
+                          Save &amp; Next →
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="teacher-btn-secondary"
-                        disabled={schedGradingState === 'saving'}
-                        onClick={async () => {
-                          if (!accessKey || !reviewingScheduled.row_number) return
-                          setSchedGradingState('saving')
-                          const res = await gradeScheduledSubmission(
-                            accessKey,
-                            reviewingScheduled.row_number,
-                            schedGradeInput.trim(),
-                            schedRemarksInput.trim(),
-                          )
-                          if (res.ok) {
-                            setScheduledSubs((prev) =>
-                              prev.map((r) =>
-                                r.row_number === reviewingScheduled.row_number
-                                  ? { ...r, teacher_grade: schedGradeInput.trim(), teacher_remarks: schedRemarksInput.trim() }
-                                  : r,
-                              ),
-                            )
-                            openScheduledReview(nextScheduledSub)
-                          } else {
-                            setSchedGradingState('error')
-                          }
-                        }}
+                        onClick={() => setReviewingScheduled(null)}
                       >
-                        Save &amp; Next →
+                        ✕ Close
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className="teacher-btn-secondary"
-                      onClick={() => setReviewingScheduled(null)}
-                    >
-                      ✕ Close
-                    </button>
-                    {schedGradingState === 'saved' && <span>✓ Saved</span>}
-                    {schedGradingState === 'error' && <span>✗ Failed to save</span>}
+                      {schedGradingState === 'saved' && <span>✓ Saved</span>}
+                      {schedGradingState === 'error' && <span>✗ Failed to save</span>}
+                    </div>
                   </form>
                 </div>
               </div>
