@@ -9,6 +9,7 @@ import {
 import { curricula } from '../data/curriculum'
 import { subjects } from '../data/levels'
 import { parseFrontmatter, serializeFrontmatter, slugifyFilename } from '../lib/frontmatter'
+import { scheduledTestsEnabled, syncScheduledTestConfig } from '../lib/scheduledTests'
 import {
   arrayBufferToBase64,
   deleteGitHubFile,
@@ -431,6 +432,49 @@ export default function CmsPage() {
     }
   }
 
+  const handleSyncTestToSheet = async () => {
+    const parsed = parseFrontmatter(rawText)
+    const fm = parsed.frontmatter
+    const testId = (isNewFile ? newFilename.trim() : activePath.split('/').pop() || '')
+      .replace(/\.md$/i, '')
+      .trim()
+    if (!testId) {
+      setStatusMsg({ type: 'err', text: 'Save the scheduled test first so it has a valid ID.' })
+      return
+    }
+    const existingToken = sessionStorage.getItem('learn:teacher-key') || ''
+    const token = existingToken || window.prompt('Enter your TEACHER_API_TOKEN for Sheet 2:') || ''
+    if (!token.trim()) return
+
+    const rawQuestions = Array.isArray(fm.questions) ? fm.questions : []
+    const keys = rawQuestions
+      .map((q, idx) => ({ q: (q || {}) as Record<string, unknown>, idx }))
+      .filter(({ q }) => q.type === 'numerical')
+      .map(({ q, idx }) => ({
+        question_index: idx,
+        answer: Number(q.answer ?? 0),
+        tolerance: Number(q.tolerance ?? 0.01),
+        points: Number(q.points ?? 1),
+      }))
+
+    setSaving(true)
+    setStatusMsg(null)
+    try {
+      const res = await syncScheduledTestConfig(testId, token, keys, fm.skipRosterCheck === true)
+      if (res.ok) {
+        sessionStorage.setItem('learn:teacher-key', token.trim())
+        setStatusMsg({
+          type: 'ok',
+          text: `Synced ${res.keysCount} numerical key(s) and roster mode for "${testId}" to Sheet 2.`,
+        })
+      } else {
+        setStatusMsg({ type: 'err', text: res.error })
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const handleDelete = async () => {
     if (!activePath || !activeSha || isNewFile) return
     if (!window.confirm(`Delete ${activePath} from ${config.branch}? This creates a Git commit.`)) return
@@ -795,6 +839,16 @@ export default function CmsPage() {
                     >
                       {saving ? 'Committing…' : 'Save & Commit'}
                     </button>
+                    {collection === 'scheduled-tests' && scheduledTestsEnabled && (
+                      <button
+                        type="button"
+                        className="cms-btn"
+                        disabled={saving}
+                        onClick={() => void handleSyncTestToSheet()}
+                      >
+                        Sync Keys to Sheet 2
+                      </button>
+                    )}
                     {!isNewFile && collection !== 'curriculum' && (
                       <button
                         type="button"

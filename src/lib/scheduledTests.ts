@@ -378,3 +378,28 @@ export async function fetchScheduledTestLiveStats(
     },
   }
 }
+
+export async function syncScheduledTestConfig(
+  testId: string,
+  teacherToken: string,
+  keys: Array<{ question_index: number; answer: number; tolerance: number; points: number }>,
+  skipRosterCheck: boolean,
+): Promise<{ ok: true; keysCount: number } | { ok: false; error: string }> {
+  if (!scheduledScriptUrl) return { ok: false, error: 'Scheduled Script URL not configured' }
+  const res = await fetchAppsScriptJson<{ ok: boolean; keysCount?: number; error?: string }>(
+    scheduledScriptUrl,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'sync_test_config',
+        test_id: testId,
+        token: teacherToken.trim(),
+        keys,
+        skip_roster_check: skipRosterCheck,
+      }),
+    },
+  )
+  if (!res.ok) return { ok: false, error: res.error }
+  return { ok: true, keysCount: Number(res.data.keysCount ?? keys.length) }
+}

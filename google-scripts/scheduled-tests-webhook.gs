@@ -193,6 +193,10 @@ function doPost(e) {
       return handlePublishResults_(payload);
     }
 
+    if (action === "sync_test_config") {
+      return handleSyncTestConfig_(payload);
+    }
+
     return responseJson({ ok: false, error: "Unknown action: " + action });
   } catch (err) {
     Logger.log("Scheduled doPost Error: " + err.toString());
@@ -489,6 +493,67 @@ function handleGradeTest_(payload) {
     const tid = String(sheet.getRange(rowNumber, 2).getValue() || "").trim();
     if (tid) CacheService.getScriptCache().remove("lb_" + tid);
     return responseJson({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleSyncTestConfig_(payload) {
+  if (!isValidToken_(payload.token)) {
+    return responseJson({ ok: false, error: "Unauthorized: Invalid teacher access token" });
+  }
+  const testId = String(payload.test_id || payload.scheduled_test_id || "").trim();
+  if (!testId) return responseJson({ ok: false, error: "Missing test_id" });
+
+  const keys = Array.isArray(payload.keys) ? payload.keys : [];
+  const skipRoster = payload.skip_roster_check === true;
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) {
+    return responseJson({ ok: false, error: "Server busy — please retry" });
+  }
+
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ensureTab_(ss, TAB_KEYS, ["scheduled_test_id", "question_index", "answer", "tolerance", "points"]);
+    const lastRow = sheet.getLastRow();
+    const keptRows = [];
+    if (lastRow > 1) {
+      const existing = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
+      for (let i = 0; i < existing.length; i++) {
+        if (String(existing[i][0] || "").trim() !== testId) {
+          keptRows.push(existing[i]);
+        }
+      }
+      sheet.getRange(2, 1, lastRow - 1, 5).clearContent();
+    }
+
+    const newRows = keys.map(function (k) {
+      return [
+        testId,
+        Number(k.question_index || 0),
+        Number(k.answer || 0),
+        Number(k.tolerance || 0),
+        Number(k.points || 1)
+      ];
+    });
+
+    const merged = keptRows.concat(newRows);
+    if (merged.length > 0) {
+      sheet.getRange(2, 1, merged.length, 5).setValues(merged);
+    }
+
+    // Update OPEN_TEST_IDS in ScriptProperties
+    const props = PropertiesService.getScriptProperties();
+    const rawOpen = props.getProperty("OPEN_TEST_IDS") || "";
+    const openList = rawOpen.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    const idx = openList.indexOf(testId);
+    if (skipRoster && idx === -1) openList.push(testId);
+    if (!skipRoster && idx !== -1) openList.splice(idx, 1);
+    props.setProperty("OPEN_TEST_IDS", openList.join(","));
+
+    CacheService.getScriptCache().remove("keys_v1");
+    return responseJson({ ok: true, keysCount: newRows.length, skipRoster: skipRoster });
   } finally {
     lock.releaseLock();
   }
