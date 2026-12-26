@@ -1,7 +1,7 @@
 // Reads everything under /content (edited via the Decap CMS admin panel, or by hand)
 // and turns it into the TypeScript data files the React app imports.
 // Runs automatically before every `npm run dev` and `npm run build` (see package.json).
-import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
 import yaml from 'js-yaml'
@@ -171,6 +171,10 @@ const FALLBACK_NOTE_DATE = '2026-07-19'
 // --- notes, blogs, quizzes, videos ------------------------------------
 const externalSlidesMap = readSlideFiles()
 
+const noteBodiesDir = path.join(root, 'public', 'content', 'notes')
+rmSync(noteBodiesDir, { recursive: true, force: true })
+mkdirSync(noteBodiesDir, { recursive: true })
+
 const notes = readMarkdownFolder('notes').map((n) => {
   const externalDeck = externalSlidesMap.get(n.id)
   const rawSlides = (externalDeck && Array.isArray(externalDeck.slides) && externalDeck.slides.length > 0)
@@ -219,9 +223,19 @@ const notes = readMarkdownFolder('notes').map((n) => {
       note: typeof s.note === 'string' ? s.note : undefined,
     })),
     visualBlocks: normalizeVisualBlocks(Array.isArray(n.visualBlocks) ? n.visualBlocks : []),
-    body: n.body,
+    wordCount: n.body.trim().split(/\s+/).filter(Boolean).length,
+    body: '',
   }
 })
+
+// Write each note's markdown body to public/content/notes/<id>.json for on-demand loading
+for (const n of readMarkdownFolder('notes')) {
+  writeFileSync(
+    path.join(noteBodiesDir, `${n.id}.json`),
+    JSON.stringify({ body: n.body }),
+    'utf8',
+  )
+}
 
 const blogPosts = readMarkdownFolder('blogs').map((b) => ({
   id: b.id,
@@ -361,6 +375,7 @@ export type Note = {
   slideControls: NoteSlideControls
   slides: ManualSlide[]
   visualBlocks: NoteVisualBlock[]
+  wordCount?: number
   body: string
 }
 

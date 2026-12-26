@@ -7,17 +7,16 @@
     "node": ">=22.22.0"
   },
   "scripts": {
-    "dev": "npm run sync-admin && npm run build-sitemap && npm run build-content && vite",
+    "dev": "npm run build-sitemap && npm run build-content && vite",
     "generate-visuals": "python3 scripts/generate-visual-assets.py",
     "build-content": "node scripts/build-content.mjs",
-    "sync-admin": "node scripts/sync-admin.mjs",
     "build-sitemap": "node scripts/build-sitemap.mjs",
     "validate-content": "node scripts/validate-content.mjs",
     "validate-mermaid": "node scripts/validate-mermaid.mjs",
     "convert-mermaid": "node scripts/convert-mermaid-to-svg.mjs",
     "generate-slides": "node scripts/generate-slides.mjs",
     "check": "npm run validate-mermaid && npm run build-content && tsc -b && npm run lint",
-    "build": "npm run sync-admin && npm run build-sitemap && npm run build-content && tsc -b && vite build && node scripts/prerender-shells.mjs",
+    "build": "npm run build-sitemap && npm run build-content && tsc -b && vite build && node scripts/prerender-shells.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

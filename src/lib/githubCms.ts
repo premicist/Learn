@@ -68,7 +68,7 @@ async function ghFetch<T>(config: GitHubConfig, endpoint: string, init?: Request
         Authorization: `Bearer ${cleanToken}`,
         'X-GitHub-Api-Version': '2022-11-28',
         ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-        ...(init?.headers || {}),
+        ...(init?.headers ?? {}),
       },
     })
   } catch (err) {

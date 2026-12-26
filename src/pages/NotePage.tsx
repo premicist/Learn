@@ -15,6 +15,7 @@ import AccessibilityMenu from '../components/AccessibilityMenu'
 import NoteEndActions from '../components/NoteEndActions'
 import PrintNoteModal from '../components/PrintNoteModal'
 import ReadingProgressBar from '../components/ReadingProgressBar'
+import { loadNoteBody } from '../lib/noteLoader'
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr)
@@ -22,8 +23,10 @@ function formatDate(dateStr: string) {
   return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 }
 
-function readingTime(content: string) {
-  const words = content.trim().split(/\s+/).filter(Boolean).length
+function readingTime(content: string, wordCount?: number) {
+  const words = typeof wordCount === 'number' && wordCount > 0
+    ? wordCount
+    : content.trim().split(/\s+/).filter(Boolean).length
   return `${Math.max(1, Math.ceil(words / 220))} min read`
 }
 
@@ -56,6 +59,36 @@ function NotePage() {
   const [dictQuery, setDictQuery] = useState('')
   const [dictPos, setDictPos] = useState<{ x: number; y: number } | null>(null)
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false)
+  const [loadedBody, setLoadedBody] = useState(note?.body || '')
+  const [bodyLoading, setBodyLoading] = useState(Boolean(note && !note.body))
+  const [bodyError, setBodyError] = useState('')
+
+  useEffect(() => {
+    if (!note) return
+    if (note.body) {
+      setLoadedBody(note.body)
+      setBodyLoading(false)
+      setBodyError('')
+      return
+    }
+    let active = true
+    setBodyLoading(true)
+    setBodyError('')
+    void loadNoteBody(note.id)
+      .then((text) => {
+        if (!active) return
+        setLoadedBody(text)
+        setBodyLoading(false)
+      })
+      .catch((err) => {
+        if (!active) return
+        setBodyError(err instanceof Error ? err.message : 'Failed to load note content')
+        setBodyLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [note?.id, note?.body])
 
   useEffect(() => {
     if (typeof window !== 'undefined' && note) {
@@ -95,10 +128,11 @@ function NotePage() {
     )
   }
 
+  const hydratedNote: Note = { ...note, body: loadedBody }
   const subject = getSubjectById(note.subjectId)
   const curriculum = getCurriculumBySubject(note.subjectId)
-  const noteBody = getNoteBody(note)
-  const headings = getHeadings(note.body, note.toc)
+  const noteBody = getNoteBody(hydratedNote)
+  const headings = getHeadings(loadedBody, note.toc)
   const noteUnit = curriculum?.units.find(
     (unit) => (note.unitId && unit.id === note.unitId) || unit.lessons.some((lesson) => lesson.resourceType === 'note' && lesson.resourceId === note.id)
   )
@@ -166,7 +200,7 @@ function NotePage() {
           <div className="note-print-header__meta">
             <span>Date: {formatDate(note.date)}</span>
             <span>•</span>
-            <span>Reading Time: {readingTime(note.body)}</span>
+            <span>Reading Time: {readingTime(loadedBody, note.wordCount)}</span>
             <span>•</span>
             <span>Source: https://prempokhrel.com.np/notes/{note.id}</span>
           </div>
@@ -175,7 +209,7 @@ function NotePage() {
         <div className="note-page__meta">
           <time className="note-page__date" dateTime={note.date}>{formatDate(note.date)}</time>
           <span aria-hidden="true">·</span>
-          <span>{readingTime(note.body)}</span>
+          <span>{readingTime(loadedBody, note.wordCount)}</span>
           {subject && (
             <>
               <span aria-hidden="true">·</span>
@@ -220,7 +254,7 @@ function NotePage() {
           fallbackTitle="Slide Viewer could not be loaded"
           fallbackMessage="The presentation view could not be generated for this note, but full note content is available below."
         >
-          <NoteSlideViewer note={note} />
+          <NoteSlideViewer note={hydratedNote} />
         </ErrorBoundary>
 
         {noteUnit && headings.length > 0 && <NoteUnitNavigator unit={noteUnit} headings={headings} />}
@@ -238,7 +272,13 @@ function NotePage() {
           className="note-page__body"
           onMouseUp={handleTextSelection}
         >
-          <NoteMarkdown content={noteBody} />
+          {bodyLoading ? (
+            <p className="route-loading" role="status">Loading lesson notes…</p>
+          ) : bodyError ? (
+            <p className="empty-state" role="alert">{bodyError}</p>
+          ) : (
+            <NoteMarkdown content={noteBody} />
+          )}
         </div>
 
         {/* ── Dedicated Print Footer (Only visible on print / PDF export) ── */}
@@ -298,7 +338,7 @@ function NotePage() {
       <PrintNoteModal
         isOpen={isPrintModalOpen}
         onClose={() => setIsPrintModalOpen(false)}
-        note={note}
+        note={hydratedNote}
         subjectTitle={subject?.title}
         unitTitle={noteUnit?.title}
         subUnitTitle={noteLesson?.title}
@@ -306,7 +346,7 @@ function NotePage() {
         headings={headings}
         unitNotes={unitNotes}
         formattedDate={formatDate(note.date)}
-        readingTimeStr={readingTime(note.body)}
+        readingTimeStr={readingTime(loadedBody, note.wordCount)}
       />
     </article>
   )

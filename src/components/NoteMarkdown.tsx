@@ -142,7 +142,7 @@ function parseInlineVisualBlock(language: string, json: string): VisualBlock | n
 const sanitizeSchema = {
   ...defaultSchema,
   attributes: {
-    ...(defaultSchema.attributes || {}),
+    ...defaultSchema.attributes,
     code: [...((defaultSchema.attributes && defaultSchema.attributes.code) || []), 'className'],
     span: [...((defaultSchema.attributes && defaultSchema.attributes.span) || []), 'className', 'style'],
     div: [...((defaultSchema.attributes && defaultSchema.attributes.div) || []), 'className', 'dataInlineContent', 'data-inline-content'],

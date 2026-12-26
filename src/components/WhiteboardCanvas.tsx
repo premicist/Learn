@@ -52,7 +52,7 @@ const TEMPLATES: TemplateItem[] = [
     subCategory: 'micro',
     emoji: '📈',
     description: 'Demand increases from D1 to D2, showing new equilibrium',
-    generator: (axisColor) => convertToExcalidrawElements([
+    generator: () => convertToExcalidrawElements([
       { type: 'line', x: -260, y: -200, points: [[0, 0], [0, 400]], strokeColor: axisColor, strokeWidth: 2 },
       { type: 'line', x: -260, y: 200, points: [[0, 0], [530, 0]], strokeColor: axisColor, strokeWidth: 2 },
       { type: 'text', x: -290, y: -220, text: 'Price (P)', fontSize: 18, strokeColor: axisColor },
@@ -150,7 +150,7 @@ const TEMPLATES: TemplateItem[] = [
     subCategory: 'micro',
     emoji: '💰',
     description: 'Marginal Cost (MC) cutting AC and AVC at their minimum points',
-    generator: (axisColor) => convertToExcalidrawElements([
+    generator: () => convertToExcalidrawElements([
       { type: 'line', x: -260, y: -200, points: [[0, 0], [0, 400]], strokeColor: axisColor, strokeWidth: 2 },
       { type: 'line', x: -260, y: 200, points: [[0, 0], [520, 0]], strokeColor: axisColor, strokeWidth: 2 },
       { type: 'text', x: -290, y: -220, text: 'Cost (C)', fontSize: 18, strokeColor: axisColor },
@@ -311,7 +311,7 @@ const TEMPLATES: TemplateItem[] = [
     subCategory: 'macro',
     emoji: '🔁',
     description: 'Real flow and money flow between Households and Firms',
-    generator: (axisColor) => convertToExcalidrawElements([
+    generator: () => convertToExcalidrawElements([
       // Households Box
       { type: 'rectangle', x: -300, y: -50, width: 170, height: 100, backgroundColor: '#e9d8a6', fillStyle: 'solid', strokeColor: '#ca6702', strokeWidth: 2 },
       { type: 'text', x: -260, y: -15, text: 'Households\n(Consumers)', fontSize: 16, strokeColor: '#0a2342' },
@@ -405,7 +405,7 @@ const TEMPLATES: TemplateItem[] = [
     subCategory: 'managerial',
     emoji: '🔄',
     description: 'Concave PPC with efficient, inefficient & unattainable points',
-    generator: (axisColor) => convertToExcalidrawElements([
+    generator: () => convertToExcalidrawElements([
       { type: 'line', x: -250, y: -200, points: [[0, 0], [0, 400]], strokeColor: axisColor, strokeWidth: 2 },
       { type: 'line', x: -250, y: 200, points: [[0, 0], [500, 0]], strokeColor: axisColor, strokeWidth: 2 },
       { type: 'text', x: -280, y: -220, text: 'Good Y (Capital)', fontSize: 16, strokeColor: axisColor },
@@ -432,7 +432,7 @@ const TEMPLATES: TemplateItem[] = [
     subCategory: 'curves',
     emoji: '📐',
     description: 'Empty coordinate axes with P, Q, and origin labels',
-    generator: (axisColor) => convertToExcalidrawElements([
+    generator: () => convertToExcalidrawElements([
       { type: 'line', x: -250, y: -200, points: [[0, 0], [0, 400]], strokeColor: axisColor, strokeWidth: 2 },
       { type: 'line', x: -250, y: 200, points: [[0, 0], [500, 0]], strokeColor: axisColor, strokeWidth: 2 },
       { type: 'text', x: -280, y: -225, text: 'Price (P)', fontSize: 18, strokeColor: axisColor },
