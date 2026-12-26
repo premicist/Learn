@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Seo from '../components/Seo'
 import {
@@ -133,6 +133,7 @@ export default function TeacherDashboard() {
   const [schedGradeInput, setSchedGradeInput] = useState('')
   const [schedRemarksInput, setSchedRemarksInput] = useState('')
   const [schedGradingState, setSchedGradingState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const schedModalRef = useRef<HTMLDivElement | null>(null)
 
   const monitorTest = monitorTests.find((t) => t.id === monitorTestId)
   const monitorStatus = monitorTest ? getScheduledTestStatus(monitorTest, liveNow) : null
@@ -195,7 +196,19 @@ export default function TeacherDashboard() {
     setSchedGradeInput(row.teacher_grade || (row.numerical_total > 0 ? String(row.numerical_score) : ''))
     setSchedRemarksInput(row.teacher_remarks || '')
     setSchedGradingState('idle')
+    requestAnimationFrame(() => {
+      schedModalRef.current?.scrollTo({ top: 0 })
+    })
   }
+
+  const reviewingIndex = reviewingScheduled
+    ? scheduledSubs.findIndex((s) => s.row_number === reviewingScheduled.row_number)
+    : -1
+  const prevScheduledSub = reviewingIndex > 0 ? scheduledSubs[reviewingIndex - 1] : null
+  const nextScheduledSub =
+    reviewingIndex >= 0 && reviewingIndex < scheduledSubs.length - 1
+      ? scheduledSubs[reviewingIndex + 1]
+      : null
 
   const handleTogglePublish = async () => {
     if (!monitorTestId || !accessKey) return
@@ -1029,23 +1042,64 @@ export default function TeacherDashboard() {
                 aria-label="Review scheduled test submission"
               >
                 <div
+                  ref={schedModalRef}
                   className="test-notice-modal"
-                  style={{ maxWidth: '860px', width: '95vw', maxHeight: '88vh', overflowY: 'auto' }}
+                  style={{ maxWidth: '860px', width: '95vw', maxHeight: '88vh', overflowY: 'auto', paddingTop: 0 }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    type="button"
-                    className="test-notice-modal__close"
-                    onClick={() => setReviewingScheduled(null)}
-                    aria-label="Close review"
+                  <div
+                    style={{
+                      position: 'sticky',
+                      top: 0,
+                      zIndex: 10,
+                      background: 'var(--paper)',
+                      borderBottom: '1px solid var(--line)',
+                      padding: '0.85rem 0 0.7rem',
+                      marginBottom: '0.85rem',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '0.6rem',
+                    }}
                   >
-                    ✕
-                  </button>
-                  <span className="test-notice-bar__pill is-live">Scheduled Test Review</span>
-                  <h2>{reviewingScheduled.student_name}</h2>
-                  <p className="test-notice-modal__meta">
-                    Class {reviewingScheduled.class} · Section {reviewingScheduled.section} · Roll No {reviewingScheduled.roll_no}
-                  </p>
+                    <div>
+                      <span className="test-notice-bar__pill is-live">
+                        Student {reviewingIndex >= 0 ? reviewingIndex + 1 : 1} of {scheduledSubs.length}
+                      </span>
+                      <h2 style={{ margin: '0.25rem 0 0.1rem' }}>{reviewingScheduled.student_name}</h2>
+                      <p className="test-notice-modal__meta" style={{ margin: 0 }}>
+                        Class {reviewingScheduled.class} · Section {reviewingScheduled.section} · Roll No {reviewingScheduled.roll_no}
+                      </p>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="teacher-btn-secondary"
+                        disabled={!prevScheduledSub}
+                        onClick={() => prevScheduledSub && openScheduledReview(prevScheduledSub)}
+                      >
+                        ← Prev
+                      </button>
+                      <button
+                        type="button"
+                        className="teacher-btn-secondary"
+                        disabled={!nextScheduledSub}
+                        onClick={() => nextScheduledSub && openScheduledReview(nextScheduledSub)}
+                      >
+                        Next →
+                      </button>
+                      <button
+                        type="button"
+                        className="teacher-btn-secondary"
+                        onClick={() => setReviewingScheduled(null)}
+                        aria-label="Close review"
+                        style={{ fontWeight: 700 }}
+                      >
+                        ✕ Close
+                      </button>
+                    </div>
+                  </div>
 
                   <div style={{ display: 'grid', gap: '1rem', margin: '1rem 0' }}>
                     {(monitorTest?.questions || []).map((q, qIdx) => {
@@ -1211,6 +1265,44 @@ export default function TeacherDashboard() {
                     </label>
                     <button type="submit" className="teacher-btn-primary" disabled={schedGradingState === 'saving'}>
                       {schedGradingState === 'saving' ? 'Saving…' : 'Save Marks to Sheet 2'}
+                    </button>
+                    {nextScheduledSub && (
+                      <button
+                        type="button"
+                        className="teacher-btn-secondary"
+                        disabled={schedGradingState === 'saving'}
+                        onClick={async () => {
+                          if (!accessKey || !reviewingScheduled.row_number) return
+                          setSchedGradingState('saving')
+                          const res = await gradeScheduledSubmission(
+                            accessKey,
+                            reviewingScheduled.row_number,
+                            schedGradeInput.trim(),
+                            schedRemarksInput.trim(),
+                          )
+                          if (res.ok) {
+                            setScheduledSubs((prev) =>
+                              prev.map((r) =>
+                                r.row_number === reviewingScheduled.row_number
+                                  ? { ...r, teacher_grade: schedGradeInput.trim(), teacher_remarks: schedRemarksInput.trim() }
+                                  : r,
+                              ),
+                            )
+                            openScheduledReview(nextScheduledSub)
+                          } else {
+                            setSchedGradingState('error')
+                          }
+                        }}
+                      >
+                        Save &amp; Next →
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="teacher-btn-secondary"
+                      onClick={() => setReviewingScheduled(null)}
+                    >
+                      ✕ Close
                     </button>
                     {schedGradingState === 'saved' && <span>✓ Saved</span>}
                     {schedGradingState === 'error' && <span>✗ Failed to save</span>}
