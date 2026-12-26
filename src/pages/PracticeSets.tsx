@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import { practiceSets as allPracticeSets, scheduledTests } from '../data/content'
 import ScheduledTestSummary from '../components/ScheduledTestSummary'
 import { getScheduledTestStatus } from '../lib/scheduledTests'
@@ -25,7 +25,9 @@ function hasSavedPracticeDraft(practiceSetId: string): boolean {
   }
 }
 
-function PracticeSets() {
+type PracticeSection = 'all' | 'scheduled' | 'practice'
+
+function PracticeSets({ section = 'all' }: { section?: PracticeSection }) {
   const [levelId, setLevelId] = useState('')
   const [subjectId, setSubjectId] = useState('')
   const [statusFilter, setStatusFilter] = useState<ScheduledStatusFilter>('all')
@@ -94,16 +96,42 @@ function PracticeSets() {
     })
   }, [levelId, subjectId])
 
+  const pageTitle =
+    section === 'scheduled'
+      ? 'Scheduled Tests | Practice | Prem Pokhrel'
+      : section === 'practice'
+        ? 'Practice Tests | Practice | Prem Pokhrel'
+        : 'Practice | Prem Pokhrel'
+
   return (
     <section>
       <Seo
-        title="Practice | Prem Pokhrel"
-        description="Self-paced Practice Sets and Scheduled Tests for economics students."
+        title={pageTitle}
+        description="Self-paced Practice Tests and Scheduled Tests for economics students."
       />
       <span className="eyebrow">Self-paced practice and scheduled exams</span>
-      <h2>Practice</h2>
-      <p>Practice Sets are always available and untimed. Scheduled Tests appear below when an exam window is published.</p>
+      <h2>
+        {section === 'scheduled'
+          ? 'Scheduled Tests'
+          : section === 'practice'
+            ? 'Practice Tests'
+            : 'Practice'}
+      </h2>
+      <p>Practice Tests are always available and untimed. Scheduled Tests open during published exam windows.</p>
 
+      <nav className="practice-subnav" aria-label="Practice sections">
+        <NavLink to="/practice-sets" end className={({ isActive }) => `practice-subnav__link ${isActive ? 'is-active' : ''}`}>
+          All Practice
+        </NavLink>
+        <NavLink to="/practice-sets/scheduled" className={({ isActive }) => `practice-subnav__link ${isActive ? 'is-active' : ''}`}>
+          Scheduled Tests ({scheduledTests.length})
+        </NavLink>
+        <NavLink to="/practice-sets/tests" className={({ isActive }) => `practice-subnav__link ${isActive ? 'is-active' : ''}`}>
+          Practice Tests ({allPracticeSets.length})
+        </NavLink>
+      </nav>
+
+      {(section === 'all' || section === 'scheduled') && (
       <section className="scheduled-directory" aria-labelledby="scheduled-tests-heading">
         <div className="section-heading">
           <div>
@@ -170,7 +198,9 @@ function PracticeSets() {
           </div>
         )}
       </section>
+      )}
 
+      {(section === 'all' || section === 'practice') && (
       <section className="practice-sets-directory" aria-labelledby="practice-sets-heading">
         <div className="section-heading">
           <div>
@@ -233,6 +263,7 @@ function PracticeSets() {
           </div>
         )}
       </section>
+      )}
     </section>
   )
 }

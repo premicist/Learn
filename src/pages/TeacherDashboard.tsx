@@ -20,8 +20,8 @@ import {
   type ScheduledSubmissionRow,
   type ScheduledTestLiveStats,
 } from '../lib/scheduledTests'
-import { scheduledTests } from '../data/content'
-import { getPracticeSetById } from '../data/content'
+import { getPracticeSetById, scheduledTests } from '../data/content'
+import NoteMarkdown from '../components/NoteMarkdown'
 
 const DEMO_SUBMISSIONS: TeacherSubmissionRow[] = [
   {
@@ -885,7 +885,11 @@ export default function TeacherDashboard() {
                                   Question {key.toUpperCase()}
                                   {qMeta ? ` (${qMeta.points} pts)` : ''}:
                                 </span>
-                                {qMeta && <p style={{ fontSize: '0.9em', opacity: 0.85, margin: '0.25rem 0 0.5rem' }}>{qMeta.question}</p>}
+                                {qMeta && (
+                                  <div className="note-body" style={{ fontSize: '0.92em', margin: '0.25rem 0 0.5rem' }}>
+                                    <NoteMarkdown content={qMeta.question} />
+                                  </div>
+                                )}
                                 {value && typeof value === 'object' ? (
                                   <div className="teacher-writing-answer">
                                     {'text' in (value as WritingAnswerData) && (value as WritingAnswerData).text && (
@@ -1045,12 +1049,12 @@ export default function TeacherDashboard() {
 
                   <div style={{ display: 'grid', gap: '1rem', margin: '1rem 0' }}>
                     {(monitorTest?.questions || []).map((q, qIdx) => {
-                      type SchedAtt = { url: string; kind?: string; fileName?: string }
                       type SchedAnsObj = {
                         text?: string
+                        file_url?: string
+                        file_urls?: string[]
                         image_url?: string
-                        image_mime?: string
-                        attachments?: SchedAtt[]
+                        attachments?: Array<{ url: string; kind?: string; fileName?: string }>
                       }
                       const ans = reviewingScheduled.answers[`q${qIdx + 1}`]
                       const ansObj = (ans && typeof ans === 'object' ? ans : null) as SchedAnsObj | null
@@ -1058,11 +1062,11 @@ export default function TeacherDashboard() {
                         typeof ans === 'string' || typeof ans === 'number'
                           ? String(ans)
                           : ansObj?.text || ''
-                      const rawAttachments: SchedAtt[] = Array.isArray(ansObj?.attachments)
-                        ? ansObj.attachments
-                        : ansObj?.image_url
-                          ? [{ url: ansObj.image_url, kind: ansObj.image_mime?.includes('pdf') ? 'pdf' : 'image', fileName: 'Attachment' }]
-                          : []
+                      const urls: string[] = Array.isArray(ansObj?.file_urls) && ansObj.file_urls.length > 0
+                        ? ansObj.file_urls
+                        : Array.isArray(ansObj?.attachments) && ansObj.attachments.length > 0
+                          ? ansObj.attachments.map((a) => a.url).filter(Boolean)
+                          : [ansObj?.file_url || ansObj?.image_url || ''].filter(Boolean)
 
                       return (
                         <div key={qIdx} style={{ border: '1px solid var(--line)', borderRadius: '10px', padding: '0.85rem' }}>
@@ -1090,7 +1094,9 @@ export default function TeacherDashboard() {
                               />
                             </label>
                           </div>
-                          <p style={{ fontSize: '0.88rem', color: 'var(--ink-soft)', margin: '0 0 0.5rem' }}>{q.question}</p>
+                          <div className="note-body" style={{ fontSize: '0.92rem', margin: '0 0 0.65rem' }}>
+                            <NoteMarkdown content={q.question} />
+                          </div>
 
                           {typedText && (
                             <div style={{ background: 'var(--paper-soft, #f8fafc)', padding: '0.6rem', borderRadius: '8px', whiteSpace: 'pre-wrap', marginBottom: '0.5rem' }}>
@@ -1098,31 +1104,60 @@ export default function TeacherDashboard() {
                             </div>
                           )}
 
-                          {rawAttachments.length > 0 && (
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
-                              {rawAttachments.map((att, ai) => {
-                                const fileId = extractDriveFileId(att.url)
+                          {urls.length > 0 && (
+                            <div style={{ display: 'grid', gap: '0.65rem' }}>
+                              {urls.map((fileUrl, urlIdx) => {
+                                const driveId = extractDriveFileId(fileUrl)
+                                const previewKey = `sched-${reviewingScheduled.row_number}-${qIdx}-${urlIdx}`
+                                const isPreviewOpen = openPreviews[previewKey] !== false
                                 return (
-                                  <div key={ai} style={{ border: '1px solid var(--line)', borderRadius: '8px', padding: '0.45rem', minWidth: '180px' }}>
-                                    {fileId && att.kind !== 'pdf' ? (
-                                      <a href={att.url} target="_blank" rel="noopener noreferrer">
-                                        <img
-                                          src={`https://drive.google.com/thumbnail?id=${fileId}&sz=w400`}
-                                          alt={`Q${qIdx + 1} Page ${ai + 1}`}
-                                          style={{ maxWidth: '220px', maxHeight: '180px', borderRadius: '6px', display: 'block', marginBottom: '0.35rem' }}
-                                        />
-                                      </a>
-                                    ) : null}
-                                    <a href={att.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.82rem', fontWeight: 600 }}>
-                                      {att.kind === 'pdf' ? '📄 Open PDF' : '🖼️ Open Photo'} ({att.fileName || `Page ${ai + 1}`}) ↗
-                                    </a>
+                                  <div className="teacher-image-attachment" key={previewKey}>
+                                    <div className="teacher-attachment-bar">
+                                      <small>
+                                        {urls.length > 1
+                                          ? `Uploaded Page ${urlIdx + 1} of ${urls.length}`
+                                          : 'Uploaded Answer Sheet (Image / PDF)'}
+                                      </small>
+                                      <div className="teacher-attachment-actions">
+                                        {driveId && (
+                                          <button
+                                            type="button"
+                                            className="teacher-btn-secondary"
+                                            onClick={() =>
+                                              setOpenPreviews((prev) => ({
+                                                ...prev,
+                                                [previewKey]: !isPreviewOpen,
+                                              }))
+                                            }
+                                          >
+                                            {isPreviewOpen ? 'Hide Preview' : 'Show Preview'}
+                                          </button>
+                                        )}
+                                        <a
+                                          href={fileUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="teacher-btn-link"
+                                        >
+                                          ↗ Open in Drive
+                                        </a>
+                                      </div>
+                                    </div>
+                                    {driveId && isPreviewOpen && (
+                                      <iframe
+                                        src={`https://drive.google.com/file/d/${driveId}/preview`}
+                                        title={`Submission preview for Q${qIdx + 1} page ${urlIdx + 1}`}
+                                        className="teacher-drive-preview"
+                                        allow="autoplay"
+                                      />
+                                    )}
                                   </div>
                                 )
                               })}
                             </div>
                           )}
 
-                          {!typedText && rawAttachments.length === 0 && (
+                          {!typedText && urls.length === 0 && (
                             <p style={{ fontSize: '0.82rem', color: 'var(--ink-soft)', margin: 0 }}>No answer submitted.</p>
                           )}
                         </div>

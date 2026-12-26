@@ -10,14 +10,22 @@ interface NavItem {
   icon: string
   end?: boolean
   hideInDesktopNav?: boolean
+  children?: Array<{ to: string; label: string; icon: string }>
 }
 
 const links: NavItem[] = [
   { to: '/', label: 'Home', icon: '🏠', end: true, hideInDesktopNav: true },
   { to: '/subjects', label: 'Subjects', icon: '📚' },
   { to: '/notes', label: 'Notes', icon: '📝' },
-  { to: '/tests', label: 'Tests', icon: '🗓️' },
-  { to: '/practice-sets', label: 'Practice', icon: '💪' },
+  {
+    to: '/practice-sets',
+    label: 'Practice',
+    icon: '💪',
+    children: [
+      { to: '/practice-sets/scheduled', label: 'Scheduled Tests', icon: '🗓️' },
+      { to: '/practice-sets/tests', label: 'Practice Tests', icon: '✍️' },
+    ],
+  },
   { to: '/quizzes', label: 'Quizzes', icon: '❓' },
   { to: '/blogs', label: 'Blogs', icon: '✍️' },
   { to: '/videos', label: 'Videos', icon: '▶️' },
@@ -77,7 +85,7 @@ function Navbar() {
           <nav className="navbar__desktop-nav" aria-label="Main navigation">
             <ul className="navbar__nav-list">
               {links.filter((l) => !l.hideInDesktopNav).map((link) => (
-                <li key={link.to}>
+                <li key={link.to} className={link.children ? 'navbar__nav-item--has-sub' : undefined}>
                   <NavLink
                     to={link.to}
                     end={link.end}
@@ -85,6 +93,20 @@ function Navbar() {
                   >
                     {link.label}
                   </NavLink>
+                  {link.children && (
+                    <ul className="navbar__dropdown" aria-label={`${link.label} sub-pages`}>
+                      {link.children.map((sub) => (
+                        <li key={sub.to}>
+                          <NavLink
+                            to={sub.to}
+                            className={({ isActive }) => `navbar__dropdown-link ${isActive ? 'is-active' : ''}`}
+                          >
+                            <span aria-hidden="true">{sub.icon}</span> {sub.label}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -171,6 +193,21 @@ function Navbar() {
                 <span className="navbar__mobile-link-icon" aria-hidden="true">{link.icon}</span>
                 <span className="navbar__mobile-link-text">{link.label}</span>
               </NavLink>
+              {link.children && (
+                <ul className="navbar__mobile-sublist">
+                  {link.children.map((sub) => (
+                    <li key={sub.to}>
+                      <NavLink
+                        to={sub.to}
+                        onClick={() => setIsOpen(false)}
+                        className={({ isActive }) => `navbar__mobile-sublink ${isActive ? 'is-active' : ''}`}
+                      >
+                        <span aria-hidden="true">{sub.icon}</span> {sub.label}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
