@@ -157,19 +157,38 @@ export default function TeacherDashboard() {
   }, [loadLiveStats, monitorTestId, accessKey, isDemoMode])
 
   const loadSubmissions = async (key: string) => {
-    if (!key.trim()) return
+    const trimmed = key.trim()
+    if (!trimmed) return
     setLoading(true)
     setError(null)
+    setLiveError('')
     setIsDemoMode(false)
 
     try {
-      const res = await fetchTeacherSubmissions(key.trim())
-      if (res.ok) {
-        setSubmissions(res.rows)
-        sessionStorage.setItem('learn:teacher-key', key.trim())
-        setAccessKey(key.trim())
+      const targetTestId = monitorTestId || monitorTests[0]?.id || 'health-check'
+      const [practiceRes, scheduledRes] = await Promise.all([
+        fetchTeacherSubmissions(trimmed),
+        scheduledTestsEnabled
+          ? fetchScheduledTestLiveStats(targetTestId, trimmed)
+          : Promise.resolve({ ok: false as const, error: 'not-configured' }),
+      ])
+
+      if (practiceRes.ok || scheduledRes.ok) {
+        if (practiceRes.ok) {
+          setSubmissions(practiceRes.rows)
+        } else {
+          setSubmissions([])
+          setError(`Practice Sheet: ${practiceRes.error}`)
+        }
+        if (scheduledRes.ok) {
+          setLiveStats(scheduledRes.stats)
+        } else if (scheduledRes.error !== 'not-configured') {
+          setLiveError(scheduledRes.error)
+        }
+        sessionStorage.setItem('learn:teacher-key', trimmed)
+        setAccessKey(trimmed)
       } else {
-        setError(res.error || 'Failed to authenticate. Check your access PIN.')
+        setError(practiceRes.error || scheduledRes.error || 'Failed to authenticate. Check your access token.')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Connection error')
