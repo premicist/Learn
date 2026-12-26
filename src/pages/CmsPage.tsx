@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import yaml from 'js-yaml'
 import NoteMarkdown from '../components/NoteMarkdown'
+import {
+  PracticeSetFormEditor,
+  QuizFormEditor,
+  ScheduledTestFormEditor,
+} from '../components/CmsStructuredEditors'
 import { curricula } from '../data/curriculum'
 import { subjects } from '../data/levels'
 import { parseFrontmatter, serializeFrontmatter, slugifyFilename } from '../lib/frontmatter'
@@ -68,6 +73,7 @@ export default function CmsPage() {
   const [isNewFile, setIsNewFile] = useState(false)
   const [fileLoading, setFileLoading] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('split')
+  const [structuredMode, setStructuredMode] = useState<'form' | 'yaml'>('form')
 
   // Structured Note/Blog fields
   const [fmTitle, setFmTitle] = useState('')
@@ -756,6 +762,24 @@ export default function CmsPage() {
                         ))}
                       </div>
                     )}
+                    {(collection === 'quizzes' || collection === 'practice-sets' || collection === 'scheduled-tests') && (
+                      <div className="cms-view-toggle">
+                        <button
+                          type="button"
+                          className={`cms-tab ${structuredMode === 'form' ? 'is-active' : ''}`}
+                          onClick={() => setStructuredMode('form')}
+                        >
+                          Form Builder
+                        </button>
+                        <button
+                          type="button"
+                          className={`cms-tab ${structuredMode === 'yaml' ? 'is-active' : ''}`}
+                          onClick={() => setStructuredMode('yaml')}
+                        >
+                          Raw YAML
+                        </button>
+                      </div>
+                    )}
                     <input
                       type="text"
                       className="cms-commit-input"
@@ -896,6 +920,12 @@ export default function CmsPage() {
                       )}
                     </div>
                   </>
+                ) : structuredMode === 'form' && collection === 'quizzes' ? (
+                  <QuizFormEditor rawText={rawText} onChange={setRawText} />
+                ) : structuredMode === 'form' && collection === 'practice-sets' ? (
+                  <PracticeSetFormEditor rawText={rawText} onChange={setRawText} />
+                ) : structuredMode === 'form' && collection === 'scheduled-tests' ? (
+                  <ScheduledTestFormEditor rawText={rawText} onChange={setRawText} />
                 ) : (
                   <textarea
                     className="cms-textarea cms-textarea--full"

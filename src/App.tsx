@@ -19,6 +19,7 @@ const QuizPage = lazy(() => import('./pages/QuizPage'))
 const PracticeSets = lazy(() => import('./pages/PracticeSets'))
 const PracticeSetPage = lazy(() => import('./pages/PracticeSetPage'))
 const ScheduledTestPage = lazy(() => import('./pages/ScheduledTestPage'))
+const TestsHub = lazy(() => import('./pages/TestsHub'))
 const Videos = lazy(() => import('./pages/Videos'))
 const VideoPage = lazy(() => import('./pages/VideoPage'))
 const About = lazy(() => import('./pages/About'))
@@ -57,6 +58,7 @@ function App() {
               <Route path="/quizzes/:quizId" element={<QuizPage />} />
               <Route path="/practice-sets" element={<PracticeSets />} />
               <Route path="/practice-sets/:practiceSetId" element={<PracticeSetPage />} />
+              <Route path="/tests" element={<TestsHub />} />
               <Route path="/scheduled-tests/:scheduledTestId" element={<ScheduledTestPage />} />
               <Route path="/videos" element={<Videos />} />
               <Route path="/videos/:videoId" element={<VideoPage />} />

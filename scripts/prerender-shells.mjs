@@ -177,6 +177,7 @@ const primaryRoutes = [
   { route: '/blogs', title: 'Economics Articles & Blogs — Prem Pokhrel ECON', description: 'Insights, analysis, and contemporary discussions on economic theory and Nepal’s economy.' },
   { route: '/quizzes', title: 'Economics Quizzes & Practice — Prem Pokhrel ECON', description: 'Interactive multiple choice questions and numerical tests for economics students.' },
   { route: '/practice-sets', title: 'Practice Sets & Model Questions — Prem Pokhrel ECON', description: 'Timed practice questions and handwritten numerical exercises for exam preparation.' },
+  { route: '/tests', title: 'Scheduled Tests & Results — Prem Pokhrel ECON', description: 'Live and upcoming scheduled economics tests, schedules, and published Top-10 leaderboards.' },
   { route: '/videos', title: 'Economics Video Lessons — Prem Pokhrel ECON', description: 'Curated video lectures explaining key economics models and calculations.' },
   { route: '/about', title: 'About Prem Pokhrel — Economics, Explained', description: 'Learn more about Prem Pokhrel and the Economics Learning Platform mission.' },
   { route: '/whiteboard', title: 'Interactive Economics Whiteboard & Diagram Studio', description: 'Free digital blackboard pre-loaded with neoclassical, Keynesian, and market equilibrium curves.' },

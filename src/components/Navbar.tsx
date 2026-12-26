@@ -16,6 +16,7 @@ const links: NavItem[] = [
   { to: '/', label: 'Home', icon: '🏠', end: true, hideInDesktopNav: true },
   { to: '/subjects', label: 'Subjects', icon: '📚' },
   { to: '/notes', label: 'Notes', icon: '📝' },
+  { to: '/tests', label: 'Tests', icon: '🗓️' },
   { to: '/practice-sets', label: 'Practice', icon: '💪' },
   { to: '/quizzes', label: 'Quizzes', icon: '❓' },
   { to: '/blogs', label: 'Blogs', icon: '✍️' },
