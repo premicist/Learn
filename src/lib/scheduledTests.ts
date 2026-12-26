@@ -85,6 +85,97 @@ export function formatRemainingTime(milliseconds: number) {
   return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
 }
 
+export type ScheduledTestMeta = {
+  totalMarks: number
+  questionCount: number
+  numericalCount: number
+  writingCount: number
+  numericalMarks: number
+}
+
+export function getScheduledTestMeta(test: ScheduledTest): ScheduledTestMeta {
+  let totalMarks = 0
+  let numericalCount = 0
+  let writingCount = 0
+  let numericalMarks = 0
+
+  for (const question of test.questions) {
+    totalMarks += question.points
+    if (question.type === 'numerical') {
+      numericalCount += 1
+      numericalMarks += question.points
+    } else {
+      writingCount += 1
+    }
+  }
+
+  return {
+    totalMarks,
+    questionCount: test.questions.length,
+    numericalCount,
+    writingCount,
+    numericalMarks,
+  }
+}
+
+export function formatDuration(minutes: number): string {
+  if (!Number.isFinite(minutes) || minutes <= 0) return 'TBD'
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  if (hours === 0) return `${mins} min`
+  if (mins === 0) return `${hours} hr`
+  return `${hours} hr ${mins} min`
+}
+
+export function formatCountdown(milliseconds: number): string {
+  if (milliseconds <= 0) return '<1 min'
+  const totalMinutes = Math.ceil(milliseconds / 60_000)
+  const days = Math.floor(totalMinutes / (60 * 24))
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60)
+  const minutes = totalMinutes % 60
+
+  if (days > 0) {
+    return hours > 0 ? `${days}d ${hours}h` : `${days}d`
+  }
+  if (hours > 0) {
+    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`
+  }
+  return `${minutes}m`
+}
+
+export function formatDateShort(value: string): string {
+  const timestamp = Date.parse(value)
+  if (!Number.isFinite(timestamp)) return 'TBD'
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(timestamp)
+}
+
+export function sortScheduledTestsByRelevance(tests: ScheduledTest[], now = Date.now()): ScheduledTest[] {
+  const rank: Record<ScheduledTestStatus, number> = {
+    open: 0,
+    upcoming: 1,
+    closed: 2,
+    invalid: 3,
+  }
+
+  return [...tests].sort((left, right) => {
+    const leftStatus = getScheduledTestStatus(left, now)
+    const rightStatus = getScheduledTestStatus(right, now)
+    if (rank[leftStatus] !== rank[rightStatus]) {
+      return rank[leftStatus] - rank[rightStatus]
+    }
+    if (leftStatus === 'open') {
+      return Date.parse(left.closesAt) - Date.parse(right.closesAt)
+    }
+    if (leftStatus === 'upcoming') {
+      return Date.parse(left.opensAt) - Date.parse(right.opensAt)
+    }
+    if (leftStatus === 'closed') {
+      return Date.parse(right.closesAt) - Date.parse(left.closesAt)
+    }
+    return left.title.localeCompare(right.title)
+  })
+}
+
 export async function isOnClassRoster(
   studentClass: string,
   section: string,

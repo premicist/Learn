@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { getScheduledTestById } from '../data/content'
 import { getSubjectById } from '../data/levels'
 import ScheduledTestSummary from '../components/ScheduledTestSummary'
+import ScheduledTestReview, { type ActiveModalImage, type FileAttachment } from '../components/ScheduledTestReview'
 import NoteMarkdown from '../components/NoteMarkdown'
 import {
   formatRemainingTime,
@@ -26,14 +27,6 @@ import Seo from '../components/Seo'
 type StudentInfo = { name: string; studentClass: string; section: string; rollNo: string }
 const EMPTY_STUDENT: StudentInfo = { name: '', studentClass: '', section: '', rollNo: '' }
 type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'duplicate' | 'not_on_roster'
-
-type FileAttachment = {
-  file: File
-  kind: 'image' | 'pdf'
-  previewUrl: string | null
-  uploadedUrl?: string
-  uploadedFileName?: string
-}
 
 type StoredAttempt = {
   student: StudentInfo
@@ -81,6 +74,8 @@ function ScheduledTestPage() {
   const [answers, setAnswers] = useState<string[]>(() => test?.questions.map(() => '') || [])
   const [attachments, setAttachments] = useState<Record<number, FileAttachment[]>>({})
   const [submitted, setSubmitted] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
+  const [activeModalImage, setActiveModalImage] = useState<ActiveModalImage | null>(null)
   const [autoSubmitted, setAutoSubmitted] = useState(false)
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [uploadStatus, setUploadStatus] = useState('')
@@ -91,6 +86,11 @@ function ScheduledTestPage() {
   const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
   const cameraInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
   const sessionRef = useRef<{ testId: string; student: StudentInfo } | null>(null)
+  const attachmentsRef = useRef(attachments)
+
+  useEffect(() => {
+    attachmentsRef.current = attachments
+  }, [attachments])
 
   const status = test ? getScheduledTestStatus(test, now) : 'invalid'
   const deadline = test && startedAt ? getScheduledTestDeadline(test, startedAt) : null
@@ -131,13 +131,27 @@ function ScheduledTestPage() {
 
   useEffect(() => {
     return () => {
-      Object.values(attachments).forEach((list) => {
+      Object.values(attachmentsRef.current).forEach((list) => {
         list.forEach((att) => {
           if (att.previewUrl) URL.revokeObjectURL(att.previewUrl)
         })
       })
     }
-  }, [attachments])
+  }, [])
+
+  useEffect(() => {
+    if (!activeModalImage) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveModalImage(null)
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [activeModalImage])
 
   useEffect(() => {
     if (!test || restored) return
@@ -213,6 +227,10 @@ function ScheduledTestPage() {
     }
   }, [test, started, saveState, student])
 
+  function handleAnswerChange(index: number, value: string) {
+    setAnswers((current) => current.map((answer, answerIndex) => (answerIndex === index ? value : answer)))
+  }
+
   function handleFilesSelect(index: number, fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return
     const MAX_PAGES = 5
@@ -225,16 +243,21 @@ function ScheduledTestPage() {
         continue
       }
       const previewUrl = check.kind === 'image' ? URL.createObjectURL(file) : null
-      added.push({ file, kind: check.kind, previewUrl })
+      const uid = `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`
+      added.push({ uid, file, kind: check.kind, previewUrl })
     }
     if (added.length === 0) return
     setAttachments((prev) => {
       const existing = prev[index] || []
-      const combined = [...existing, ...added].slice(0, MAX_PAGES)
-      if (existing.length + added.length > MAX_PAGES) {
+      const available = Math.max(0, MAX_PAGES - existing.length)
+      if (added.length > available) {
+        added.slice(available).forEach((extra) => {
+          if (extra.previewUrl) URL.revokeObjectURL(extra.previewUrl)
+        })
         alert(`Maximum ${MAX_PAGES} files/pages allowed per question.`)
       }
-      return { ...prev, [index]: combined }
+      if (available === 0) return prev
+      return { ...prev, [index]: [...existing, ...added.slice(0, available)] }
     })
     if (fileInputRefs.current[index]) {
       fileInputRefs.current[index]!.value = ''
@@ -264,6 +287,18 @@ function ScheduledTestPage() {
   }
 
   const answeredCount = test ? test.questions.filter((_, idx) => isQuestionAnswered(idx)).length : 0
+
+  function handleEnterReview() {
+    if (!test || submitting || submitted || answeredCount === 0) return
+    setReviewing(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function handleExitReview() {
+    if (submitting) return
+    setReviewing(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   async function handleStart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -297,6 +332,8 @@ function ScheduledTestPage() {
 
   async function handleSubmit(isAutomatic = false, isRetry = false) {
     if (!test || submitting || (submitted && !isRetry)) return
+    if (!isAutomatic && !isRetry && answeredCount === 0) return
+    setReviewing(false)
     setSubmitting(true)
     setSubmitted(true)
     setAutoSubmitted(isAutomatic)
@@ -507,184 +544,248 @@ function ScheduledTestPage() {
           <strong>{formatRemainingTime(remaining)}</strong>
         </div>
       </div>
-      {test.instructions && <p className="scheduled-test__instructions">{test.instructions}</p>}
+      {test.instructions && !reviewing && <p className="scheduled-test__instructions">{test.instructions}</p>}
       {autoSubmitted && (
         <div className="scheduled-state scheduled-state--upcoming">
           <strong>Time ended.</strong> Your answers were submitted automatically.
         </div>
       )}
-      <div className="scheduled-test__questions">
-        {test.questions.map((question, index) => {
-          const isNumerical = question.type === 'numerical'
-          const attList = attachments[index] || []
 
-          return (
-            <fieldset className="scheduled-test__question" key={index}>
-              <legend>Q{index + 1}. <span>({question.points} {question.points === 1 ? 'mark' : 'marks'})</span></legend>
-              <div className="scheduled-test__question-body note-body" style={{ marginBottom: '0.75rem' }}>
-                <NoteMarkdown content={question.question} />
-              </div>
+      {reviewing && !submitted ? (
+        <ScheduledTestReview
+          test={test}
+          answers={answers}
+          attachments={attachments}
+          totalPoints={totalPoints}
+          answeredCount={answeredCount}
+          submitting={submitting}
+          uploadStatus={uploadStatus}
+          onAnswerChange={handleAnswerChange}
+          onFilesSelect={handleFilesSelect}
+          onRemoveAttachment={removeAttachment}
+          onOpenImage={setActiveModalImage}
+          onBackToTest={handleExitReview}
+          onSubmitNow={() => void handleSubmit(false)}
+        />
+      ) : (
+        <>
+          <div className="scheduled-test__questions">
+            {test.questions.map((question, index) => {
+              const isNumerical = question.type === 'numerical'
+              const attList = attachments[index] || []
 
-              {isNumerical ? (
-                <>
-                  <input
-                    type="number"
-                    step="any"
-                    inputMode="decimal"
-                    value={answers[index] || ''}
-                    disabled={submitted}
-                    onChange={(event) => setAnswers((current) => current.map((answer, answerIndex) => answerIndex === index ? event.target.value : answer))}
-                    aria-label={`Answer to question ${index + 1}`}
-                  />
-                  {revealAnswers && (() => {
-                    const given = Number.parseFloat(answers[index] || '')
-                    const answered = Boolean((answers[index] || '').trim())
-                    const correct = isClose(given, question.answer, question.tolerance)
-                    return (
-                      <p className={`scheduled-feedback ${correct ? 'scheduled-feedback--correct' : 'scheduled-feedback--incorrect'}`}>
-                        {answered && correct ? 'Correct.' : `Not quite — the correct answer was ${question.answer}.`}
-                      </p>
-                    )
-                  })()}
-                </>
-              ) : (
-                <div className="practice-writing-block">
-                  {(question.inputMode === 'text' || question.inputMode === 'hybrid' || (submitted && (answers[index] || '').trim())) && (
-                    <textarea
-                      className="practice-question__text-input"
-                      rows={question.inputMode === 'text' ? 3 : 2}
-                      value={answers[index] || ''}
-                      disabled={submitted}
-                      placeholder={question.inputMode === 'text' ? 'Type your answer here…' : 'Optional: add notes or final answer here…'}
-                      onChange={(event) => setAnswers((current) => current.map((answer, answerIndex) => answerIndex === index ? event.target.value : answer))}
-                      aria-label={`Answer to question ${index + 1}`}
-                    />
-                  )}
+              return (
+                <fieldset className="scheduled-test__question" key={index}>
+                  <legend>Q{index + 1}. <span>({question.points} {question.points === 1 ? 'mark' : 'marks'})</span></legend>
+                  <div className="scheduled-test__question-body note-body" style={{ marginBottom: '0.75rem' }}>
+                    <NoteMarkdown content={question.question} />
+                  </div>
 
-                  {(question.inputMode === 'upload' || question.inputMode === 'hybrid' || (submitted && attList.length > 0)) && (
-                    <div className="practice-upload-section">
+                  {isNumerical ? (
+                    <>
                       <input
-                        type="file"
-                        multiple
-                        accept="image/*,application/pdf"
-                        className="visually-hidden"
-                        ref={(el) => { fileInputRefs.current[index] = el }}
-                        onChange={(e) => {
-                          handleFilesSelect(index, e.target.files)
-                          e.target.value = ''
-                        }}
+                        type="number"
+                        step="any"
+                        inputMode="decimal"
+                        value={answers[index] || ''}
                         disabled={submitted}
-                        id={`scheduled-upload-q${index}`}
+                        onChange={(event) => handleAnswerChange(index, event.target.value)}
+                        aria-label={`Answer to question ${index + 1}`}
                       />
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        className="visually-hidden"
-                        ref={(el) => { cameraInputRefs.current[index] = el }}
-                        onChange={(e) => {
-                          handleFilesSelect(index, e.target.files)
-                          e.target.value = ''
-                        }}
-                        disabled={submitted}
-                        id={`scheduled-camera-q${index}`}
-                      />
-                      {!submitted && attList.length === 0 && (
-                        <div className="practice-upload-dropzone">
-                          <span className="practice-upload-dropzone__icon" aria-hidden="true">📎</span>
-                          <div>
-                            <strong>Upload handwritten photo(s) or PDF</strong>
-                            <small>Supports multiple pages (up to 5 photos/PDFs per question)</small>
-                          </div>
-                          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                            <button
-                              type="button"
-                              className="practice-upload-dropzone__btn"
-                              onClick={() => cameraInputRefs.current[index]?.click()}
-                            >
-                              📷 Take Photo
-                            </button>
-                            <button
-                              type="button"
-                              className="practice-upload-dropzone__btn"
-                              onClick={() => fileInputRefs.current[index]?.click()}
-                            >
-                              📁 Choose Files / PDF
-                            </button>
-                          </div>
-                        </div>
+                      {revealAnswers && (() => {
+                        const given = Number.parseFloat(answers[index] || '')
+                        const answered = Boolean((answers[index] || '').trim())
+                        const correct = isClose(given, question.answer, question.tolerance)
+                        return (
+                          <p className={`scheduled-feedback ${correct ? 'scheduled-feedback--correct' : 'scheduled-feedback--incorrect'}`}>
+                            {answered && correct ? 'Correct.' : `Not quite — the correct answer was ${question.answer}.`}
+                          </p>
+                        )
+                      })()}
+                    </>
+                  ) : (
+                    <div className="practice-writing-block">
+                      {(question.inputMode === 'text' || question.inputMode === 'hybrid' || (submitted && (answers[index] || '').trim())) && (
+                        <textarea
+                          className="practice-question__text-input"
+                          rows={question.inputMode === 'text' ? 3 : 2}
+                          value={answers[index] || ''}
+                          disabled={submitted}
+                          placeholder={question.inputMode === 'text' ? 'Type your answer here…' : 'Optional: add notes or final answer here…'}
+                          onChange={(event) => handleAnswerChange(index, event.target.value)}
+                          aria-label={`Answer to question ${index + 1}`}
+                        />
                       )}
-                      {attList.map((att, fi) => (
-                        <div className="practice-image-card" key={`${att.file.name}-${fi}`} style={{ marginBottom: '0.5rem' }}>
-                          {att.previewUrl ? (
-                            <div className="practice-image-card__thumb-wrap">
-                              <img src={att.previewUrl} alt={`Page ${fi + 1} for Q${index + 1}`} className="practice-image-card__thumb" />
-                            </div>
-                          ) : (
-                            <div className="practice-image-card__thumb-wrap" aria-hidden="true">
-                              <span style={{ fontSize: '2rem' }}>📄</span>
-                            </div>
-                          )}
-                          <div className="practice-image-card__info">
-                            <strong>{att.kind === 'pdf' ? `PDF Page/File ${fi + 1}` : `Photo Page ${fi + 1}`}</strong>
-                            <small>{att.file.name} ({(att.file.size / 1024).toFixed(0)} KB)</small>
-                            {!submitted && (
-                              <div className="practice-image-card__actions">
-                                <button type="button" className="practice-image-action-btn practice-image-action-btn--delete" onClick={() => removeAttachment(index, fi)}>
-                                  Remove
+
+                      {(question.inputMode === 'upload' || question.inputMode === 'hybrid' || (submitted && attList.length > 0)) && (
+                        <div className="practice-upload-section">
+                          <input
+                            type="file"
+                            multiple
+                            accept="image/*,application/pdf"
+                            className="visually-hidden"
+                            ref={(el) => { fileInputRefs.current[index] = el }}
+                            onChange={(e) => {
+                              handleFilesSelect(index, e.target.files)
+                              e.target.value = ''
+                            }}
+                            disabled={submitted}
+                            id={`scheduled-upload-q${index}`}
+                          />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            className="visually-hidden"
+                            ref={(el) => { cameraInputRefs.current[index] = el }}
+                            onChange={(e) => {
+                              handleFilesSelect(index, e.target.files)
+                              e.target.value = ''
+                            }}
+                            disabled={submitted}
+                            id={`scheduled-camera-q${index}`}
+                          />
+                          {!submitted && attList.length === 0 && (
+                            <div className="practice-upload-dropzone">
+                              <span className="practice-upload-dropzone__icon" aria-hidden="true">📎</span>
+                              <div>
+                                <strong>Upload handwritten photo(s) or PDF</strong>
+                                <small>Supports multiple pages (up to 5 photos/PDFs per question)</small>
+                              </div>
+                              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                <button
+                                  type="button"
+                                  className="practice-upload-dropzone__btn"
+                                  onClick={() => cameraInputRefs.current[index]?.click()}
+                                >
+                                  📷 Take Photo
+                                </button>
+                                <button
+                                  type="button"
+                                  className="practice-upload-dropzone__btn"
+                                  onClick={() => fileInputRefs.current[index]?.click()}
+                                >
+                                  📁 Choose Files / PDF
                                 </button>
                               </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                      {!submitted && attList.length > 0 && attList.length < 5 && (
-                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
-                          <button
-                            type="button"
-                            className="practice-image-action-btn practice-image-action-btn--change"
-                            onClick={() => cameraInputRefs.current[index]?.click()}
-                          >
-                            📷 Snap Next Page ({attList.length}/5)
-                          </button>
-                          <button
-                            type="button"
-                            className="practice-image-action-btn practice-image-action-btn--change"
-                            onClick={() => fileInputRefs.current[index]?.click()}
-                          >
-                            + Add Files / PDF ({attList.length}/5)
-                          </button>
+                            </div>
+                          )}
+                          {attList.map((att, fi) => (
+                            <div className="practice-image-card" key={att.uid} style={{ marginBottom: '0.5rem' }}>
+                              {att.previewUrl ? (
+                                <button
+                                  type="button"
+                                  className="practice-image-card__thumb-wrap scheduled-review__thumb-btn"
+                                  onClick={() =>
+                                    setActiveModalImage({
+                                      url: att.previewUrl!,
+                                      title: `Q${index + 1} — Page ${fi + 1} (${att.file.name})`,
+                                    })
+                                  }
+                                  aria-label={`Zoom into page ${fi + 1} for question ${index + 1}`}
+                                >
+                                  <img src={att.previewUrl} alt={`Page ${fi + 1} for Q${index + 1}`} className="practice-image-card__thumb" />
+                                  <span className="practice-image-card__zoom-badge" aria-hidden="true">🔍 Zoom</span>
+                                </button>
+                              ) : (
+                                <div className="practice-image-card__thumb-wrap" aria-hidden="true">
+                                  <span style={{ fontSize: '2rem' }}>📄</span>
+                                </div>
+                              )}
+                              <div className="practice-image-card__info">
+                                <strong>{att.kind === 'pdf' ? `PDF Page/File ${fi + 1}` : `Photo Page ${fi + 1}`}</strong>
+                                <small>{att.file.name} ({(att.file.size / 1024).toFixed(0)} KB)</small>
+                                {!submitted && (
+                                  <div className="practice-image-card__actions">
+                                    <button type="button" className="practice-image-action-btn practice-image-action-btn--delete" onClick={() => removeAttachment(index, fi)}>
+                                      Remove
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                          {!submitted && attList.length > 0 && attList.length < 5 && (
+                            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
+                              <button
+                                type="button"
+                                className="practice-image-action-btn practice-image-action-btn--change"
+                                onClick={() => cameraInputRefs.current[index]?.click()}
+                              >
+                                📷 Snap Next Page ({attList.length}/5)
+                              </button>
+                              <button
+                                type="button"
+                                className="practice-image-action-btn practice-image-action-btn--change"
+                                onClick={() => fileInputRefs.current[index]?.click()}
+                              >
+                                + Add Files / PDF ({attList.length}/5)
+                              </button>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
                   )}
+                </fieldset>
+              )
+            })}
+          </div>
+          {!submitted ? (
+            <button
+              className="scheduled-test__submit"
+              type="button"
+              onClick={handleEnterReview}
+              disabled={answeredCount === 0 || submitting}
+            >
+              {`Submit and review (${answeredCount}/${test.questions.length} answered)`}
+            </button>
+          ) : (
+            <div className="scheduled-test__result" role="status" aria-live="polite">
+              {numericalTotal > 0 && <strong>Auto-graded numerical score: {numericalScore} / {numericalTotal}</strong>}
+              {hasWritingQuestions && <p>Written &amp; uploaded answers will be graded by your teacher.</p>}
+              {saveState === 'saving' && <p>{uploadStatus || 'Saving your submission…'}</p>}
+              {saveState === 'saved' && <p>Submission saved. This roll number cannot submit again.</p>}
+              {saveState === 'duplicate' && <p>This class, section, and roll number already submitted. The new attempt was not saved.</p>}
+              {saveState === 'not_on_roster' && <p>These details are not on the active class roster. Please check with your teacher.</p>}
+              {saveState === 'failed' && (
+                <div>
+                  <p>The submission could not be saved due to a connection issue.</p>
+                  <button type="button" className="scheduled-test__submit" onClick={() => void handleSubmit(autoSubmitted, true)} disabled={submitting}>
+                    {submitting ? 'Retrying…' : 'Retry Submit'}
+                  </button>
                 </div>
               )}
-            </fieldset>
-          )
-        })}
-      </div>
-      {!submitted ? (
-        <button className="scheduled-test__submit" type="button" onClick={() => void handleSubmit(false)} disabled={answeredCount === 0 || submitting}>
-          {submitting ? uploadStatus || 'Submitting…' : `Submit test (${answeredCount}/${test.questions.length} answered)`}
-        </button>
-      ) : (
-        <div className="scheduled-test__result" role="status" aria-live="polite">
-          {numericalTotal > 0 && <strong>Auto-graded numerical score: {numericalScore} / {numericalTotal}</strong>}
-          {hasWritingQuestions && <p>Written &amp; uploaded answers will be graded by your teacher.</p>}
-          {saveState === 'saving' && <p>{uploadStatus || 'Saving your submission…'}</p>}
-          {saveState === 'saved' && <p>Submission saved. This roll number cannot submit again.</p>}
-          {saveState === 'duplicate' && <p>This class, section, and roll number already submitted. The new attempt was not saved.</p>}
-          {saveState === 'not_on_roster' && <p>These details are not on the active class roster. Please check with your teacher.</p>}
-          {saveState === 'failed' && (
-            <div>
-              <p>The submission could not be saved due to a connection issue.</p>
-              <button type="button" className="scheduled-test__submit" onClick={() => void handleSubmit(autoSubmitted, true)} disabled={submitting}>
-                {submitting ? 'Retrying…' : 'Retry Submit'}
-              </button>
+              {!revealAnswers && numericalTotal > 0 && <p className="scheduled-summary__detail">Answer key is hidden until {formatScheduledDate(test.closesAt)}.</p>}
             </div>
           )}
-          {!revealAnswers && numericalTotal > 0 && <p className="scheduled-summary__detail">Answer key is hidden until {formatScheduledDate(test.closesAt)}.</p>}
+        </>
+      )}
+
+      {activeModalImage && (
+        <div
+          className="practice-image-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeModalImage.title}
+          onClick={() => setActiveModalImage(null)}
+        >
+          <div className="practice-image-modal__content" onClick={(event) => event.stopPropagation()}>
+            <div className="practice-image-modal__header">
+              <h3>{activeModalImage.title}</h3>
+              <button
+                type="button"
+                className="practice-image-modal__close"
+                onClick={() => setActiveModalImage(null)}
+                aria-label="Close image viewer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="practice-image-modal__body">
+              <img src={activeModalImage.url} alt={activeModalImage.title} className="practice-image-modal__img" />
+            </div>
+          </div>
         </div>
       )}
     </section>

@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { practiceSets as allPracticeSets, scheduledTests } from '../data/content'
 import ScheduledTestSummary from '../components/ScheduledTestSummary'
+import { getScheduledTestStatus } from '../lib/scheduledTests'
 import { levels, subjects, getSubjectById, getSubjectsByLevel } from '../data/levels'
 import Seo from '../components/Seo'
+
+type ScheduledStatusFilter = 'all' | 'open' | 'upcoming' | 'closed'
 
 function hasSavedPracticeDraft(practiceSetId: string): boolean {
   if (typeof window === 'undefined') return false
@@ -25,18 +28,62 @@ function hasSavedPracticeDraft(practiceSetId: string): boolean {
 function PracticeSets() {
   const [levelId, setLevelId] = useState('')
   const [subjectId, setSubjectId] = useState('')
+  const [statusFilter, setStatusFilter] = useState<ScheduledStatusFilter>('all')
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const availableSubjects = levelId ? getSubjectsByLevel(levelId) : subjects
 
-  // Only show subjects that actually have scheduled tests (removes empty placeholder wall)
+  const statusCounts = useMemo(() => {
+    let open = 0
+    let upcoming = 0
+    let closed = 0
+    for (const test of scheduledTests) {
+      const status = getScheduledTestStatus(test, now)
+      if (status === 'open') open += 1
+      else if (status === 'upcoming') upcoming += 1
+      else if (status === 'closed') closed += 1
+    }
+    return {
+      all: scheduledTests.length,
+      open,
+      upcoming,
+      closed,
+    }
+  }, [now])
+
+  // Only show subjects that actually have scheduled tests matching the active status filter
   const subjectsWithTests = useMemo(() => {
     return subjects
       .map((subject) => ({
         subject,
-        tests: scheduledTests.filter((test) => test.subjectId === subject.id),
+        tests: scheduledTests.filter((test) => {
+          if (test.subjectId !== subject.id) return false
+          if (statusFilter === 'all') return true
+          return getScheduledTestStatus(test, now) === statusFilter
+        }),
       }))
       .filter((entry) => entry.tests.length > 0)
-  }, [])
+  }, [now, statusFilter])
+
+  const statusSummaryText = [
+    statusCounts.open > 0 ? `${statusCounts.open} live` : null,
+    statusCounts.upcoming > 0 ? `${statusCounts.upcoming} upcoming` : null,
+    statusCounts.closed > 0 ? `${statusCounts.closed} closed` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  const filterOptions: Array<{ key: ScheduledStatusFilter; label: string; count: number }> = [
+    { key: 'all', label: 'All', count: statusCounts.all },
+    { key: 'open', label: 'Open now', count: statusCounts.open },
+    { key: 'upcoming', label: 'Upcoming', count: statusCounts.upcoming },
+    { key: 'closed', label: 'Closed', count: statusCounts.closed },
+  ]
 
   const results = useMemo(() => {
     return allPracticeSets.filter((practiceSet) => {
@@ -63,12 +110,53 @@ function PracticeSets() {
             <p className="eyebrow">Exam-style assessment</p>
             <h3 id="scheduled-tests-heading">Scheduled Tests</h3>
           </div>
-          <span className="section-heading__note">One attempt per student · Top 10 numerical leaderboard</span>
+          <span className="section-heading__note">
+            {statusSummaryText ? `${statusSummaryText} · ` : ''}One attempt per student · Top 10 numerical leaderboard
+          </span>
         </div>
 
-        {subjectsWithTests.length === 0 ? (
+        {scheduledTests.length > 0 && (
+          <div className="scheduled-status-filters" role="group" aria-label="Filter scheduled tests by status">
+            {filterOptions.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                className={`scheduled-filter-pill ${statusFilter === option.key ? 'is-active' : ''} ${
+                  option.key === 'open' && option.count > 0 ? 'has-live' : ''
+                }`}
+                aria-pressed={statusFilter === option.key}
+                onClick={() => setStatusFilter(option.key)}
+              >
+                {option.key === 'open' && option.count > 0 && (
+                  <span className="scheduled-summary__live-dot" aria-hidden="true" />
+                )}
+                <span>{option.label}</span>
+                <span className="scheduled-filter-pill__count">{option.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {scheduledTests.length === 0 ? (
           <div className="no-results">
             <p className="empty-state">No scheduled tests are published right now.</p>
+          </div>
+        ) : subjectsWithTests.length === 0 ? (
+          <div className="no-results scheduled-directory__empty">
+            <p className="empty-state">
+              {statusFilter === 'open'
+                ? 'No tests are currently live right now.'
+                : statusFilter === 'upcoming'
+                  ? 'No upcoming tests are scheduled yet.'
+                  : 'No closed tests found.'}
+            </p>
+            <button
+              type="button"
+              className="scheduled-summary__archive-action"
+              onClick={() => setStatusFilter('all')}
+            >
+              Show all tests
+            </button>
           </div>
         ) : (
           <div className="scheduled-directory__grid">

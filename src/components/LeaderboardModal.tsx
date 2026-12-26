@@ -5,6 +5,7 @@ type LeaderboardModalProps = {
   title: string
   closedAt: string
   rows: ScheduledLeaderboardRow[]
+  loading?: boolean
   error?: string
   onClose: () => void
 }
@@ -23,7 +24,7 @@ function rankBadge(position: number) {
   return `#${position}`
 }
 
-function LeaderboardModal({ title, closedAt, rows, error, onClose }: LeaderboardModalProps) {
+function LeaderboardModal({ title, closedAt, rows, loading = false, error, onClose }: LeaderboardModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -73,8 +74,11 @@ function LeaderboardModal({ title, closedAt, rows, error, onClose }: Leaderboard
             ×
           </button>
         </div>
-        {error && <p className="scheduled-summary__error">Leaderboard is temporarily unavailable.</p>}
-        {!error && rows.length === 0 && (
+        {loading && (
+          <p className="empty-state" role="status">Loading Top 10 results…</p>
+        )}
+        {!loading && error && <p className="scheduled-summary__error">{error}</p>}
+        {!loading && !error && rows.length === 0 && (
           <p className="empty-state">Results have not been published yet. Please check back soon!</p>
         )}
 
