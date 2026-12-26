@@ -403,3 +403,94 @@ export async function syncScheduledTestConfig(
   if (!res.ok) return { ok: false, error: res.error }
   return { ok: true, keysCount: Number(res.data.keysCount ?? keys.length) }
 }
+
+export type ScheduledSubmissionRow = {
+  row_number: number
+  submitted_at: string
+  scheduled_test_id: string
+  subject_id: string
+  student_name: string
+  class: string
+  section: string
+  roll_no: string
+  numerical_score: number
+  numerical_total: number
+  answers: Record<string, PracticeAnswerValue>
+  teacher_grade: string
+  teacher_remarks: string
+}
+
+export async function fetchScheduledSubmissions(
+  testId: string,
+  teacherToken: string,
+): Promise<{ ok: true; rows: ScheduledSubmissionRow[] } | { ok: false; error: string }> {
+  if (!scheduledScriptUrl) return { ok: false, error: 'not-configured' }
+  const res = await fetchAppsScriptJson<{ ok: boolean; rows?: ScheduledSubmissionRow[]; error?: string }>(
+    scheduledScriptUrl,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'list_submissions',
+        testId,
+        token: teacherToken.trim(),
+      }),
+    },
+  )
+  if (!res.ok) return { ok: false, error: res.error }
+  return { ok: true, rows: Array.isArray(res.data.rows) ? res.data.rows : [] }
+}
+
+export async function gradeScheduledSubmission(
+  teacherToken: string,
+  rowNumber: number,
+  grade: string,
+  remarks: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!scheduledScriptUrl) return { ok: false, error: 'not-configured' }
+  const res = await fetchAppsScriptJson<{ ok: boolean; error?: string }>(scheduledScriptUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'grade_test',
+      token: teacherToken.trim(),
+      row_number: rowNumber,
+      teacher_grade: grade,
+      teacher_remarks: remarks,
+    }),
+  })
+  if (!res.ok) return { ok: false, error: res.error }
+  return { ok: true }
+}
+
+export async function publishScheduledResults(
+  testId: string,
+  teacherToken: string,
+  published = true,
+): Promise<{ ok: true; published: boolean } | { ok: false; error: string }> {
+  if (!scheduledScriptUrl) return { ok: false, error: 'not-configured' }
+  const res = await fetchAppsScriptJson<{ ok: boolean; published?: boolean; error?: string }>(
+    scheduledScriptUrl,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'publish_results',
+        token: teacherToken.trim(),
+        test_id: testId,
+        published,
+      }),
+    },
+  )
+  if (!res.ok) return { ok: false, error: res.error }
+  return { ok: true, published: res.data.published !== false }
+}
+
+export async function fetchScheduledPublishStatus(testId: string): Promise<boolean> {
+  if (!scheduledScriptUrl || !testId) return false
+  const params = new URLSearchParams({ action: 'leaderboard', testId })
+  const res = await fetchAppsScriptJson<{ ok: boolean; published?: boolean }>(
+    `${scheduledScriptUrl}?${params.toString()}`,
+  )
+  return res.ok ? res.data.published === true : false
+}

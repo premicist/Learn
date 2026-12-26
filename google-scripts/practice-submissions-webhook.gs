@@ -21,6 +21,25 @@ const ALLOWED_MIME_TYPES = {
 };
 
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB decoded file limit
+const GLOBAL_BURST_LIMIT = 60; // max 60 practice submissions per 5 minutes
+const STUDENT_COOLDOWN_SECONDS = 300; // 1 submission per student per 5 minutes
+
+function sanitizeCell_(val) {
+  if (typeof val !== "string") return val;
+  const trimmed = val.trim();
+  if (/^[=+\-@]/.test(trimmed)) return "'" + trimmed;
+  return trimmed;
+}
+
+function isAllowedPracticeSet_(practiceSetId) {
+  if (!practiceSetId || !/^[a-z0-9][a-z0-9-]{2,79}$/.test(practiceSetId)) return false;
+  const raw = PropertiesService.getScriptProperties().getProperty("ALLOWED_PRACTICE_IDS") || "";
+  if (raw.trim()) {
+    const allowed = raw.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    return allowed.indexOf(practiceSetId) !== -1;
+  }
+  return practiceSetId.indexOf("practice-") === 0;
+}
 
 function isValidToken_(provided) {
   const expected = PropertiesService.getScriptProperties().getProperty("TEACHER_API_TOKEN");
@@ -97,13 +116,16 @@ function doPost(e) {
 }
 
 function handleFileUpload_(payload) {
-  const practiceSetId = String(payload.practice_set_id || "general-practice").trim();
+  const practiceSetId = String(payload.practice_set_id || "").trim();
   const qKey = String(payload.question_key || "q1").trim();
   const rollNo = String(payload.roll_no || "").trim();
   const studentName = String(payload.student_name || "Anonymous").trim();
   const mimeType = String(payload.file_mime || "image/jpeg").toLowerCase();
   const rawBase64 = String(payload.file_base64 || "");
 
+  if (!isAllowedPracticeSet_(practiceSetId)) {
+    return responseJson({ ok: false, error: "Invalid practice set ID" });
+  }
   if (!rawBase64) {
     return responseJson({ ok: false, error: "Missing file data" });
   }
@@ -152,26 +174,59 @@ function handleFileUpload_(payload) {
 }
 
 function handleSubmitPractice_(payload) {
-  const practiceSetId = String(payload.practice_set_id || "general-practice").trim();
+  const practiceSetId = String(payload.practice_set_id || "").trim();
   const subjectId = String(payload.subject_id || "").trim();
-  const studentName = String(payload.student_name || "Anonymous").trim();
+  const studentName = String(payload.student_name || "").trim();
   const studentClass = String(payload.class || "").trim();
   const studentSection = String(payload.section || "").trim();
   const rollNo = String(payload.roll_no || "").trim();
 
+  if (!isAllowedPracticeSet_(practiceSetId) || !subjectId) {
+    return responseJson({ ok: false, error: "Invalid practice set or subject ID" });
+  }
   if (!studentName || !studentClass || !studentSection || !rollNo) {
     return responseJson({ ok: false, error: "Missing required student details" });
   }
+  if (studentName.length > 80 || studentClass.length > 20 || studentSection.length > 20 || rollNo.length > 20) {
+    return responseJson({ ok: false, error: "Invalid student field length" });
+  }
+
+  const answers = payload.answers || {};
+  const questionKeys = Object.keys(answers).sort(sortQuestionKeys_);
+  if (questionKeys.length === 0) {
+    return responseJson({ ok: false, error: "Please answer at least one question before submitting" });
+  }
+
+  // Anti-spam cooldown (per student) & global flood circuit-breaker
+  const cache = CacheService.getScriptCache();
+  const globalKey = "p_global_burst";
+  const globalCount = Number(cache.get(globalKey) || 0);
+  if (globalCount >= GLOBAL_BURST_LIMIT) {
+    return responseJson({ ok: false, error: "Too many submissions right now — please try again in a few minutes" });
+  }
+  const studentKey = (
+    "p_cd_" +
+    practiceSetId.slice(0, 25) +
+    "_" +
+    studentClass.toLowerCase().replace(/[^a-z0-9]/g, "") +
+    "_" +
+    studentSection.toLowerCase().replace(/[^a-z0-9]/g, "") +
+    "_" +
+    rollNo.toLowerCase().replace(/[^a-z0-9]/g, "")
+  ).slice(0, 120);
+  if (cache.get(studentKey)) {
+    return responseJson({ ok: false, error: "You already submitted recently. Please wait 5 minutes before submitting again." });
+  }
+  cache.put(globalKey, String(globalCount + 1), 300);
+  cache.put(studentKey, "1", STUDENT_COOLDOWN_SECONDS);
 
   const numericalScore =
     payload.numerical_score !== undefined && payload.numerical_score !== null ? Number(payload.numerical_score) : "";
   const numericalTotal =
     payload.numerical_total !== undefined && payload.numerical_total !== null ? Number(payload.numerical_total) : "";
-  const answers = payload.answers || {};
 
   // Process any inline legacy base64 outside the lock
   const processedAnswers = {};
-  const questionKeys = Object.keys(answers).sort(sortQuestionKeys_);
   let driveFolder = null;
 
   for (let i = 0; i < questionKeys.length; i++) {
@@ -183,28 +238,35 @@ function handleSubmitPractice_(payload) {
       let fileUrl = String(ans.file_url || ans.image_url || "").trim();
 
       if (!fileUrl && ans.image_base64) {
+        const base64Data = String(ans.image_base64).replace(/^data:[^;]+;base64,/, "");
+        if (base64Data.length > Math.ceil((MAX_UPLOAD_BYTES * 4) / 3) + 16) {
+          return responseJson({ ok: false, error: "Attached image too large (max 2 MB)" });
+        }
+        const decodedBytes = Utilities.base64Decode(base64Data);
+        if (decodedBytes.length > MAX_UPLOAD_BYTES) {
+          return responseJson({ ok: false, error: "Attached image too large (max 2 MB)" });
+        }
         if (!driveFolder) driveFolder = getOrCreateDriveFolder_(practiceSetId);
         const mimeType = String(ans.image_mime || "image/jpeg");
         const ext = ALLOWED_MIME_TYPES[mimeType] || "jpg";
         const cleanRoll = rollNo.replace(/[^a-zA-Z0-9_-]/g, "_") || "anon";
         const cleanName = studentName.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40);
         const fileName = qKey + "_Roll" + cleanRoll + "_" + cleanName + "_" + Date.now() + "." + ext;
-        const base64Data = String(ans.image_base64).replace(/^data:[^;]+;base64,/, "");
-        const blob = Utilities.newBlob(Utilities.base64Decode(base64Data), mimeType, fileName);
+        const blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
         const driveFile = driveFolder.createFile(blob);
         driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
         fileUrl = driveFile.getUrl();
       }
 
       if (textPart && fileUrl) {
-        processedAnswers[qKey] = textPart + "\n\n[Attachment]: " + fileUrl;
+        processedAnswers[qKey] = sanitizeCell_(textPart) + "\n\n[Attachment]: " + fileUrl;
       } else if (fileUrl) {
         processedAnswers[qKey] = fileUrl;
       } else {
-        processedAnswers[qKey] = textPart || "(No answer)";
+        processedAnswers[qKey] = sanitizeCell_(textPart) || "(No answer)";
       }
     } else {
-      processedAnswers[qKey] = ans !== undefined && ans !== null ? ans : "(No answer)";
+      processedAnswers[qKey] = ans !== undefined && ans !== null ? sanitizeCell_(ans) : "(No answer)";
     }
   }
 
@@ -398,10 +460,10 @@ function appendToGoogleSheet_(data) {
   const timestampStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "GMT+5:45", "yyyy-MM-dd HH:mm:ss");
   const rowData = [
     timestampStr,
-    data.studentName,
-    data.studentClass,
-    data.studentSection,
-    data.rollNo,
+    sanitizeCell_(data.studentName),
+    sanitizeCell_(data.studentClass),
+    sanitizeCell_(data.studentSection),
+    sanitizeCell_(data.rollNo),
     data.numericalScore !== "" ? data.numericalScore : "N/A",
     data.numericalTotal !== "" ? data.numericalTotal : "N/A",
     "",

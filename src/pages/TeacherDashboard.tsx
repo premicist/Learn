@@ -9,10 +9,15 @@ import {
   type WritingAnswerData,
 } from '../lib/googleDriveSubmission'
 import {
+  fetchScheduledPublishStatus,
+  fetchScheduledSubmissions,
   fetchScheduledTestLiveStats,
   formatScheduledDate,
   getScheduledTestStatus,
+  gradeScheduledSubmission,
+  publishScheduledResults,
   scheduledTestsEnabled,
+  type ScheduledSubmissionRow,
   type ScheduledTestLiveStats,
 } from '../lib/scheduledTests'
 import { scheduledTests } from '../data/content'
@@ -118,6 +123,16 @@ export default function TeacherDashboard() {
   const [liveError, setLiveError] = useState('')
   const [liveRefreshing, setLiveRefreshing] = useState(false)
   const [liveNow, setLiveNow] = useState(Date.now())
+  const [scheduledSubs, setScheduledSubs] = useState<ScheduledSubmissionRow[]>([])
+  const [scheduledSubsLoading, setScheduledSubsLoading] = useState(false)
+  const [scheduledSubsError, setScheduledSubsError] = useState('')
+  const [resultsPublished, setResultsPublished] = useState(false)
+  const [publishingResults, setPublishingResults] = useState(false)
+  const [reviewingScheduled, setReviewingScheduled] = useState<ScheduledSubmissionRow | null>(null)
+  const [schedQMarks, setSchedQMarks] = useState<Record<number, string>>({})
+  const [schedGradeInput, setSchedGradeInput] = useState('')
+  const [schedRemarksInput, setSchedRemarksInput] = useState('')
+  const [schedGradingState, setSchedGradingState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
 
   const monitorTest = monitorTests.find((t) => t.id === monitorTestId)
   const monitorStatus = monitorTest ? getScheduledTestStatus(monitorTest, liveNow) : null
@@ -147,14 +162,52 @@ export default function TeacherDashboard() {
     setLiveRefreshing(false)
   }, [monitorTestId, accessKey, isDemoMode])
 
+  const loadScheduledSubs = useCallback(async () => {
+    if (!monitorTestId || !accessKey || isDemoMode || !scheduledTestsEnabled) return
+    setScheduledSubsLoading(true)
+    setScheduledSubsError('')
+    const [subsRes, pubStatus] = await Promise.all([
+      fetchScheduledSubmissions(monitorTestId, accessKey),
+      fetchScheduledPublishStatus(monitorTestId),
+    ])
+    if (subsRes.ok) {
+      setScheduledSubs(subsRes.rows)
+    } else if (subsRes.error !== 'not-configured') {
+      setScheduledSubsError(subsRes.error)
+    }
+    setResultsPublished(pubStatus)
+    setScheduledSubsLoading(false)
+  }, [monitorTestId, accessKey, isDemoMode])
+
   useEffect(() => {
     if (!monitorTestId || !accessKey || isDemoMode || !scheduledTestsEnabled) return
     void loadLiveStats()
+    void loadScheduledSubs()
     const timer = window.setInterval(() => {
       void loadLiveStats()
     }, 15_000)
     return () => window.clearInterval(timer)
-  }, [loadLiveStats, monitorTestId, accessKey, isDemoMode])
+  }, [loadLiveStats, loadScheduledSubs, monitorTestId, accessKey, isDemoMode])
+
+  const openScheduledReview = (row: ScheduledSubmissionRow) => {
+    setReviewingScheduled(row)
+    setSchedQMarks({})
+    setSchedGradeInput(row.teacher_grade || (row.numerical_total > 0 ? String(row.numerical_score) : ''))
+    setSchedRemarksInput(row.teacher_remarks || '')
+    setSchedGradingState('idle')
+  }
+
+  const handleTogglePublish = async () => {
+    if (!monitorTestId || !accessKey) return
+    setPublishingResults(true)
+    const res = await publishScheduledResults(monitorTestId, accessKey, !resultsPublished)
+    if (res.ok) {
+      setResultsPublished(res.published)
+    } else {
+      setLiveError(res.error)
+    }
+    setPublishingResults(false)
+  }
 
   const loadSubmissions = async (key: string) => {
     const trimmed = key.trim()
@@ -470,10 +523,25 @@ export default function TeacherDashboard() {
                     <button
                       type="button"
                       className="teacher-btn-secondary"
-                      onClick={() => void loadLiveStats()}
-                      disabled={liveRefreshing}
+                      onClick={() => {
+                        void loadLiveStats()
+                        void loadScheduledSubs()
+                      }}
+                      disabled={liveRefreshing || scheduledSubsLoading}
                     >
-                      {liveRefreshing ? 'Refreshing…' : '↻ Refresh now'}
+                      {liveRefreshing || scheduledSubsLoading ? 'Refreshing…' : '↻ Refresh'}
+                    </button>
+                    <button
+                      type="button"
+                      className={resultsPublished ? 'teacher-btn-secondary' : 'teacher-btn-primary'}
+                      onClick={() => void handleTogglePublish()}
+                      disabled={publishingResults}
+                    >
+                      {publishingResults
+                        ? 'Updating…'
+                        : resultsPublished
+                          ? '✓ Results Published (Unpublish)'
+                          : '📢 Publish Results'}
                     </button>
                   </div>
                 </div>
@@ -558,6 +626,58 @@ export default function TeacherDashboard() {
                     Live activity will appear as soon as students start the test.
                   </p>
                 )}
+
+                {/* Scheduled Test Submissions & Grading Table */}
+                <div style={{ marginTop: '1.15rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                    <strong>Submitted Answer Sheets ({scheduledSubs.length})</strong>
+                    {scheduledSubsError && <span className="teacher-error-banner">{scheduledSubsError}</span>}
+                  </div>
+                  {scheduledSubs.length === 0 ? (
+                    <p className="teacher-live-empty">
+                      {scheduledSubsLoading ? 'Loading submitted answers…' : 'No submitted answer sheets for this test yet.'}
+                    </p>
+                  ) : (
+                    <table className="teacher-live-table">
+                      <thead>
+                        <tr>
+                          <th>Student</th>
+                          <th>Class &amp; Section</th>
+                          <th>Roll No</th>
+                          <th>Submitted</th>
+                          <th>Marks</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {scheduledSubs.map((sub) => (
+                          <tr key={`${sub.row_number}-${sub.roll_no}`}>
+                            <td><strong>{sub.student_name}</strong></td>
+                            <td>Class {sub.class} - {sub.section}</td>
+                            <td>{sub.roll_no}</td>
+                            <td>{sub.submitted_at ? new Date(sub.submitted_at).toLocaleString() : '—'}</td>
+                            <td>
+                              {sub.teacher_grade
+                                ? <strong>{sub.teacher_grade}</strong>
+                                : sub.numerical_total > 0
+                                  ? `${sub.numerical_score}/${sub.numerical_total} (auto)`
+                                  : 'Ungraded'}
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="teacher-btn-primary"
+                                onClick={() => openScheduledReview(sub)}
+                              >
+                                Review &amp; Grade
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
               </div>
             )}
 
@@ -892,6 +1012,175 @@ export default function TeacherDashboard() {
                     </div>
                   )
                 })()}
+              </div>
+            )}
+
+            {/* Scheduled Test Review & Per-Question Grading Modal */}
+            {reviewingScheduled && (
+              <div
+                className="test-notice-modal-backdrop"
+                onClick={() => setReviewingScheduled(null)}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Review scheduled test submission"
+              >
+                <div
+                  className="test-notice-modal"
+                  style={{ maxWidth: '860px', width: '95vw', maxHeight: '88vh', overflowY: 'auto' }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    className="test-notice-modal__close"
+                    onClick={() => setReviewingScheduled(null)}
+                    aria-label="Close review"
+                  >
+                    ✕
+                  </button>
+                  <span className="test-notice-bar__pill is-live">Scheduled Test Review</span>
+                  <h2>{reviewingScheduled.student_name}</h2>
+                  <p className="test-notice-modal__meta">
+                    Class {reviewingScheduled.class} · Section {reviewingScheduled.section} · Roll No {reviewingScheduled.roll_no}
+                  </p>
+
+                  <div style={{ display: 'grid', gap: '1rem', margin: '1rem 0' }}>
+                    {(monitorTest?.questions || []).map((q, qIdx) => {
+                      type SchedAtt = { url: string; kind?: string; fileName?: string }
+                      type SchedAnsObj = {
+                        text?: string
+                        image_url?: string
+                        image_mime?: string
+                        attachments?: SchedAtt[]
+                      }
+                      const ans = reviewingScheduled.answers[`q${qIdx + 1}`]
+                      const ansObj = (ans && typeof ans === 'object' ? ans : null) as SchedAnsObj | null
+                      const typedText =
+                        typeof ans === 'string' || typeof ans === 'number'
+                          ? String(ans)
+                          : ansObj?.text || ''
+                      const rawAttachments: SchedAtt[] = Array.isArray(ansObj?.attachments)
+                        ? ansObj.attachments
+                        : ansObj?.image_url
+                          ? [{ url: ansObj.image_url, kind: ansObj.image_mime?.includes('pdf') ? 'pdf' : 'image', fileName: 'Attachment' }]
+                          : []
+
+                      return (
+                        <div key={qIdx} style={{ border: '1px solid var(--line)', borderRadius: '10px', padding: '0.85rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                            <strong>Q{qIdx + 1} ({q.points} {q.points === 1 ? 'mark' : 'marks'})</strong>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem' }}>
+                              <span>Mark:</span>
+                              <input
+                                type="number"
+                                step="0.5"
+                                min={0}
+                                max={q.points}
+                                style={{ width: '72px', padding: '0.25rem 0.4rem' }}
+                                value={schedQMarks[qIdx] ?? ''}
+                                onChange={(e) => {
+                                  const next = { ...schedQMarks, [qIdx]: e.target.value }
+                                  setSchedQMarks(next)
+                                  const sum = Object.values(next).reduce((acc, v) => {
+                                    const n = Number.parseFloat(v)
+                                    return acc + (Number.isFinite(n) ? n : 0)
+                                  }, 0)
+                                  setSchedGradeInput(String(sum))
+                                }}
+                                placeholder={`/${q.points}`}
+                              />
+                            </label>
+                          </div>
+                          <p style={{ fontSize: '0.88rem', color: 'var(--ink-soft)', margin: '0 0 0.5rem' }}>{q.question}</p>
+
+                          {typedText && (
+                            <div style={{ background: 'var(--paper-soft, #f8fafc)', padding: '0.6rem', borderRadius: '8px', whiteSpace: 'pre-wrap', marginBottom: '0.5rem' }}>
+                              {typedText}
+                            </div>
+                          )}
+
+                          {rawAttachments.length > 0 && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+                              {rawAttachments.map((att, ai) => {
+                                const fileId = extractDriveFileId(att.url)
+                                return (
+                                  <div key={ai} style={{ border: '1px solid var(--line)', borderRadius: '8px', padding: '0.45rem', minWidth: '180px' }}>
+                                    {fileId && att.kind !== 'pdf' ? (
+                                      <a href={att.url} target="_blank" rel="noopener noreferrer">
+                                        <img
+                                          src={`https://drive.google.com/thumbnail?id=${fileId}&sz=w400`}
+                                          alt={`Q${qIdx + 1} Page ${ai + 1}`}
+                                          style={{ maxWidth: '220px', maxHeight: '180px', borderRadius: '6px', display: 'block', marginBottom: '0.35rem' }}
+                                        />
+                                      </a>
+                                    ) : null}
+                                    <a href={att.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                                      {att.kind === 'pdf' ? '📄 Open PDF' : '🖼️ Open Photo'} ({att.fileName || `Page ${ai + 1}`}) ↗
+                                    </a>
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          )}
+
+                          {!typedText && rawAttachments.length === 0 && (
+                            <p style={{ fontSize: '0.82rem', color: 'var(--ink-soft)', margin: 0 }}>No answer submitted.</p>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  <form
+                    style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'flex-end', borderTop: '1px solid var(--line)', paddingTop: '0.9rem' }}
+                    onSubmit={async (e) => {
+                      e.preventDefault()
+                      if (!accessKey || !reviewingScheduled.row_number) return
+                      setSchedGradingState('saving')
+                      const res = await gradeScheduledSubmission(
+                        accessKey,
+                        reviewingScheduled.row_number,
+                        schedGradeInput.trim(),
+                        schedRemarksInput.trim(),
+                      )
+                      if (res.ok) {
+                        setSchedGradingState('saved')
+                        setScheduledSubs((prev) =>
+                          prev.map((r) =>
+                            r.row_number === reviewingScheduled.row_number
+                              ? { ...r, teacher_grade: schedGradeInput.trim(), teacher_remarks: schedRemarksInput.trim() }
+                              : r,
+                          ),
+                        )
+                      } else {
+                        setSchedGradingState('error')
+                      }
+                    }}
+                  >
+                    <label style={{ display: 'grid', gap: '0.25rem' }}>
+                      <span>Total Marks</span>
+                      <input
+                        value={schedGradeInput}
+                        onChange={(e) => setSchedGradeInput(e.target.value)}
+                        placeholder="e.g. 34"
+                        style={{ width: '110px', padding: '0.45rem' }}
+                      />
+                    </label>
+                    <label style={{ display: 'grid', gap: '0.25rem', flex: 1, minWidth: '200px' }}>
+                      <span>Remarks</span>
+                      <input
+                        value={schedRemarksInput}
+                        onChange={(e) => setSchedRemarksInput(e.target.value)}
+                        placeholder="Feedback for student..."
+                        style={{ padding: '0.45rem' }}
+                      />
+                    </label>
+                    <button type="submit" className="teacher-btn-primary" disabled={schedGradingState === 'saving'}>
+                      {schedGradingState === 'saving' ? 'Saving…' : 'Save Marks to Sheet 2'}
+                    </button>
+                    {schedGradingState === 'saved' && <span>✓ Saved</span>}
+                    {schedGradingState === 'error' && <span>✗ Failed to save</span>}
+                  </form>
+                </div>
               </div>
             )}
           </>

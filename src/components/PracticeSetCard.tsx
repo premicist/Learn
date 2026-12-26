@@ -113,6 +113,8 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
   })
 
   const [submitted, setSubmitted] = useState(false)
+  const [honeypot, setHoneypot] = useState('')
+  const mountedAtRef = useRef(Date.now())
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   const [uploadStatus, setUploadStatus] = useState('')
   const [submitError, setSubmitError] = useState('')
@@ -229,6 +231,11 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
   }
 
   async function handleSubmit() {
+    if (honeypot.trim() !== '') return
+    if (Date.now() - mountedAtRef.current < 10_000) {
+      setSubmitError('Please review the questions for a few seconds before submitting.')
+      return
+    }
     if (!hasAnyAnswer) return
     setSubmitError('')
     setSaveState('saving')
@@ -377,6 +384,16 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
               required
             />
           </label>
+          <input
+            type="text"
+            name="website"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }}
+          />
           <button type="submit" className="practice-card__start" disabled={!studentReady}>
             Start practice set →
           </button>
