@@ -466,7 +466,11 @@ function Home() {
 
                 <div className="home-note-card__footer">
                   <time dateTime={note.date}>{formatDate(note.date)}</time>
-                  <Link to={`/notes/${note.id}`} className="home-note-card__link">
+                  <Link
+                    to={`/notes/${note.id}`}
+                    className="home-note-card__link"
+                    aria-label={`Read note: ${note.title}`}
+                  >
                     Read Note →
                   </Link>
                 </div>

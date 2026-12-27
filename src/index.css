@@ -5,7 +5,7 @@
   --grid-line: rgba(18, 42, 58, 0.07);
   --ink: #122a3a;
   --ink-soft: #47607a;
-  --ink-faint: #8098ab;
+  --ink-faint: #556a7c;
   --line: #dde5e2;
 
   --teal: #146b63;
@@ -13,6 +13,7 @@
   --teal-tint: #e3efec;
 
   --gold: #b4872a;
+  --gold-text: #825e10;
   --gold-tint: #f7ecd4;
 
   --red: #b23a2b;
@@ -42,6 +43,7 @@
   --teal-tint: rgba(45, 212, 191, 0.16);
 
   --gold: #facc15;
+  --gold-text: #facc15;
   --gold-tint: rgba(250, 204, 21, 0.16);
 
   --red: #f87171;
@@ -90,7 +92,7 @@
   --grid-line: rgba(70, 50, 30, 0.06);
   --ink: #2c2217;
   --ink-soft: #635343;
-  --ink-faint: #988574;
+  --ink-faint: #6a5846;
   --line: #e4d8c7;
 
   --teal: #236e5f;
@@ -98,6 +100,7 @@
   --teal-tint: #ebdcd0;
 
   --gold: #a8721c;
+  --gold-text: #7d520e;
   --gold-tint: #f3e6cd;
 
   --red: #a43a29;
@@ -226,7 +229,7 @@ main {
   max-width: 1240px;
   margin: 0 auto;
   padding: 32px clamp(24px, 5vw, 72px) 48px;
-  min-height: calc(100vh - 140px);
+  min-height: calc(100svh - var(--navbar-height, 56px));
 }
 
 section {
@@ -307,9 +310,9 @@ h2 {
   font-family: var(--font-mono);
   font-size: 0.65rem;
   font-weight: 700;
-  color: var(--gold);
+  color: #e8c56b;
   letter-spacing: 0.08em;
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  background: color-mix(in srgb, #e8c56b 18%, transparent);
   padding: 2px 6px;
   border-radius: 4px;
 }
@@ -662,7 +665,7 @@ h2 {
   --grid-line: rgba(18, 42, 58, 0.07);
   --ink: #122a3a;
   --ink-soft: #47607a;
-  --ink-faint: #8098ab;
+  --ink-faint: #556a7c;
   --line: #dde5e2;
 
   --teal: #146b63;
@@ -670,6 +673,7 @@ h2 {
   --teal-tint: #e3efec;
 
   --gold: #b4872a;
+  --gold-text: #825e10;
   --gold-tint: #f7ecd4;
 
   --red: #b23a2b;
@@ -699,6 +703,7 @@ h2 {
   --teal-tint: rgba(45, 212, 191, 0.16);
 
   --gold: #facc15;
+  --gold-text: #facc15;
   --gold-tint: rgba(250, 204, 21, 0.16);
 
   --red: #f87171;
@@ -747,7 +752,7 @@ h2 {
   --grid-line: rgba(70, 50, 30, 0.06);
   --ink: #2c2217;
   --ink-soft: #635343;
-  --ink-faint: #988574;
+  --ink-faint: #6a5846;
   --line: #e4d8c7;
 
   --teal: #236e5f;
@@ -755,6 +760,7 @@ h2 {
   --teal-tint: #ebdcd0;
 
   --gold: #a8721c;
+  --gold-text: #7d520e;
   --gold-tint: #f3e6cd;
 
   --red: #a43a29;
@@ -855,7 +861,7 @@ main {
   max-width: 1240px;
   margin: 0 auto;
   padding: 32px clamp(24px, 5vw, 72px) 48px;
-  min-height: calc(100vh - 140px);
+  min-height: calc(100svh - var(--navbar-height, 56px));
 }
 
 section {
@@ -1068,7 +1074,7 @@ h2 {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--gold);
+  color: var(--gold-text);
   letter-spacing: 0.08em;
   display: block;
   margin-bottom: 10px;
@@ -11167,7 +11173,7 @@ main:has(.whiteboard-page) {
 }
 
 .activity-dot-col.is-today .activity-dot-col__label {
-  color: var(--gold);
+  color: var(--gold-text);
   font-weight: 800;
 }
 
@@ -11290,7 +11296,7 @@ main:has(.whiteboard-page) {
 
 .market-kpi strong { color: var(--ink); }
 .market-kpi--price strong { color: var(--teal-deep); }
-.market-kpi--qty strong { color: var(--gold); }
+.market-kpi--qty strong { color: var(--gold-text); }
 
 .market-simulator__canvas-wrap {
   background: var(--paper);
@@ -11414,7 +11420,7 @@ main:has(.whiteboard-page) {
 }
 
 .market-slider-name--demand { color: var(--teal); }
-.market-slider-name--supply { color: var(--gold); }
+.market-slider-name--supply { color: var(--gold-text); }
 .market-slider-val {
   font-family: var(--font-mono);
   font-size: 0.68rem;

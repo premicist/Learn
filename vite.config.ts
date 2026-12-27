@@ -13,25 +13,7 @@ export default defineConfig({
     'process.env.IS_PREACT': JSON.stringify('false'),
   },
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/katex')) {
-            return 'vendor-katex'
-          }
-          if (id.includes('node_modules/@supabase')) {
-            return 'vendor-supabase'
-          }
-          if (
-            id.includes('node_modules/react-markdown') ||
-            id.includes('node_modules/rehype') ||
-            id.includes('node_modules/remark') ||
-            id.includes('node_modules/micromark')
-          ) {
-            return 'vendor-markdown'
-          }
-        },
-      },
-    },
+    // Let Vite 8 / Rolldown code-split naturally along React.lazy() boundaries
+    // so KaTeX and react-markdown never get pulled into the initial homepage bundle.
   },
 })
