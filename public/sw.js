@@ -2,7 +2,7 @@
 // - Cache-first for content-hashed /assets/* (bypasses GH Pages' 10m Cache-Control TTL)
 // - Stale-while-revalidate for /content/*, /search-index.json, /formulas-index.json, images & icons
 // - Network-first with cached fallback for HTML navigations
-const CACHE_NAME = 'econ-learn-v1'
+const CACHE_NAME = 'econ-learn-v2'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
