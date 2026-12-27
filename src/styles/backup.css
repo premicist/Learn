@@ -1,0 +1,146 @@
+/* Lazy stylesheet imported only when StudyBackupModal opens */
+.backup-dialog {
+  width: min(520px, calc(100vw - 1.5rem));
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper-card);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(10, 24, 34, 0.35);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.backup-dialog::backdrop {
+  background: rgba(10, 24, 34, 0.65);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.backup-shell {
+  padding: 1.15rem 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.backup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.65rem;
+}
+
+.backup-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.backup-close {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.backup-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.backup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.backup-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.backup-btn--primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .backup-btn--primary {
+  color: #062a27;
+}
+
+.backup-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  resize: vertical;
+}
+
+.backup-file-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  border: 1px dashed var(--teal);
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.backup-file-label input {
+  display: none;
+}
+
+.backup-status {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.backup-status--error {
+  background: var(--red-tint);
+  color: var(--red);
+}
+
+@media (max-width: 640px) {
+  .backup-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .backup-actions {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,335 @@
+/* Lazy stylesheet imported only by EconomicsLabs (/labs) */
+.labs-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.labs-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.labs-header h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+}
+
+.labs-header p {
+  margin: 0;
+  color: var(--ink-soft);
+  max-width: 68ch;
+}
+
+.labs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.labs-tab {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.labs-tab:hover {
+  border-color: var(--teal);
+  color: var(--teal-deep);
+}
+
+.labs-tab.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .labs-tab.is-active {
+  color: #062a27;
+}
+
+.lab-card {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.35rem;
+  box-shadow: var(--shadow);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(250px, 1fr);
+  gap: 1.35rem;
+  align-items: start;
+}
+
+.lab-card--single {
+  grid-template-columns: 1fr;
+}
+
+.lab-canvas-wrap {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+
+.lab-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.lab-axis-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+
+.lab-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lab-controls h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.lab-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.lab-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.lab-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lab-slider-label span:last-child {
+  font-family: var(--font-mono);
+  color: var(--teal-deep);
+}
+
+.lab-slider-group input[type='range'] {
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.lab-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.lab-kpi {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.lab-kpi__label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lab-kpi strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+
+.lab-kpi--teal strong { color: var(--teal-deep); }
+.lab-kpi--gold strong { color: var(--gold-text); }
+.lab-kpi--red strong { color: var(--red); }
+
+.lab-insight {
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--teal);
+  background: var(--teal-tint);
+  border-radius: 0 10px 10px 0;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .lab-insight {
+  background: rgba(45, 212, 191, 0.12);
+}
+
+.lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.lab-legend__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.lab-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lab-pill-btn {
+  min-height: 40px;
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lab-pill-btn.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .lab-pill-btn.is-active {
+  color: #062a27;
+}
+
+.lab-problem-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.lab-problem-prompt {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  margin: 0;
+}
+
+.lab-problem-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.lab-problem-form input {
+  min-height: 44px;
+  width: 180px;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.lab-btn-primary {
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px;
+  border: none;
+  background: var(--teal);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .lab-btn-primary {
+  color: #062a27;
+}
+
+.lab-btn-secondary {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lab-feedback {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.lab-feedback--ok {
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.lab-feedback--err {
+  background: var(--red-tint);
+  color: var(--red);
+}
+
+.lab-solution {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: var(--paper-card);
+  border: 1px dashed var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  white-space: pre-line;
+  color: var(--ink);
+}
+
+@media (max-width: 820px) {
+  .lab-card {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .lab-problem-form input,
+  .lab-problem-form button {
+    width: 100%;
+  }
+}

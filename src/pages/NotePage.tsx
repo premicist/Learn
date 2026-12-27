@@ -278,6 +278,34 @@ function NotePage() {
             </svg>
             <span>Flashcards</span>
           </button>
+          {(() => {
+            const explicitPairs: Record<string, string> = {
+              'class11-nepali-production': 'class11-production-theory',
+              'class11-production-theory': 'class11-nepali-production',
+            }
+            const candidateId =
+              explicitPairs[note.id] ||
+              (note.id.includes('-nepali-')
+                ? note.id.replace('-nepali-', '-')
+                : note.id.startsWith('class11-')
+                  ? note.id.replace(/^class11-/, 'class11-nepali-')
+                  : '')
+            const pairedNote = candidateId ? notes.find((item) => item.id === candidateId) : undefined
+            if (!pairedNote) return null
+            const isCurrentlyNepali = note.id.includes('-nepali-')
+            return (
+              <>
+                <span aria-hidden="true">·</span>
+                <Link
+                  to={`/notes/${pairedNote.id}`}
+                  className="note-page__print-pill"
+                  title={isCurrentlyNepali ? 'Read English version of this note' : 'यो नोट नेपालीमा पढ्नुहोस्'}
+                >
+                  {isCurrentlyNepali ? 'Read in English' : 'नेपालीमा पढ्नुहोस्'}
+                </Link>
+              </>
+            )
+          })()}
         </div>
         <h1>{note.title}</h1>
         <p className="note-page__summary">{note.summary}</p>

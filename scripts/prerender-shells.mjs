@@ -98,21 +98,34 @@ function injectMeta(html, { title, description, url, image, type = 'website' }) 
   return result
 }
 
+function injectJsonLd(html, schemaObject) {
+  const safeJson = JSON.stringify(schemaObject).replace(/</g, '\\u003c')
+  return html.replace(
+    '</head>',
+    `  <script type="application/ld+json">${safeJson}</script>\n  </head>`,
+  )
+}
+
 const subrouteTemplateHtml = templateHtml
   .replace(/\s*<style id="hero-critical-css">[\s\S]*?<\/style>/i, '')
   .replace(/<!--HERO_SHELL_START-->[\s\S]*?<!--HERO_SHELL_END-->/i, '')
+  // Remove root homepage WebSite JSON-LD on sub-routes so each route owns its schema
+  .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/i, '')
 
-function writeShell(routePath, meta) {
+function writeShell(routePath, meta, jsonLd) {
   const cleanRoute = routePath.replace(/^\//, '').replace(/\/$/, '')
   if (!cleanRoute) return // Don't overwrite dist/index.html root
 
   const targetDir = path.join(distDir, cleanRoute)
   mkdirSync(targetDir, { recursive: true })
 
-  const outputHtml = injectMeta(subrouteTemplateHtml, {
+  let outputHtml = injectMeta(subrouteTemplateHtml, {
     ...meta,
     url: `${siteUrl}/${cleanRoute}`,
   })
+  if (jsonLd) {
+    outputHtml = injectJsonLd(outputHtml, jsonLd)
+  }
 
   writeFileSync(path.join(targetDir, 'index.html'), outputHtml, 'utf8')
 }
@@ -125,12 +138,43 @@ if (existsSync(notesDir)) {
     const raw = readFileSync(path.join(notesDir, file), 'utf8')
     const { data } = matter(raw)
     const id = file.replace(/\.md$/, '')
-    writeShell(`/notes/${id}`, {
-      title: `${data.title || id} — Prem Pokhrel ECON`,
-      description: data.summary || `Read comprehensive study notes on ${data.title || id}.`,
-      image: data.image || '',
-      type: 'article',
-    })
+    const noteTitle = data.title || id
+    const noteDesc = data.summary || `Read comprehensive study notes on ${noteTitle}.`
+    const noteUrl = `${siteUrl}/notes/${id}`
+    const isNepali = id.includes('-nepali-')
+    writeShell(
+      `/notes/${id}`,
+      {
+        title: `${noteTitle} — Prem Pokhrel ECON`,
+        description: noteDesc,
+        image: data.image || '',
+        type: 'article',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'LearningResource',
+            name: noteTitle,
+            description: noteDesc,
+            url: noteUrl,
+            inLanguage: isNepali ? 'ne' : 'en',
+            educationalLevel: data.subjectId || 'economics',
+            learningResourceType: 'Study Note',
+            isAccessibleForFree: true,
+            author: { '@type': 'Person', name: 'Prem Pokhrel' },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+              { '@type': 'ListItem', position: 2, name: 'Notes', item: `${siteUrl}/notes` },
+              { '@type': 'ListItem', position: 3, name: noteTitle, item: noteUrl },
+            ],
+          },
+        ],
+      },
+    )
     shellCount++
   }
 }
@@ -166,11 +210,24 @@ for (const level of taxonomy.levels || []) {
 }
 
 for (const subject of taxonomy.subjects || []) {
-  writeShell(`/subjects/${subject.id}`, {
-    title: `${subject.title} — Study Materials & Units`,
-    description: subject.description || `Explore guided units, notes, and quizzes for ${subject.title}.`,
-    type: 'website',
-  })
+  const subjUrl = `${siteUrl}/subjects/${subject.id}`
+  writeShell(
+    `/subjects/${subject.id}`,
+    {
+      title: `${subject.title} — Study Materials & Units`,
+      description: subject.description || `Explore guided units, notes, and quizzes for ${subject.title}.`,
+      type: 'website',
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Course',
+      name: subject.title,
+      description: subject.description || `Economics curriculum for ${subject.title}.`,
+      url: subjUrl,
+      isAccessibleForFree: true,
+      provider: { '@type': 'EducationalOrganization', name: 'Prem Pokhrel ECON', url: `${siteUrl}/` },
+    },
+  )
   shellCount++
 }
 
@@ -185,6 +242,8 @@ const primaryRoutes = [
   { route: '/practice-sets/tests', title: 'Practice Tests — Practice | Prem Pokhrel ECON', description: 'Self-paced untimed economics practice tests with photo and PDF upload.' },
   { route: '/tests', title: 'Scheduled Tests & Results — Prem Pokhrel ECON', description: 'Live and upcoming scheduled economics tests, schedules, and published Top-10 leaderboards.' },
   { route: '/videos', title: 'Economics Video Lessons — Prem Pokhrel ECON', description: 'Curated video lectures explaining key economics models and calculations.' },
+  { route: '/labs', title: 'Interactive Economics Graph Labs & Numericals — Prem Pokhrel ECON', description: 'Explore elasticity, cost curves, monopoly welfare loss graphs, and unlimited worked numerical problems.' },
+  { route: '/formulas', title: 'Economics Formula Cheat-Sheet Builder — Prem Pokhrel ECON', description: 'Filter and print an instant exam revision sheet of economics formulas from all notes.' },
   { route: '/about', title: 'About Prem Pokhrel — Economics, Explained', description: 'Learn more about Prem Pokhrel and the Economics Learning Platform mission.' },
   { route: '/whiteboard', title: 'Interactive Economics Whiteboard & Diagram Studio', description: 'Free digital blackboard pre-loaded with neoclassical, Keynesian, and market equilibrium curves.' },
   { route: '/teacher', title: 'Teacher Dashboard — Prem Pokhrel ECON', description: 'Filter and export classroom student practice submissions.' },

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { useTheme } from '../utils/useTheme'
 import { useSmartboard } from '../utils/useSmartboard'
+import { usePwaInstall } from '../utils/usePwaInstall'
 const QuickSearchModal = lazy(() => import('./QuickSearchModal'))
 
 interface NavItem {
@@ -24,6 +25,8 @@ const links: NavItem[] = [
     children: [
       { to: '/practice-sets/scheduled', label: 'Scheduled Tests', icon: '🗓️' },
       { to: '/practice-sets/tests', label: 'Practice Tests', icon: '✍️' },
+      { to: '/labs', label: 'Graph Labs', icon: '📈' },
+      { to: '/formulas', label: 'Formula Sheet', icon: '∑' },
     ],
   },
   { to: '/quizzes', label: 'Quizzes', icon: '❓' },
@@ -38,6 +41,7 @@ function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const { theme, toggleNextTheme } = useTheme()
   const { isSmartboard, toggleSmartboard } = useSmartboard()
+  const { canInstall, installApp } = usePwaInstall()
 
   // Handle global keyboard shortcuts
   useEffect(() => {
@@ -213,6 +217,19 @@ function Navbar() {
         </ul>
 
         <div className="navbar__mobile-footer">
+          {canInstall && (
+            <button
+              type="button"
+              className="navbar__mobile-footer-btn is-active"
+              onClick={() => {
+                void installApp()
+                setIsOpen(false)
+              }}
+            >
+              <span>📲 Install App (Offline)</span>
+              <span className="navbar__mobile-status-tag">FREE</span>
+            </button>
+          )}
           <button
             type="button"
             className={`navbar__mobile-footer-btn ${isSmartboard ? 'is-active' : ''}`}
