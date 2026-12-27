@@ -5,8 +5,8 @@ import Footer from './components/Footer'
 import MoveToTop from './components/MoveToTop'
 import ScrollToTop from './components/ScrollToTop'
 import ErrorBoundary from './components/ErrorBoundary'
+import Home from './pages/Home'
 
-const Home = lazy(() => import('./pages/Home'))
 const Subjects = lazy(() => import('./pages/Subjects'))
 const LevelDetails = lazy(() => import('./pages/LevelDetails'))
 const SubjectDetails = lazy(() => import('./pages/SubjectDetails'))
