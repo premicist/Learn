@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router'
-import { useEffect, useState, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useState, useMemo } from 'react'
 import { levels, getSubjectsByLevel, getSubjectById, subjects } from '../data/levels'
 import LevelCard from '../components/LevelCard'
 import SubjectCard from '../components/SubjectCard'
@@ -12,6 +12,8 @@ import { useBookmarks } from '../utils/useBookmarks'
 import { useStudentProfile } from '../utils/useStudentProfile'
 import { notes } from '../data/generated/content'
 import { formatDate } from '../components/NoteCard'
+
+const StudyRecommendations = lazy(() => import('../components/StudyRecommendations'))
 
 type ResumeTab = 'continue' | 'completed' | 'bookmarked'
 
@@ -506,6 +508,16 @@ function Home() {
             </Link>
           </div>
         )}
+
+        <Suspense fallback={null}>
+          <StudyRecommendations
+            completedIds={completedLessonIds}
+            bookmarkedIds={bookmarkedNoteIds}
+            subjectId={activeSubject?.id}
+            title="Recommended Next Steps"
+            limit={3}
+          />
+        </Suspense>
       </section>
 
       {/* Stay Motivated */}

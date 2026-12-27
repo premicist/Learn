@@ -1,7 +1,7 @@
 import '../styles/note-page.css'
 import '../styles/print.css'
 import '../styles/reader-tools.css'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { notes } from '../data/content'
 import type { Note } from '../data/content'
@@ -19,6 +19,8 @@ import NoteEndActions from '../components/NoteEndActions'
 import PrintNoteModal from '../components/PrintNoteModal'
 import ReadingProgressBar from '../components/ReadingProgressBar'
 import { loadNoteBody } from '../lib/noteLoader'
+
+const NoteFlashcards = lazy(() => import('../components/NoteFlashcards'))
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr)
@@ -62,6 +64,7 @@ function NotePage() {
   const [dictQuery, setDictQuery] = useState('')
   const [dictPos, setDictPos] = useState<{ x: number; y: number } | null>(null)
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false)
+  const [isFlashcardsOpen, setIsFlashcardsOpen] = useState(false)
   const [loadedBody, setLoadedBody] = useState(note?.body || '')
   const [bodyLoading, setBodyLoading] = useState(Boolean(note && !note.body))
   const [bodyError, setBodyError] = useState('')
@@ -250,6 +253,31 @@ function NotePage() {
             </svg>
             <span>Print Note</span>
           </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => setIsFlashcardsOpen(true)}
+            className="note-page__print-pill"
+            disabled={bodyLoading || !noteBody}
+            title="Practice auto-generated flashcards from this note"
+            aria-label="Practice flashcards for this note"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="6" width="16" height="14" rx="2" />
+              <path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2" />
+            </svg>
+            <span>Flashcards</span>
+          </button>
         </div>
         <h1>{note.title}</h1>
         <p className="note-page__summary">{note.summary}</p>
@@ -351,6 +379,17 @@ function NotePage() {
         formattedDate={formatDate(note.date)}
         readingTimeStr={readingTime(loadedBody, note.wordCount)}
       />
+      {isFlashcardsOpen && (
+        <Suspense fallback={null}>
+          <NoteFlashcards
+            isOpen={isFlashcardsOpen}
+            onClose={() => setIsFlashcardsOpen(false)}
+            noteId={note.id}
+            noteTitle={note.title}
+            noteBody={noteBody}
+          />
+        </Suspense>
+      )}
     </article>
   )
 }

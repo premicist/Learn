@@ -7,6 +7,7 @@ import matter from 'gray-matter'
 import yaml from 'js-yaml'
 import { validateContent } from './validate-content.mjs'
 import { normalizeVisualBlocks } from './normalize-visual-blocks.mjs'
+import { buildSearchIndex } from './build-search-index.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const contentDir = path.join(root, 'content')
@@ -501,6 +502,8 @@ export function getVideosBySubject(subjectId: string): Video[] {
 `
 writeFileSync(path.join(outDir, 'content.ts'), contentTs)
 
+const searchStats = buildSearchIndex(root)
+
 console.log(
-  `Generated content: ${notes.length} notes, ${blogPosts.length} blog posts, ${quizzes.length} quizzes, ${videos.length} videos, ${subjectsWithFeatured.length} subjects, ${curricula.length} curricula.`,
+  `Generated content: ${notes.length} notes, ${blogPosts.length} blog posts, ${quizzes.length} quizzes, ${videos.length} videos, ${subjectsWithFeatured.length} subjects, ${curricula.length} curricula, ${searchStats.sectionCount} search sections.`,
 )

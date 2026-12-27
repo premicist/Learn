@@ -1,0 +1,115 @@
+/* Lazy stylesheet imported by StudyRecommendations */
+.study-recs {
+  margin: 1.5rem 0 1.15rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.study-recs__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.study-recs__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.study-recs__hint {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.study-recs__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.study-rec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.study-rec-card:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+}
+
+.study-rec-card__badge {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.study-rec-card--quiz .study-rec-card__badge {
+  background: var(--red-tint);
+  color: var(--red);
+}
+
+.study-rec-card--flashcards .study-rec-card__badge {
+  background: var(--gold-tint);
+  color: var(--gold-text);
+}
+
+.study-rec-card strong {
+  font-size: 0.92rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.study-rec-card__reason {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.study-rec-card__cta {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--teal-deep);
+}
+
+@media (max-width: 640px) {
+  .study-recs__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .study-rec-card {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-rec-card {
+    transition: none;
+  }
+  .study-rec-card:hover {
+    transform: none;
+  }
+}

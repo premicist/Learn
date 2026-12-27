@@ -9,7 +9,9 @@ import ResourceCard, { type Resource, type ResourceKind } from '../components/Re
 import ResourceRail from '../components/ResourceRail'
 import Seo from '../components/Seo'
 import ScheduledTestSummary from '../components/ScheduledTestSummary'
+import StudyRecommendations from '../components/StudyRecommendations'
 import { useLessonProgress } from '../utils/useLessonProgress'
+import { useBookmarks } from '../utils/useBookmarks'
 
 type FeaturedSelection = Subject['featured'][number]
 type FeaturedEntry = { selection: FeaturedSelection; resource: Resource; kind: ResourceKind }
@@ -39,7 +41,8 @@ function resolveFeaturedResources(subject: Subject): FeaturedEntry[] {
 function SubjectDetails() {
   const { subjectId } = useParams()
   const subject = subjectId ? getSubjectById(subjectId) : undefined
-  const { isCompleted } = useLessonProgress()
+  const { completed, isCompleted } = useLessonProgress()
+  const { bookmarks } = useBookmarks()
   const [searchQuery, setSearchQuery] = useState('')
 
   const level = subject ? getLevelById(subject.levelId) : undefined
@@ -119,6 +122,14 @@ function SubjectDetails() {
           </div>
         </div>
       )}
+
+      <StudyRecommendations
+        completedIds={completed}
+        bookmarkedIds={bookmarks}
+        subjectId={subject.id}
+        title="Recommended Next Steps"
+        limit={3}
+      />
 
       {/* Featured Resources (Only if pinned) */}
       {featured.length > 0 && (
