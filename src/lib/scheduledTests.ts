@@ -384,6 +384,8 @@ export async function syncScheduledTestConfig(
   teacherToken: string,
   keys: Array<{ question_index: number; answer: number; tolerance: number; points: number }>,
   skipRosterCheck: boolean,
+  opensAt?: string,
+  closesAt?: string,
 ): Promise<{ ok: true; keysCount: number } | { ok: false; error: string }> {
   if (!scheduledScriptUrl) return { ok: false, error: 'Scheduled Script URL not configured' }
   const res = await fetchAppsScriptJson<{ ok: boolean; keysCount?: number; error?: string }>(
@@ -397,6 +399,8 @@ export async function syncScheduledTestConfig(
         token: teacherToken.trim(),
         keys,
         skip_roster_check: skipRosterCheck,
+        ...(opensAt ? { opens_at: opensAt } : {}),
+        ...(closesAt ? { closes_at: closesAt } : {}),
       }),
     },
   )

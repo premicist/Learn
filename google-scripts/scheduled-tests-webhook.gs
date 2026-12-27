@@ -30,6 +30,44 @@ function onOpen() {
 const ACTIVE_SESSION_TTL_SECONDS = 180;
 const ACTIVE_SESSION_STALE_MS = 90000;
 const MAX_ACTIVE_SESSIONS = 50;
+const SUBMIT_GRACE_MS = 2 * 60 * 1000; // 2-minute grace window after closesAt for auto-submit
+const SUBMIT_GLOBAL_BURST_LIMIT = 40; // max 40 submissions per 60 seconds
+const SUBMIT_NAME_COOLDOWN_SECONDS = 120; // block same student_name rotating sections within 2 min
+
+function sanitizeCell_(val) {
+  if (typeof val !== "string") return val;
+  const trimmed = val.trim();
+  if (/^[=+\-@]/.test(trimmed)) return "'" + trimmed;
+  return trimmed;
+}
+
+function getTestWindow_(testId) {
+  if (!testId) return null;
+  const raw = PropertiesService.getScriptProperties().getProperty("TEST_WINDOWS_JSON") || "";
+  if (!raw) return null;
+  try {
+    const map = JSON.parse(raw);
+    const w = map && map[testId];
+    if (!w || !w.opensAt || !w.closesAt) return null;
+    return { opensAt: Number(w.opensAt), closesAt: Number(w.closesAt) };
+  } catch (e) {
+    return null;
+  }
+}
+
+function checkTestWindow_(testId, allowGrace) {
+  const w = getTestWindow_(testId);
+  if (!w || !isFinite(w.opensAt) || !isFinite(w.closesAt)) return { ok: true };
+  const now = Date.now();
+  if (now < w.opensAt) {
+    return { ok: false, reason: "test_not_open", message: "This test has not opened yet." };
+  }
+  const cutoff = w.closesAt + (allowGrace ? SUBMIT_GRACE_MS : 0);
+  if (now >= cutoff) {
+    return { ok: false, reason: "test_closed", message: "This test window has closed." };
+  }
+  return { ok: true };
+}
 
 function setupScheduledTestSheets() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -215,6 +253,13 @@ function handleSessionAction_(payload, isActive) {
     return responseJson({ ok: false, reason: "error", message: "Missing required session details" });
   }
 
+  if (isActive) {
+    const winCheck = checkTestWindow_(testId, false);
+    if (!winCheck.ok) {
+      return responseJson({ ok: false, reason: winCheck.reason, message: winCheck.message });
+    }
+  }
+
   // 1. Roster gate first (open mode when roster is empty or testId is in ScriptProperties OPEN_TEST_IDS)
   if (!isRosterSkippedForTest_(testId) && !isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
     return responseJson({ ok: false, reason: "not_on_roster" });
@@ -338,6 +383,32 @@ function handleSubmitTest_(payload) {
   if (!testId || !studentName || !studentClass || !studentSection || !rollNo) {
     return responseJson({ ok: false, reason: "error", message: "Missing required student or test details" });
   }
+  if (studentName.length > 80 || studentClass.length > 20 || studentSection.length > 20 || rollNo.length > 20) {
+    return responseJson({ ok: false, reason: "error", message: "Invalid student field length" });
+  }
+  if (!answers || typeof answers !== "object" || Object.keys(answers).length === 0) {
+    return responseJson({ ok: false, reason: "error", message: "Missing answers" });
+  }
+
+  // 0. Server-side test window check (enforces opensAt/closesAt synced via sync_test_config)
+  const winCheck = checkTestWindow_(testId, true);
+  if (!winCheck.ok) {
+    return responseJson({ ok: false, reason: winCheck.reason, message: winCheck.message });
+  }
+
+  // 0b. Anti-spam burst & per-name cooldown (blocks scripts rotating sections K/L/M/N/O)
+  const cache = CacheService.getScriptCache();
+  const burstKey = "st_burst_" + testId.slice(0, 40);
+  const burstCount = Number(cache.get(burstKey) || 0);
+  if (burstCount >= SUBMIT_GLOBAL_BURST_LIMIT) {
+    return responseJson({ ok: false, reason: "error", message: "Too many submissions right now — please retry shortly" });
+  }
+  const cleanNameKey = ("st_nm_" + testId.slice(0, 25) + "_" + normalizeName_(studentName)).slice(0, 120);
+  if (cache.get(cleanNameKey)) {
+    return responseJson({ ok: false, reason: "error", message: "Duplicate submission rate-limit reached" });
+  }
+  cache.put(burstKey, String(burstCount + 1), 60);
+  cache.put(cleanNameKey, "1", SUBMIT_NAME_COOLDOWN_SECONDS);
 
   // 1. Check roster (uses 60s ScriptCache; skipped when testId is in ScriptProperties OPEN_TEST_IDS)
   if (!isRosterSkippedForTest_(testId) && !isOnClassRoster_(studentClass, studentSection, rollNo, studentName)) {
@@ -386,12 +457,12 @@ function handleSubmitTest_(payload) {
     const timestampStr = new Date().toISOString();
     sheet.appendRow([
       timestampStr,
-      testId,
-      subjectId,
-      studentName,
-      studentClass,
-      studentSection,
-      rollNo,
+      sanitizeCell_(testId),
+      sanitizeCell_(subjectId),
+      sanitizeCell_(studentName),
+      sanitizeCell_(studentClass),
+      sanitizeCell_(studentSection),
+      sanitizeCell_(rollNo),
       score,
       total,
       JSON.stringify(answers),
@@ -551,6 +622,20 @@ function handleSyncTestConfig_(payload) {
     if (skipRoster && idx === -1) openList.push(testId);
     if (!skipRoster && idx !== -1) openList.splice(idx, 1);
     props.setProperty("OPEN_TEST_IDS", openList.join(","));
+
+    // Update TEST_WINDOWS_JSON in ScriptProperties when opens_at / closes_at are provided
+    const opensAtMs = payload.opens_at ? Date.parse(String(payload.opens_at)) : NaN;
+    const closesAtMs = payload.closes_at ? Date.parse(String(payload.closes_at)) : NaN;
+    if (isFinite(opensAtMs) && isFinite(closesAtMs) && closesAtMs > opensAtMs) {
+      let winMap = {};
+      try {
+        winMap = JSON.parse(props.getProperty("TEST_WINDOWS_JSON") || "{}") || {};
+      } catch (e) {
+        winMap = {};
+      }
+      winMap[testId] = { opensAt: opensAtMs, closesAt: closesAtMs };
+      props.setProperty("TEST_WINDOWS_JSON", JSON.stringify(winMap));
+    }
 
     CacheService.getScriptCache().remove("keys_v1");
     return responseJson({ ok: true, keysCount: newRows.length, skipRoster: skipRoster });

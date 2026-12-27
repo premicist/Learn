@@ -21,8 +21,9 @@ const ALLOWED_MIME_TYPES = {
 };
 
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB decoded file limit
-const GLOBAL_BURST_LIMIT = 60; // max 60 practice submissions per 5 minutes
+const GLOBAL_BURST_LIMIT = 25; // max 25 practice submissions per 2 minutes
 const STUDENT_COOLDOWN_SECONDS = 300; // 1 submission per student per 5 minutes
+const NAME_COOLDOWN_SECONDS = 120; // block same student_name rotating sections/rolls within 2 min
 
 function sanitizeCell_(val) {
   if (typeof val !== "string") return val;
@@ -196,8 +197,24 @@ function handleSubmitPractice_(payload) {
   if (questionKeys.length === 0) {
     return responseJson({ ok: false, error: "Please answer at least one question before submitting" });
   }
+  let hasContent = false;
+  for (let i = 0; i < questionKeys.length; i++) {
+    const val = answers[questionKeys[i]];
+    if (typeof val === "object" && val !== null) {
+      if (String(val.text || "").trim() || String(val.file_url || val.image_url || val.image_base64 || "").trim()) {
+        hasContent = true;
+        break;
+      }
+    } else if (val !== null && val !== undefined && String(val).trim() !== "") {
+      hasContent = true;
+      break;
+    }
+  }
+  if (!hasContent) {
+    return responseJson({ ok: false, error: "Please answer at least one question before submitting" });
+  }
 
-  // Anti-spam cooldown (per student) & global flood circuit-breaker
+  // Anti-spam cooldown (per student & per name) & global flood circuit-breaker
   const cache = CacheService.getScriptCache();
   const globalKey = "p_global_burst";
   const globalCount = Number(cache.get(globalKey) || 0);
@@ -214,11 +231,18 @@ function handleSubmitPractice_(payload) {
     "_" +
     rollNo.toLowerCase().replace(/[^a-z0-9]/g, "")
   ).slice(0, 120);
-  if (cache.get(studentKey)) {
-    return responseJson({ ok: false, error: "You already submitted recently. Please wait 5 minutes before submitting again." });
+  const nameKey = (
+    "p_nm_" +
+    practiceSetId.slice(0, 25) +
+    "_" +
+    studentName.toLowerCase().replace(/[^a-z0-9]/g, "")
+  ).slice(0, 120);
+  if (cache.get(studentKey) || cache.get(nameKey)) {
+    return responseJson({ ok: false, error: "You already submitted recently. Please wait a few minutes before submitting again." });
   }
-  cache.put(globalKey, String(globalCount + 1), 300);
+  cache.put(globalKey, String(globalCount + 1), 120);
   cache.put(studentKey, "1", STUDENT_COOLDOWN_SECONDS);
+  cache.put(nameKey, "1", NAME_COOLDOWN_SECONDS);
 
   const numericalScore =
     payload.numerical_score !== undefined && payload.numerical_score !== null ? Number(payload.numerical_score) : "";

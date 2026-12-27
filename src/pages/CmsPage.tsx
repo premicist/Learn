@@ -461,7 +461,14 @@ export default function CmsPage() {
     setSaving(true)
     setStatusMsg(null)
     try {
-      const res = await syncScheduledTestConfig(testId, token, keys, fm.skipRosterCheck === true)
+      const res = await syncScheduledTestConfig(
+        testId,
+        token,
+        keys,
+        fm.skipRosterCheck === true,
+        String(fm.opensAt || ''),
+        String(fm.closesAt || ''),
+      )
       if (res.ok) {
         sessionStorage.setItem('learn:teacher-key', token.trim())
         setStatusMsg({
