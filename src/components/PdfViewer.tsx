@@ -1,3 +1,5 @@
+import '../styles/pdf.css'
+import '../styles/print.css'
 type PdfViewerProps = {
   src: string
   title?: string

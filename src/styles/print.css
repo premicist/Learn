@@ -1,0 +1,509 @@
+/* ─── Academic Print & PDF Export Stylesheet ─── */
+@media print {
+  /* When printing from PDF modal, hide everything else on the page */
+  body:has(.pdf-modal-backdrop) #root,
+  body.is-printing-pdf #root {
+    display: none !important;
+  }
+
+  html,
+  body {
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 100% !important;
+    position: static !important;
+  }
+
+  /* Print overrides for PDF modal view */
+  .pdf-modal-toolbar {
+    display: none !important;
+  }
+
+  .pdf-modal-backdrop {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .pdf-modal-scroll {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .pdf-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  @page {
+    margin: 14mm 14mm 14mm 14mm;
+    size: auto;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.55 !important;
+    font-family: var(--font-body, system-ui, -apple-system, sans-serif) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* ── Hide all non-printable browser chrome & interactive widgets ── */
+  .navbar,
+  .footer,
+  .hero-actions,
+  .back-link,
+  .content-filters,
+  .note-end-actions,
+  .reading-toolbar,
+  .reading-progress-bar,
+  .reading-progress-wire,
+  .accessibility-menu-btn,
+  .accessibility-menu-modal,
+  .a11y-floating-anchor,
+  .a11y-modal-backdrop,
+  .note-unit-nav,
+  .table-of-contents,
+  .note-slide-viewer,
+  .move-to-top,
+  .unit-sequence-dock,
+  .related-content,
+  .dictionary-popover,
+  .dictionary-backdrop,
+  .practice-image-modal,
+  .note-page__print-pill,
+  .figure-card__btn,
+  .figure-card__actions,
+  .note-table-hint,
+  .interactive-market-curve__controls,
+  .interactive-card__controls,
+  .note-page__image,
+  .note-page__content > .note-page__meta,
+  .note-page__content > h1,
+  .note-page__content > .note-page__summary {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  section,
+  article,
+  .note-page {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
+
+  .note-page__content {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .note-page__body {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #111827 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 10.5pt !important;
+    line-height: 1.55 !important;
+  }
+
+  /* ── Dedicated Academic Print Header ── */
+  .note-print-header {
+    display: block !important;
+    margin-bottom: 18pt !important;
+    padding-bottom: 12pt !important;
+    border-bottom: 1.5pt solid #0f172a !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .note-print-header__top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 8pt !important;
+    padding-bottom: 5pt !important;
+    border-bottom: 0.5pt solid #e2e8f0 !important;
+  }
+
+  .note-print-header__brand {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 6pt !important;
+  }
+
+  .note-print-header__author {
+    font-family: var(--font-display, Georgia, serif) !important;
+    font-size: 13pt !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  .note-print-header__domain {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+    font-size: 8.5pt !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+  }
+
+  .note-print-header__badge {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+    font-size: 7pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    padding: 2pt 6pt !important;
+    border: 0.75pt solid #94a3b8 !important;
+    border-radius: 3pt !important;
+    color: #334155 !important;
+    background: #f8fafc !important;
+    text-transform: uppercase !important;
+  }
+
+  .note-print-header__hierarchy {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6pt 14pt !important;
+    margin-bottom: 10pt !important;
+    padding: 6pt 10pt !important;
+    background: #f8fafc !important;
+    border: 0.75pt solid #cbd5e1 !important;
+    border-radius: 4pt !important;
+  }
+
+  .note-print-header__hierarchy-item {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    gap: 4pt !important;
+  }
+
+  .note-print-header__hierarchy-label {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #64748b !important;
+  }
+
+  .note-print-header__hierarchy-val {
+    font-family: var(--font-body, system-ui, sans-serif) !important;
+    font-size: 9.5pt !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+  }
+
+  .note-print-header__title {
+    font-family: var(--font-display, Georgia, serif) !important;
+    font-size: 20pt !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    margin: 8pt 0 6pt 0 !important;
+  }
+
+  .note-print-header__summary {
+    font-family: var(--font-body, system-ui, sans-serif) !important;
+    font-size: 10pt !important;
+    line-height: 1.45 !important;
+    color: #334155 !important;
+    font-style: italic !important;
+    margin: 0 0 8pt 0 !important;
+    padding-left: 8pt !important;
+    border-left: 2.5pt solid #0f766e !important;
+  }
+
+  .note-print-header__meta {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6pt !important;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+    font-size: 8pt !important;
+    color: #64748b !important;
+  }
+
+  /* ── Diagonal Print Watermark: (c) prempokhrel.com.np ── */
+  .note-print-watermark {
+    display: flex !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: -100 !important;
+    pointer-events: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  .note-print-watermark__layer {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    gap: 190pt !important;
+    transform: rotate(-32deg) !important;
+    transform-origin: center center !important;
+    user-select: none !important;
+  }
+
+  .note-print-watermark__text {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+    font-size: 34pt !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.22em !important;
+    text-transform: uppercase !important;
+    color: #000000 !important;
+    opacity: 0.055 !important;
+    white-space: nowrap !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* ── Dedicated Print Footer ── */
+  .note-print-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-top: 24pt !important;
+    padding-top: 8pt !important;
+    border-top: 1pt solid #cbd5e1 !important;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+    font-size: 8pt !important;
+    color: #64748b !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* ── Clean Academic Typography & Page-Breaks ── */
+  h2, h3, h4 {
+    color: #0f172a !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  h2 {
+    font-size: 13.5pt !important;
+    margin-top: 16pt !important;
+    margin-bottom: 6pt !important;
+    border-bottom: 0.75pt solid #e2e8f0 !important;
+    padding-bottom: 3pt !important;
+  }
+
+  h3 {
+    font-size: 11.5pt !important;
+    margin-top: 12pt !important;
+    margin-bottom: 4pt !important;
+  }
+
+  p, li {
+    color: #1e293b !important;
+    orphans: 3 !important;
+    widows: 3 !important;
+  }
+
+  p {
+    margin-bottom: 7pt !important;
+  }
+
+  ul, ol {
+    margin: 4pt 0 8pt 16pt !important;
+  }
+
+  li {
+    margin-bottom: 3pt !important;
+  }
+
+  /* Equations and Formulas */
+  .formula-card,
+  .katex-display {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    margin: 10pt 0 !important;
+  }
+
+  .formula-card {
+    border: 1pt solid #cbd5e1 !important;
+    border-left: 3.5pt solid #0f766e !important;
+    background: #f8fafc !important;
+    box-shadow: none !important;
+    padding: 8pt 12pt !important;
+    border-radius: 4pt !important;
+  }
+
+  .formula-card__badge {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 0.75pt solid #bae6fd !important;
+  }
+
+  .katex {
+    color: #0f172a !important;
+  }
+
+  /* Tables */
+  table {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 10pt 0 !important;
+    font-size: 9.5pt !important;
+  }
+
+  th, td {
+    border: 0.75pt solid #cbd5e1 !important;
+    padding: 5pt 8pt !important;
+    color: #1e293b !important;
+  }
+
+  th {
+    background: #f1f5f9 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Diagrams & Visual Figures */
+  .diagram-card,
+  .figure-card,
+  .note-chart {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    border: 1pt solid #cbd5e1 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    margin: 12pt 0 !important;
+    padding: 8pt !important;
+    border-radius: 4pt !important;
+  }
+
+  svg {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Blockquotes */
+  blockquote {
+    border-left: 3pt solid #64748b !important;
+    padding-left: 8pt !important;
+    margin: 8pt 0 !important;
+    color: #334155 !important;
+    font-style: italic !important;
+  }
+}
+
+/* ─── Global Clean Print & PDF Export Rules ─── */
+@media print {
+  /* Complete suppression of interactive widgets and accessibility reader buttons */
+  .no-print,
+  .a11y-floating-anchor,
+  .a11y-trigger-btn,
+  .a11y-modal-backdrop,
+  .unit-sequence-dock,
+  .move-to-top,
+  .reading-progress-wire,
+  .reading-progress-bar,
+  .pdf-modal-toolbar {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* When printing from the PDF note modal, suppress main website shell */
+  body:has(.pdf-modal-backdrop) #root,
+  body.is-printing-pdf #root {
+    display: none !important;
+  }
+
+  /* Watermark repeated across all printed pages */
+  .pdf-watermark-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+  }
+
+  .pdf-watermark-grid {
+    opacity: 0.055 !important;
+  }
+
+  .pdf-modal-backdrop {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .pdf-modal-scroll {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .pdf-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: auto !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
+

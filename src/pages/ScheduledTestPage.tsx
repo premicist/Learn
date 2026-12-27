@@ -1,3 +1,5 @@
+import '../styles/scheduled-tests.css'
+import '../styles/practice-upload.css'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { getScheduledTestById } from '../data/content'

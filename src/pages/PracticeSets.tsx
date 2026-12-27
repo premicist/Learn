@@ -1,3 +1,5 @@
+import '../styles/curriculum.css'
+import '../styles/scheduled-tests.css'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { practiceSets as allPracticeSets, scheduledTests } from '../data/content'

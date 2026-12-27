@@ -1,3 +1,4 @@
+import '../styles/note-page.css'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { blogPosts } from '../data/content'

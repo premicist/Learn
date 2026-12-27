@@ -1,3 +1,6 @@
+import '../styles/pdf.css'
+import '../styles/note-page.css'
+import '../styles/print.css'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Note } from '../data/content'

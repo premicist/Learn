@@ -1,3 +1,4 @@
+import '../styles/cms.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import yaml from 'js-yaml'
 import NoteMarkdown from '../components/NoteMarkdown'

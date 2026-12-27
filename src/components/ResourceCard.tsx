@@ -1,3 +1,4 @@
+import '../styles/curriculum.css'
 import { Link } from 'react-router'
 import type { BlogPost, Note, PracticeSet, Quiz, Video } from '../data/content'
 import type { Subject } from '../data/levels'

@@ -1,3 +1,5 @@
+import '../styles/scheduled-tests.css'
+import '../styles/practice-upload.css'
 import { Link, useParams } from 'react-router'
 import { getPracticeSetById } from '../data/content'
 import { getSubjectById } from '../data/levels'

@@ -1,3 +1,4 @@
+import '../styles/curriculum.css'
 import { useEffect, useState } from 'react'
 import type { CurriculumUnit } from '../data/curriculum'
 

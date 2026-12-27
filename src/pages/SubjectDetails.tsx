@@ -1,3 +1,4 @@
+import '../styles/curriculum.css'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getSubjectById, getLevelById, type Subject } from '../data/levels'

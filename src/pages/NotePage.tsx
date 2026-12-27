@@ -1,3 +1,6 @@
+import '../styles/note-page.css'
+import '../styles/print.css'
+import '../styles/reader-tools.css'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { notes } from '../data/content'

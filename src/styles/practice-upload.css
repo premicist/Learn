@@ -1,0 +1,390 @@
+/* ─── Writing & Hybrid Mode Switcher ─── */
+.practice-writing-block {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.practice-writing-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.practice-mode-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.practice-mode-btn:hover {
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.practice-mode-btn.is-active {
+  background: var(--teal);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(20, 107, 99, 0.2);
+}
+
+.practice-question__text-input {
+  width: 100%;
+  padding: 0.75rem 0.95rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.practice-question__numeric-input:focus,
+.practice-question__text-input:focus {
+  outline: none;
+  border-color: var(--teal);
+  background: var(--paper-card);
+}
+
+/* ─── Handwritten Photo Upload Dropzone ─── */
+.practice-upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.practice-upload-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 2px dashed color-mix(in srgb, var(--teal) 45%, var(--line));
+  border-radius: 8px;
+  background: var(--teal-tint);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.practice-upload-dropzone:hover,
+.practice-upload-dropzone:focus-visible {
+  border-color: var(--teal);
+  background: color-mix(in srgb, var(--teal-tint) 85%, var(--paper-card));
+  transform: translateY(-1px);
+}
+
+.practice-upload-dropzone__icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.practice-upload-dropzone strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--teal-deep);
+}
+
+.practice-upload-dropzone small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.practice-upload-dropzone__btn {
+  margin-left: auto;
+  padding: 0.48rem 0.85rem;
+  border: 0;
+  background: var(--teal-deep);
+  color: #ffffff;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .practice-upload-dropzone__btn {
+  color: #062a27;
+}
+
+/* ─── Image Attached Preview Card ─── */
+.practice-image-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--teal) 35%, var(--line));
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.practice-image-card__thumb-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.practice-image-card__thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.practice-image-card__thumb-wrap:hover .practice-image-card__thumb {
+  transform: scale(1.08);
+}
+
+.practice-image-card__zoom-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(18, 42, 58, 0.75);
+  color: #fff;
+  font-size: 0.6rem;
+  font-family: var(--font-mono);
+  text-align: center;
+  padding: 1px 0;
+  font-weight: 700;
+}
+
+.practice-image-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.practice-image-card__info strong {
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.practice-image-card__info small {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  word-break: break-all;
+}
+
+.practice-image-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.practice-image-action-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid var(--line);
+}
+
+.practice-image-action-btn--change {
+  background: var(--paper-card);
+  color: var(--teal-deep);
+  border-color: var(--teal);
+}
+
+.practice-image-action-btn--change:hover {
+  background: var(--teal-tint);
+}
+
+.practice-image-action-btn--delete {
+  background: var(--paper-card);
+  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 40%, var(--line));
+}
+
+.practice-image-action-btn--delete:hover {
+  background: var(--red-tint);
+}
+
+/* ─── Feedback & Status ─── */
+.practice-feedback {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.practice-feedback--correct {
+  color: #13755d;
+  background: var(--teal-tint);
+  border-left: 3px solid var(--teal);
+}
+
+.practice-feedback--incorrect {
+  color: var(--red);
+  background: var(--red-tint);
+  border-left: 3px solid var(--red);
+}
+
+.practice-feedback--pending {
+  color: #785206;
+  background: var(--gold-tint);
+  border-left: 3px solid var(--gold);
+}
+
+.practice-card__actions {
+  margin-top: 1.5rem;
+}
+
+.practice-submitted-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.practice-score {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--teal-deep);
+  margin-bottom: 0.35rem;
+}
+
+.practice-save-status {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.practice-save-status--ok {
+  color: #13755d;
+}
+
+.practice-save-status--error {
+  color: var(--red);
+}
+
+/* ─── Full-Screen Image Lightbox Modal ─── */
+.practice-image-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(10, 24, 34, 0.88);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  animation: a11yFadeIn 0.18s ease-out;
+}
+
+.practice-image-modal__content {
+  width: min(920px, 95vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+}
+
+.practice-image-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.practice-image-modal__header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.practice-image-modal__close {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.practice-image-modal__body {
+  overflow: auto;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+  background: #0b1118;
+}
+
+.practice-image-modal__img {
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .practice-card__header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .practice-upload-dropzone {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .practice-upload-dropzone__btn {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .practice-image-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .practice-image-card__thumb-wrap {
+    width: 100%;
+    height: 140px;
+  }
+}
+

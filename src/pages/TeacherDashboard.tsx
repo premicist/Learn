@@ -1,3 +1,4 @@
+import '../styles/teacher.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Seo from '../components/Seo'

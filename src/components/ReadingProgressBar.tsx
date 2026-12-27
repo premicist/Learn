@@ -1,3 +1,4 @@
+import '../styles/note-page.css'
 import { useEffect, useState } from 'react'
 
 type ReadingProgressBarProps = {

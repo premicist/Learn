@@ -1,3 +1,4 @@
+import '../styles/practice-upload.css'
 import { useEffect, useRef, useState } from 'react'
 import type { PracticeSet } from '../data/content'
 import {

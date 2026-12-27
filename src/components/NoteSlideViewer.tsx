@@ -1,3 +1,4 @@
+import '../styles/note-page.css'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Note } from '../data/content'

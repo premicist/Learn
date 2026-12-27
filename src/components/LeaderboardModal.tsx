@@ -1,3 +1,4 @@
+import '../styles/scheduled-tests.css'
 import { useEffect, useRef } from 'react'
 import type { ScheduledLeaderboardRow } from '../lib/scheduledTests'
 

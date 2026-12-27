@@ -1,3 +1,4 @@
+import '../styles/scheduled-tests.css'
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import type { ScheduledTest } from '../data/content'

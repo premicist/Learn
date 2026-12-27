@@ -1,3 +1,5 @@
+import '../styles/practice-upload.css'
+import '../styles/scheduled-tests.css'
 import { useRef } from 'react'
 import type { ScheduledTest } from '../data/content'
 import NoteMarkdown from './NoteMarkdown'

@@ -1,3 +1,4 @@
+import '../styles/note-page.css'
 import { Children, isValidElement, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'

@@ -34,9 +34,24 @@
         rel="stylesheet"
       />
     </noscript>
+    <style id="hero-critical-css">
+      *{margin:0;padding:0;box-sizing:border-box}
+      body{font-family:'Manrope','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;background:#fff;color:#122a3a;line-height:1.6}
+      .shell-nav{background:#122a3a;color:#fff;height:56px;border-bottom:2.5px solid #b4872a;display:flex;align-items:center;padding:0 20px}
+      .shell-nav__brand{font-family:'Fraunces',ui-serif,Georgia,serif;font-size:1.35rem;font-weight:700;display:flex;align-items:baseline;gap:8px;max-width:1240px;width:100%;margin:0 auto}
+      .shell-nav__mark{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.65rem;font-weight:700;color:#e8c56b;letter-spacing:.08em;background:rgba(232,197,107,.18);padding:2px 6px;border-radius:4px}
+      .shell-main{max-width:1240px;margin:0 auto;padding:32px clamp(24px,5vw,72px) 48px;min-height:calc(100svh - 56px)}
+      .shell-hero{background:#fff;padding:48px;border-radius:14px;border:1px solid #dde5e2;box-shadow:0 10px 30px rgba(18,42,58,.08)}
+      .shell-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#0e4a45}
+      .shell-eyebrow::before{content:'';width:18px;height:1px;background:#b4872a}
+      .shell-hero h1{font-family:'Fraunces',ui-serif,Georgia,serif;font-size:clamp(2rem,4vw,2.9rem);line-height:1.1;margin:14px 0 16px;color:#122a3a;letter-spacing:-.01em}
+      .shell-hero h1 em{font-style:italic;color:#146b63}
+      .shell-hero p{max-width:480px;color:#47607a;font-size:1.05rem;margin-bottom:26px}
+      @media(max-width:640px){.shell-nav{padding:0 10px}.shell-nav__brand{font-size:1.08rem}.shell-nav__mark{font-size:.58rem;padding:2px 4px}.shell-main{padding:10px 8px 36px}.shell-hero{padding:14px 12px;border-radius:10px}.shell-hero h1{font-size:clamp(1.75rem,6vw,2.15rem)}.shell-hero p{font-size:.88rem;line-height:1.45}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--HERO_SHELL_START--><header class="shell-nav" aria-hidden="true"><div class="shell-nav__brand">Prem Pokhrel <span class="shell-nav__mark">ECON</span></div></header><main class="shell-main" aria-hidden="true"><section class="shell-hero"><span class="shell-eyebrow">Class 11 &amp; 12 · Bachelor’s · Master’s</span><h1>Where supply meets <em>understanding</em>.</h1><p>Notes, articles, quizzes, and videos in economics — built for students pursuing class 11-12, bachelor’s and master’s level coursework.</p></section></main><!--HERO_SHELL_END--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

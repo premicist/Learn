@@ -1,3 +1,5 @@
+import '../styles/note-page.css'
+import '../styles/reader-tools.css'
 import { Link, useParams } from 'react-router'
 import { blogPosts, notes } from '../data/content'
 import { getSubjectById } from '../data/levels'

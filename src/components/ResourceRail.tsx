@@ -1,3 +1,4 @@
+import '../styles/curriculum.css'
 import { Link } from 'react-router'
 import ResourceCard, { type Resource, type ResourceKind } from './ResourceCard'
 import type { Subject } from '../data/levels'

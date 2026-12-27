@@ -1,3 +1,4 @@
+import '../styles/whiteboard.css'
 import { Component, lazy, Suspense, type ErrorInfo, type ReactNode } from 'react'
 import Seo from '../components/Seo'
 import { useWhiteboard } from '../utils/useWhiteboard'

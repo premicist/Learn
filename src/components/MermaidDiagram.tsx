@@ -1,3 +1,4 @@
+import '../styles/note-page.css'
 import { lazy, Suspense, useState } from 'react'
 import ErrorBoundary from './ErrorBoundary'
 

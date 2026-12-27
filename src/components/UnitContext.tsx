@@ -1,3 +1,4 @@
+import '../styles/curriculum.css'
 import { Link } from 'react-router'
 import type { Curriculum, CurriculumLesson, CurriculumResourceType } from '../data/curriculum'
 

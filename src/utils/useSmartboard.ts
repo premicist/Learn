@@ -13,6 +13,7 @@ export function useSmartboard() {
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (isSmartboard) {
+      void import('../styles/smartboard.css')
       document.documentElement.setAttribute('data-display-mode', 'smartboard')
       try {
         localStorage.setItem(SMARTBOARD_STORAGE_KEY, 'true')

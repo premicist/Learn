@@ -1,3 +1,4 @@
+import '../styles/note-page.css'
 import { useId } from 'react'
 import type { NoteVisualBlock as VisualBlock } from '../data/content'
 import NoteMath from './NoteMath'

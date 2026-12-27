@@ -98,6 +98,10 @@ function injectMeta(html, { title, description, url, image, type = 'website' }) 
   return result
 }
 
+const subrouteTemplateHtml = templateHtml
+  .replace(/\s*<style id="hero-critical-css">[\s\S]*?<\/style>/i, '')
+  .replace(/<!--HERO_SHELL_START-->[\s\S]*?<!--HERO_SHELL_END-->/i, '')
+
 function writeShell(routePath, meta) {
   const cleanRoute = routePath.replace(/^\//, '').replace(/\/$/, '')
   if (!cleanRoute) return // Don't overwrite dist/index.html root
@@ -105,7 +109,7 @@ function writeShell(routePath, meta) {
   const targetDir = path.join(distDir, cleanRoute)
   mkdirSync(targetDir, { recursive: true })
 
-  const outputHtml = injectMeta(templateHtml, {
+  const outputHtml = injectMeta(subrouteTemplateHtml, {
     ...meta,
     url: `${siteUrl}/${cleanRoute}`,
   })
