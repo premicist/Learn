@@ -4,9 +4,10 @@ import type { Quiz } from '../data/content'
 type QuizCardProps = {
   quiz: Quiz
   onCompleted?: (score: number, total: number) => void
+  hideTitle?: boolean
 }
 
-function QuizCard({ quiz, onCompleted }: QuizCardProps) {
+function QuizCard({ quiz, onCompleted, hideTitle = false }: QuizCardProps) {
   const [answers, setAnswers] = useState<(number | null)[]>(() => quiz.questions.map(() => null))
   const [submitted, setSubmitted] = useState(false)
 
@@ -41,7 +42,7 @@ function QuizCard({ quiz, onCompleted }: QuizCardProps) {
 
   return (
     <article className="quiz-card">
-      <h3>{quiz.title}</h3>
+      {!hideTitle && <h3>{quiz.title}</h3>}
       <p className="quiz-progress">{answers.filter((answer) => answer !== null).length} of {quiz.questions.length} answered</p>
 
       {quiz.questions.map((question, questionIndex) => (

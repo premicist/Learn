@@ -1735,6 +1735,12 @@ h2 {
 .move-to-top:active { transform: translateY(0) scale(0.97); }
 .move-to-top span[aria-hidden="true"] { font-size: 1.1rem; line-height: 0.8; }
 
+@media (min-width: 641px) {
+  body:has(.unit-sequence-dock) .move-to-top {
+    bottom: 92px;
+  }
+}
+
 @media (max-width: 480px) {
   .move-to-top {
     right: 0.7rem;

@@ -42,7 +42,7 @@ function QuizPage() {
       </div>
       <h1>{quiz.title}</h1>
       <p className="article-page__excerpt">Test your understanding and receive instant explanations after submitting.</p>
-      <QuizCard quiz={quiz} />
+      <QuizCard quiz={quiz} hideTitle />
       {curriculum && <UnitContext curriculum={curriculum} currentResourceType="quiz" currentResourceId={quiz.id} subjectTitle={subject.title} />}
       <Link to={`/subjects/${subject.id}`} className="back-link">← Back to {subject.title}</Link>
     </section>

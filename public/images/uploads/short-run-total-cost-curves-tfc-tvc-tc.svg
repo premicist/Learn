@@ -1,62 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" width="100%" height="auto" role="img" aria-label="Short-Run Total Cost Curves: TFC, TVC, and TC">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="100%" height="auto" role="img" aria-label="Short-Run Total Cost Curves: TFC, TVC, and TC">
   <style>
-    .bg { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
     .axis { stroke: #1e293b; stroke-width: 2; stroke-linecap: round; }
     .tfc-curve { fill: none; stroke: #64748b; stroke-width: 3; stroke-linecap: round; }
     .tvc-curve { fill: none; stroke: #ea580c; stroke-width: 3.5; stroke-linecap: round; }
     .tc-curve { fill: none; stroke: #2563eb; stroke-width: 3.5; stroke-linecap: round; }
     .guide-line { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 4; }
-    .point-dot { fill: #1e293b; stroke: #ffffff; stroke-width: 2.5; }
+    .point-dot { stroke: #ffffff; stroke-width: 2; }
     .text-title { font-family: 'Manrope', system-ui, sans-serif; font-size: 15px; font-weight: 800; fill: #0f172a; }
-    .text-label { font-family: 'Manrope', system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #1e293b; }
+    .text-label { font-family: 'Manrope', system-ui, sans-serif; font-size: 13px; font-weight: 700; }
     .text-sub { font-family: 'Manrope', system-ui, sans-serif; font-size: 11.5px; font-weight: 600; fill: #475569; }
-    .tag-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; rx: 6; }
+    .tag-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; }
   </style>
 
-  <rect class="bg" width="100%" height="100%" rx="10"/>
-  <text class="text-title" x="40" y="32">Short-Run Total Cost Curves: TFC, TVC, and TC</text>
-  <text class="text-sub" x="40" y="50">TC = TFC + TVC (TC and TVC are parallel; vertical distance = TFC at all output levels)</text>
+  <rect class="bg" x="1" y="1" width="758" height="458" rx="10"/>
+  <text class="text-title" x="40" y="34">Short-Run Total Cost Curves: TFC, TVC, and TC</text>
+  <text class="text-sub" x="40" y="54">TC = TFC + TVC (TC and TVC are parallel; vertical distance = TFC at every output level)</text>
 
   <!-- Axes -->
-  <line class="axis" x1="80" y1="380" x2="80" y2="70"/>
-  <line class="axis" x1="80" y1="380" x2="700" y2="380"/>
-  <text class="text-label" x="25" y="80">Cost (Rs.)</text>
-  <text class="text-label" x="620" y="405">Output (Q)</text>
-  <text class="text-label" x="65" y="395">O</text>
+  <line class="axis" x1="88" y1="398" x2="88" y2="86"/>
+  <line class="axis" x1="88" y1="398" x2="700" y2="398"/>
+  <text class="text-label" x="24" y="74" fill="#1e293b">Cost (Rs.)</text>
+  <text class="text-label" x="622" y="424" fill="#1e293b">Output (Q)</text>
+  <text class="text-label" x="70" y="416" fill="#1e293b">O</text>
 
-  <!-- 1. TFC Curve: Horizontal Line at y = 280 (TFC = 60) -->
-  <line class="tfc-curve" x1="80" y1="280" x2="660" y2="280"/>
-  <text class="text-label" x="670" y="285" fill="#64748b">TFC</text>
-  <circle class="point-dot" cx="80" cy="280" r="5" fill="#64748b"/>
-  <text class="text-label" x="40" y="285">TFC_0</text>
+  <!-- 1. TFC Curve: Horizontal line at y = 308 (gap = 90px) -->
+  <line class="tfc-curve" x1="88" y1="308" x2="652" y2="308"/>
+  <text class="text-label" x="662" y="313" fill="#64748b">TFC</text>
+  <circle class="point-dot" cx="88" cy="308" r="5" fill="#64748b"/>
+  <text class="text-label" x="44" y="313" fill="#1e293b">TFC₀</text>
 
-  <!-- 2. TVC Curve: Inverted S-curve from Origin (80, 380) -->
-  <!-- Starts concave downward, then inflection, then convex upward -->
-  <path class="tvc-curve" d="M 80 380 C 220 360, 320 310, 420 250 C 500 200, 580 140, 640 90"/>
-  <text class="text-label" x="650" y="95" fill="#ea580c">TVC</text>
+  <!-- 2. TVC Curve: Inverted S-curve from Origin (88, 398) -->
+  <path class="tvc-curve" d="M 88 398 C 228 380, 328 335, 428 282 C 508 238, 578 190, 636 164"/>
+  <text class="text-label" x="646" y="169" fill="#ea580c">TVC</text>
 
-  <!-- 3. TC Curve: Exactly Parallel to TVC, Starting at (80, 280) -->
-  <path class="tc-curve" d="M 80 280 C 220 260, 320 210, 420 150 C 500 100, 580 40, 620 10"/>
-  <text class="text-label" x="630" y="20" fill="#2563eb">TC (TFC + TVC)</text>
+  <!-- 3. TC Curve: Exact parallel shift up by 90px, starting at (88, 308), ending cleanly inside canvas -->
+  <path class="tc-curve" d="M 88 308 C 228 290, 328 245, 428 192 C 508 148, 578 100, 636 74"/>
+  <text class="text-label" x="644" y="79" fill="#2563eb">TC (TFC+TVC)</text>
 
-  <!-- Vertical Gap Indicators -->
-  <!-- At Q1 (x = 350) -->
-  <line class="guide-line" x1="350" y1="190" x2="350" y2="290"/>
-  <circle class="point-dot" cx="350" cy="190" r="4" fill="#2563eb"/>
-  <circle class="point-dot" cx="350" cy="290" r="4" fill="#ea580c"/>
-  <text class="text-sub" x="360" y="245" fill="#64748b">Gap = TFC</text>
+  <!-- Vertical Gap Indicators (parallel 90px spacing along shifted Bézier curve) -->
+  <line class="guide-line" x1="358" y1="227" x2="358" y2="317"/>
+  <circle class="point-dot" cx="358" cy="227" r="4.5" fill="#2563eb"/>
+  <circle class="point-dot" cx="358" cy="317" r="4.5" fill="#ea580c"/>
+  <text class="text-sub" x="348" y="276" text-anchor="end" fill="#475569">Gap = TFC</text>
 
-  <!-- At Q2 (x = 520) -->
-  <line class="guide-line" x1="520" y1="90" x2="520" y2="190"/>
-  <circle class="point-dot" cx="520" cy="90" r="4" fill="#2563eb"/>
-  <circle class="point-dot" cx="520" cy="190" r="4" fill="#ea580c"/>
-  <text class="text-sub" x="530" y="145" fill="#64748b">Gap = TFC</text>
+  <line class="guide-line" x1="538" y1="127" x2="538" y2="217"/>
+  <circle class="point-dot" cx="538" cy="127" r="4.5" fill="#2563eb"/>
+  <circle class="point-dot" cx="538" cy="217" r="4.5" fill="#ea580c"/>
+  <text class="text-sub" x="528" y="196" text-anchor="end" fill="#475569">Gap = TFC</text>
 
-  <!-- Legend / Key Explanations -->
-  <g transform="translate(100, 90)">
-    <rect class="tag-box" width="200" height="75"/>
-    <text class="text-sub" x="10" y="20" fill="#64748b">• <b>TFC:</b> Constant &amp; horizontal</text>
-    <text class="text-sub" x="10" y="40" fill="#ea580c">• <b>TVC:</b> Inverse S-shape from origin</text>
-    <text class="text-sub" x="10" y="60" fill="#2563eb">• <b>TC:</b> Starts at (0, TFC), parallel to TVC</text>
+  <!-- Valid SVG Legend Box with Color Swatches -->
+  <g transform="translate(108, 92)">
+    <rect class="tag-box" width="278" height="80" rx="8"/>
+    <line x1="12" y1="21" x2="28" y2="21" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <text class="text-sub" x="36" y="25"><tspan font-weight="800" fill="#334155">TFC:</tspan> Constant &amp; horizontal</text>
+    <line x1="12" y1="42" x2="28" y2="42" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/>
+    <text class="text-sub" x="36" y="46"><tspan font-weight="800" fill="#c2410c">TVC:</tspan> Inverse S-shape from origin</text>
+    <line x1="12" y1="63" x2="28" y2="63" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+    <text class="text-sub" x="36" y="67"><tspan font-weight="800" fill="#1d4ed8">TC:</tspan> Starts at TFC₀, parallel to TVC</text>
   </g>
 </svg>

@@ -231,6 +231,32 @@ for (const subject of taxonomy.subjects || []) {
   shellCount++
 }
 
+// 3b. Process Quizzes, Practice Sets, and Scheduled Tests (prevents HTTP 404 deep-link errors)
+for (const collection of [
+  { dir: 'quizzes', prefix: '/quizzes', fallbackType: 'Economics Quiz' },
+  { dir: 'practice-sets', prefix: '/practice-sets', fallbackType: 'Practice Set' },
+  { dir: 'scheduled-tests', prefix: '/scheduled-tests', fallbackType: 'Scheduled Test' },
+]) {
+  const dirPath = path.join(contentDir, collection.dir)
+  if (!existsSync(dirPath)) continue
+  for (const file of readdirSync(dirPath).filter((f) => f.endsWith('.md'))) {
+    const raw = readFileSync(path.join(dirPath, file), 'utf8')
+    const { data } = matter(raw)
+    const id = file.replace(/\.md$/, '')
+    const title = data.title || id
+    const desc =
+      data.instructions ||
+      data.description ||
+      `${collection.fallbackType}: ${title} on Prem Pokhrel ECON.`
+    writeShell(`${collection.prefix}/${id}`, {
+      title: `${title} — Prem Pokhrel ECON`,
+      description: String(desc).slice(0, 180),
+      type: 'website',
+    })
+    shellCount++
+  }
+}
+
 // 4. Primary App Routes
 const primaryRoutes = [
   { route: '/subjects', title: 'All Subjects — Prem Pokhrel ECON', description: 'Browse economics subjects from Class 11 and 12 through Bachelor’s and Master’s level.' },

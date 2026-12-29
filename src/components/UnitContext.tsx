@@ -147,7 +147,7 @@ function UnitContext({ curriculum, currentResourceType, currentResourceId, subje
       )}
 
       {(previous || next) && (
-        <nav className="unit-sequence-dock" aria-label={`Navigate through ${resourceLabels[currentResourceType].toLowerCase()}s in ${subjectTitle}`}>
+        <nav className="unit-sequence-dock" aria-label={`Navigate through ${currentResourceType === 'quiz' ? 'quizzes' : `${resourceLabels[currentResourceType].toLowerCase()}s`} in ${subjectTitle}`}>
           <div className="unit-sequence-dock__inner">
             <SequenceLink direction="previous" item={previous} />
             <span className="unit-sequence-dock__progress" aria-hidden="true">{currentIndex + 1} / {sameTypeSequence.length}</span>

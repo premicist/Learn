@@ -319,7 +319,7 @@ function CurriculumPath({ curriculum, notes = [] }: { curriculum: Curriculum; no
                                   <strong>{lesson.title}</strong>
                                   <span>{lesson.description}</span>
                                 </span>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                                <span className="curriculum-lesson__actions">
                                   {checkButton}
                                   <span className="curriculum-lesson__link">
                                     {path ? <>Open <span aria-hidden="true">→</span></> : 'Coming soon'}

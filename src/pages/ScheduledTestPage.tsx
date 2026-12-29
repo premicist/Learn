@@ -467,13 +467,13 @@ function ScheduledTestPage() {
       <section>
         <Seo title={`${test.title} | Prem Pokhrel`} description="This scheduled test has closed." />
         <span className="eyebrow">Scheduled Test</span>
-        <h2>{test.title}</h2>
+        <h1>{test.title}</h1>
         <div className="scheduled-state scheduled-state--closed">
           <h3>Test closed</h3>
           <p>This test closed on {formatScheduledDate(test.closesAt)}.</p>
         </div>
         <ScheduledTestSummary subjectTitle={subject?.title || test.subjectId} tests={[test]} />
-        <Link to="/practice-sets">Back to Practice</Link>
+        <Link to="/practice-sets" className="back-link scheduled-test-back-link">← Back to Practice</Link>
       </section>
     )
   }

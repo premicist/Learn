@@ -13,6 +13,7 @@ import { getStoredProfile } from '../utils/useStudentProfile'
 
 type PracticeSetCardProps = {
   practiceSet: PracticeSet
+  hideTitle?: boolean
 }
 
 type StudentInfo = {
@@ -78,7 +79,7 @@ function isNumericallyClose(given: number, answer: number, tolerance: number) {
   return Math.abs(given - answer) <= tolerance
 }
 
-function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
+function PracticeSetCard({ practiceSet, hideTitle = false }: PracticeSetCardProps) {
   const [student, setStudent] = useState<StudentInfo>(() => {
     const draft = readDraft(practiceSet.id)
     if (draft?.student?.name) return draft.student
@@ -339,7 +340,7 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
   if (!started) {
     return (
       <article className="practice-card">
-        <h3>{practiceSet.title}</h3>
+        {!hideTitle && <h3>{practiceSet.title}</h3>}
         {practiceSet.instructions && <p className="practice-card__instructions">{practiceSet.instructions}</p>}
         <form
           className="practice-card__student-form"
@@ -406,7 +407,7 @@ function PracticeSetCard({ practiceSet }: PracticeSetCardProps) {
   return (
     <article className="practice-card">
       <div className="practice-card__header-bar">
-        <h3>{practiceSet.title}</h3>
+        {!hideTitle && <h3>{practiceSet.title}</h3>}
         <span className="practice-card__student-badge">
           {student.name} ({student.studentClass} - {student.section}, Roll #{student.rollNo})
         </span>

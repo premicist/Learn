@@ -100,11 +100,11 @@ function SubjectDetails() {
 
       {/* Resource Count Summary */}
       <div className="subject-hub__summary" aria-label="Subject resource summary">
-        <span>{formatCount(subjectNotes.length, 'note')}</span>
-        <span>{formatCount(subjectBlogs.length, 'blog')}</span>
-        <span>{formatCount(subjectVideos.length, 'video')}</span>
-        <span>{formatCount(subjectQuizzes.length, 'quiz')}</span>
-        <span>{formatCount(subjectPracticeSets.length, 'practice set')}</span>
+        <span className={subjectNotes.length === 0 ? 'is-empty' : undefined}>{formatCount(subjectNotes.length, 'note')}</span>
+        <span className={subjectBlogs.length === 0 ? 'is-empty' : undefined}>{formatCount(subjectBlogs.length, 'blog')}</span>
+        <span className={subjectVideos.length === 0 ? 'is-empty' : undefined}>{formatCount(subjectVideos.length, 'video')}</span>
+        <span className={subjectQuizzes.length === 0 ? 'is-empty' : undefined}>{formatCount(subjectQuizzes.length, 'quiz')}</span>
+        <span className={subjectPracticeSets.length === 0 ? 'is-empty' : undefined}>{formatCount(subjectPracticeSets.length, 'practice set')}</span>
       </div>
 
       {/* Overall Syllabus Completion Progress Card */}

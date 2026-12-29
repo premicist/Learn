@@ -37,7 +37,7 @@ function PracticeSetPage() {
       <p className="article-page__excerpt">
         Numerical answers are scored instantly. Writing answers are saved for your teacher to grade.
       </p>
-      <PracticeSetCard practiceSet={practiceSet} />
+      <PracticeSetCard practiceSet={practiceSet} hideTitle />
       <Link to={`/subjects/${subject.id}`} className="back-link">← Back to {subject.title}</Link>
     </section>
   )

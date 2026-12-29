@@ -516,6 +516,26 @@
   background: color-mix(in srgb, var(--teal-tint) 55%, var(--paper-card));
 }
 
+.scheduled-state--closed,
+.scheduled-state--upcoming {
+  margin: 1rem 0 1.25rem;
+}
+
+.scheduled-state--closed h3,
+.scheduled-state--upcoming h3 {
+  margin: 0 0 0.3rem;
+}
+
+.scheduled-state--closed p,
+.scheduled-state--upcoming p {
+  margin: 0.2rem 0 0;
+}
+
+.scheduled-test-back-link {
+  display: inline-flex;
+  margin-top: 1.25rem;
+}
+
 .scheduled-summary__error {
   margin: 0;
   border-color: color-mix(in srgb, var(--red) 30%, transparent);

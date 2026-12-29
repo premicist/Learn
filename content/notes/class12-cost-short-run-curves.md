@@ -10,7 +10,7 @@ unitId: class12-u2-2
 
 In the **short run**, a firm cannot change its fixed capital equipment, factory buildings, or heavy machinery. Production can only be expanded by employing more variable inputs (raw materials, daily labour, electricity). This technological constraint produces distinct geometric shapes for short-run total and average cost curves.
 
-![class12 cost short run curves diagram 1](/flowcharts/class-12/class12-cost-short-run-curves-diagram-1.svg)
+![Short-Run Cost Derivations Overview](/flowcharts/class-12/class12-cost-short-run-curves-diagram-1.svg)
 
 ---
 
@@ -21,7 +21,7 @@ In the **short run**, a firm cannot change its fixed capital equipment, factory 
 
 ![Derivation and Shapes of Short-Run Total Cost Curves: TFC, TVC, and TC](/images/uploads/short-run-total-cost-curves-tfc-tvc-tc.svg)
 
-![class12 cost short run curves diagram 2](/flowcharts/class-12/class12-cost-short-run-curves-diagram-2.svg)
+![Derivation of Total Cost Curves (TFC, TVC, TC)](/flowcharts/class-12/class12-cost-short-run-curves-diagram-2.svg)
 
 #### Detailed Explanation:
 1. **Total Fixed Cost ($TFC$) Curve:**
@@ -44,7 +44,7 @@ In the **short run**, a firm cannot change its fixed capital equipment, factory 
 ### Q2. How are $AFC, AVC, AC$, and $MC$ curves derived geometrically?
 **Answer:**
 
-![class12 cost short run curves diagram 3](/flowcharts/class-12/class12-cost-short-run-curves-diagram-3.svg)
+![Geometric Derivation of Per-Unit Cost Curves (AFC, AVC, AC, MC)](/flowcharts/class-12/class12-cost-short-run-curves-diagram-3.svg)
 
 #### 1. Derivation of Average Fixed Cost ($AFC$) Curve:
 * $AFC = \frac{TFC}{Q}$.
