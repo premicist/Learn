@@ -296,19 +296,44 @@ curricula:
         unitGroup: "Unit 3: Macroeconomics"
         order: 8
         title: "Unit 3.3: Money and Inflation"
-        summary: Understand money functions, money supply, inflation causes, and effects.
-        estimatedMinutes: 60
+        summary: Master money functions and forms, narrow and broad money supply, Fisher's Quantity Theory of Money, inflation, deflation, and Nepal Rastra Bank policy responses.
+        estimatedMinutes: 120
         outcomes:
-          - Explain the functions of money and narrow versus broad money.
-          - Describe inflation, deflation, causes, and consequences.
+          - Explain barter difficulties, definitions, primary/secondary/contingent functions, forms, and qualities of money.
+          - Distinguish narrow money (M₁), broad money (M₂), near money, and key determinants of money supply in Nepal.
+          - Apply Fisher's equation of exchange (MV = PT and MV + M'V' = PT) to numerical problems and evaluate its criticisms.
+          - Explain the causes, consequences, and control measures of inflation and deflation.
         lessons:
+          - id: class11-money-functions-forms
+            title: "1. Money: Meaning, Functions, Importance and Forms"
+            resourceType: note
+            resourceId: class11-money-functions-forms
+            estimatedMinutes: 25
+            description: Barter system difficulties, definitions, functions, importance, forms of money, and qualities of good money.
+          - id: class11-money-supply
+            title: "2. Money Supply: Narrow Money (M₁) and Broad Money (M₂)"
+            resourceType: note
+            resourceId: class11-money-supply
+            estimatedMinutes: 20
+            description: Stock concept, M₁ vs M₂ with NRB context, near money, worked numerical example, and determinants.
+          - id: class11-fisher-quantity-theory
+            title: "3. Quantity Theory of Money (Fisher's Equation)"
+            resourceType: note
+            resourceId: class11-fisher-quantity-theory
+            estimatedMinutes: 25
+            description: Cash transaction approach, value of money (1/P), assumptions, worked numericals, and criticisms.
+          - id: class11-inflation-deflation
+            title: "4. Inflation and Deflation: Causes, Effects and Remedies"
+            resourceType: note
+            resourceId: class11-inflation-deflation
+            estimatedMinutes: 30
+            description: Types of inflation, demand-pull vs cost-push with Nepal examples, deflation, consequences, and policy remedies.
           - id: class11-money-inflation
-            title: Money and inflation
+            title: "5. Money and Inflation: Revision Sheet, Formulas & Exam Questions"
             resourceType: note
             resourceId: class11-money-inflation
-            estimatedMinutes: 35
-            description: Connect money, prices, and purchasing power through simple
-              examples.
+            estimatedMinutes: 20
+            description: Quick formula sheet, comparison tables, NEB short/long questions, and practice MCQs.
       - id: class11-u4-1
         unitGroup: "Unit 4: Development Economics"
         order: 9
