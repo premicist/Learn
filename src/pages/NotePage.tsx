@@ -228,7 +228,6 @@ function NotePage() {
               <span className="note-page__unit-tag">{noteUnit.title}</span>
             </>
           )}
-          <span aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => setIsPrintModalOpen(true)}
@@ -253,7 +252,6 @@ function NotePage() {
             </svg>
             <span>Print Note</span>
           </button>
-          <span aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => setIsFlashcardsOpen(true)}
@@ -294,16 +292,13 @@ function NotePage() {
             if (!pairedNote) return null
             const isCurrentlyNepali = note.id.includes('-nepali-')
             return (
-              <>
-                <span aria-hidden="true">·</span>
-                <Link
-                  to={`/notes/${pairedNote.id}`}
-                  className="note-page__print-pill"
-                  title={isCurrentlyNepali ? 'Read English version of this note' : 'यो नोट नेपालीमा पढ्नुहोस्'}
-                >
-                  {isCurrentlyNepali ? 'Read in English' : 'नेपालीमा पढ्नुहोस्'}
-                </Link>
-              </>
+              <Link
+                to={`/notes/${pairedNote.id}`}
+                className="note-page__print-pill"
+                title={isCurrentlyNepali ? 'Read English version of this note' : 'यो नोट नेपालीमा पढ्नुहोस्'}
+              >
+                {isCurrentlyNepali ? 'Read in English' : 'नेपालीमा पढ्नुहोस्'}
+              </Link>
             )
           })()}
         </div>

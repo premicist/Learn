@@ -312,7 +312,7 @@ curricula:
       - id: class11-u4-1
         unitGroup: "Unit 4: Development Economics"
         order: 9
-        title: "Unit 4.1: Economic Development, Growth and capital formation"
+        title: "Unit 4.1: Economic Development, Growth and Capital Formation"
         summary: Compare growth with broader development and examine poverty,
           inequality, employment, and human resources.
         estimatedMinutes: 95
@@ -348,7 +348,7 @@ curricula:
             title: A quick overview of Nepal’s economy
             resourceType: blog
             resourceId: blog-nepal-economy-2026
-            estimatedMinutes: 20
+            estimatedMinutes: 2
             description: Establish a country context for the topics that follow.
       - id: class11-u5-2
         unitGroup: "Unit 5: Nepalese Economy"
@@ -540,12 +540,12 @@ curricula:
         unitGroup: "एकाइ १: अर्थशास्त्रका आधारभूत अवधारणा र स्रोत बाँडफाँट"
         order: 1
         title: "एकाइ १.१: अर्थशास्त्रका आधारभूत अवधारणा र स्रोत बाँडफाँट"
-        summary: अर्थशास्त्रको उत्पत्ति, परिभाषाहरू, वास्तविक र आर्दश अर्थशास्त्र, व्यष्टि र समष्टि, वस्तु तथा सेवाहरू, र उत्पादनका साधनहरूको विस्तृत अध्ययन।
+        summary: अर्थशास्त्रको उत्पत्ति, परिभाषाहरू, वास्तविक र आदर्श अर्थशास्त्र, व्यष्टि र समष्टि, वस्तु तथा सेवाहरू, र उत्पादनका साधनहरूको विस्तृत अध्ययन।
         estimatedMinutes: 150
         outcomes:
           - अर्थशास्त्रको शाब्दिक उत्पत्ति र अध्ययनको आवश्यकता बुझ्न।
           - एडम स्मिथ, अल्फ्रेड मार्शल र लियोनेल रोबिन्सका परिभाषाहरू तुलना गर्न।
-          - वास्तविक र आर्दश अर्थशास्त्रका कथनहरू पहिचान गर्न।
+          - वास्तविक र आदर्श अर्थशास्त्रका कथनहरू पहिचान गर्न।
           - व्यष्टि र समष्टि अर्थशास्त्र बीच भिन्नता छुट्याउन।
           - वस्तु तथा सेवाहरूको वर्गीकरण गर्न।
           - उत्पादनका चार साधनहरू र उत्पादन फलन व्याख्या गर्न।
@@ -563,7 +563,7 @@ curricula:
             estimatedMinutes: 30
             description: एडम स्मिथ (सम्पत्ति), अल्फ्रेड मार्शल (कल्याण), लियोनेल रोबिन्स (दुर्लभता र छनोट), तुलना र रोबिन्सको श्रेष्ठता।
           - id: class11-np-positive-normative
-            title: "३. वास्तविक र आर्दश अर्थशास्त्र (Positive & Normative Economics)"
+            title: "३. वास्तविक र आदर्श अर्थशास्त्र (Positive & Normative Economics)"
             resourceType: note
             resourceId: class11-nepali-positive-normative
             estimatedMinutes: 25
@@ -884,7 +884,7 @@ curricula:
             estimatedMinutes: 30
             description: सडक सञ्जाल, हवाई यातायात र डिजिटल सञ्चार पूर्वाधारको भूमिका।
       - id: class11-np-u6-1
-        unitGroup: "एकाइ ६: परिमाणात्मक विधिहरू"
+        unitGroup: "एकाइ ६: अर्थशास्त्रका लागि परिमाणात्मक प्रविधिहरू"
         order: 15
         title: "एकाइ ६.१: आधारभूत गणित"
         summary: अर्थशास्त्रमा प्रयोग हुने समीकरण, तालिका, रेखाचित्र र प्रतिशत गणना।

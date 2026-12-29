@@ -57,7 +57,7 @@ $$PS = (P \times Q) - \sum MC$$
 
 मुक्त बजार अर्थतन्त्रमा जब **माग रेखा ($DD$)** र **आपूर्ति रेखा ($SS$)** सन्तुलन बिन्दु **$E$** मा आपसमा काटिन्छन्, तब सन्तुलन मूल्य ($P_e$) र सन्तुलन परिमाण ($Q_e$) निर्धारण हुन्छ। यस बिन्दुमा बजारले **कुल सामाजिक कल्याण वा कुल आर्थिक अधिशेष (Total Economic Surplus / Social Welfare)** लाई अधिकतम बनाउँछ।
 
-![class11 nepali consumer producer surplus diagram 1](/flowcharts/class-11-nepali/class11-nepali-consumer-producer-surplus-diagram-1.svg)
+![उपभोक्ता र उत्पादक अधिशेष प्रवाहचित्र (CS & PS Flowchart)](/flowcharts/class-11-nepali/class11-nepali-consumer-producer-surplus-diagram-1.svg)
 
 ---
 

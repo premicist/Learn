@@ -231,8 +231,9 @@ for (const subject of taxonomy.subjects || []) {
   shellCount++
 }
 
-// 3b. Process Quizzes, Practice Sets, and Scheduled Tests (prevents HTTP 404 deep-link errors)
+// 3b. Process Videos, Quizzes, Practice Sets, and Scheduled Tests (prevents HTTP 404 deep-link errors)
 for (const collection of [
+  { dir: 'videos', prefix: '/videos', fallbackType: 'Video Lesson' },
   { dir: 'quizzes', prefix: '/quizzes', fallbackType: 'Economics Quiz' },
   { dir: 'practice-sets', prefix: '/practice-sets', fallbackType: 'Practice Set' },
   { dir: 'scheduled-tests', prefix: '/scheduled-tests', fallbackType: 'Scheduled Test' },

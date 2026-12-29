@@ -1680,10 +1680,11 @@ h2 {
   background: var(--paper);
   border: 1px solid var(--line);
   color: var(--ink-soft);
-  padding: 2px 9px;
+  padding: 4px 10px;
   border-radius: 9999px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
+  line-height: 1.45;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;

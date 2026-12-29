@@ -902,6 +902,10 @@
   margin-top: 2rem;
 }
 
+.unit-sequence .related-content__grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
 .unit-sequence__header { margin-bottom: 1rem; }
 
 .unit-sequence__card--next {
