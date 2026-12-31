@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="100%" height="auto" role="img" aria-label="Balance of Payments Structure and Reserve Flow">
+  <style>
+    .bg { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .box-dark { fill: #111111; stroke: #111111; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .box-soft { fill: #f4f4f5; stroke: #111111; stroke-width: 1.2; }
+    .line { fill: none; stroke: #111111; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .title { font-family: 'Manrope', system-ui, sans-serif; font-size: 16px; font-weight: 800; fill: #111111; }
+    .head-w { font-family: 'Manrope', system-ui, sans-serif; font-size: 13px; font-weight: 800; fill: #ffffff; }
+    .head { font-family: 'Manrope', system-ui, sans-serif; font-size: 12.5px; font-weight: 800; fill: #111111; }
+    .sub { font-family: 'Manrope', system-ui, sans-serif; font-size: 10px; font-weight: 600; fill: #222222; }
+    .sub-w { font-family: 'Manrope', system-ui, sans-serif; font-size: 10.5px; font-weight: 600; fill: #e4e4e7; }
+    .note { font-family: 'Manrope', system-ui, sans-serif; font-size: 10.5px; font-weight: 600; fill: #444444; }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#111111"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="918" height="428" rx="10"/>
+  <text class="title" x="460" y="30" text-anchor="middle">Structure of Balance of Payments (BOP — BPM6 Framework)</text>
+
+  <!-- Root -->
+  <rect class="box-dark" x="295" y="48" width="330" height="46" rx="8"/>
+  <text class="head-w" x="460" y="68" text-anchor="middle">BALANCE OF PAYMENTS (BOP)</text>
+  <text class="sub-w" x="460" y="84" text-anchor="middle">Inflows = Credit (+)   |   Outflows = Debit (−)</text>
+
+  <!-- Connectors root -> 3 accounts -->
+  <line class="line" x1="460" y1="94" x2="460" y2="114"/>
+  <line class="line" x1="175" y1="114" x2="745" y2="114"/>
+  <line class="line" x1="175" y1="114" x2="175" y2="132" marker-end="url(#arr)"/>
+  <line class="line" x1="460" y1="114" x2="460" y2="132" marker-end="url(#arr)"/>
+  <line class="line" x1="745" y1="114" x2="745" y2="132" marker-end="url(#arr)"/>
+
+  <!-- 1. Current Account (x=25..325, w=300) -->
+  <rect class="box" x="25" y="134" width="300" height="168" rx="8"/>
+  <rect class="box-dark" x="25" y="134" width="300" height="32" rx="8"/>
+  <rect fill="#111111" x="25" y="154" width="300" height="12"/>
+  <text class="head-w" x="175" y="154" text-anchor="middle">1. Current Account</text>
+
+  <rect class="box-soft" x="39" y="176" width="272" height="25" rx="4"/>
+  <text class="sub" x="175" y="192" text-anchor="middle">a. Goods (Merchandise = BOT)</text>
+  <rect class="box-soft" x="39" y="207" width="272" height="25" rx="4"/>
+  <text class="sub" x="175" y="223" text-anchor="middle">b. Services (Tourism, Transport, IT)</text>
+  <rect class="box-soft" x="39" y="238" width="272" height="25" rx="4"/>
+  <text class="sub" x="175" y="254" text-anchor="middle">c. Primary Income (Wages, Interest, Profit)</text>
+  <rect class="box-soft" x="39" y="269" width="272" height="25" rx="4"/>
+  <text class="sub" x="175" y="285" text-anchor="middle">d. Secondary Income (Remittances, Grants)</text>
+
+  <!-- 2. Capital Account (x=345..575, w=230) -->
+  <rect class="box" x="345" y="134" width="230" height="130" rx="8"/>
+  <rect class="box-dark" x="345" y="134" width="230" height="32" rx="8"/>
+  <rect fill="#111111" x="345" y="154" width="230" height="12"/>
+  <text class="head-w" x="460" y="154" text-anchor="middle">2. Capital Account</text>
+
+  <rect class="box-soft" x="359" y="178" width="202" height="31" rx="4"/>
+  <text class="sub" x="460" y="197" text-anchor="middle">Capital Transfers (Project Grants)</text>
+  <rect class="box-soft" x="359" y="216" width="202" height="36" rx="4"/>
+  <text class="sub" x="460" y="231" text-anchor="middle">Non-Produced, Non-Financial</text>
+  <text class="sub" x="460" y="244" text-anchor="middle">Assets (Patents, Rights)</text>
+
+  <!-- Errors & Omissions -->
+  <rect class="box-soft" x="345" y="272" width="230" height="30" rx="6" stroke-dasharray="4 3"/>
+  <text class="sub" x="460" y="291" text-anchor="middle">+ Net Errors &amp; Omissions (Statistical)</text>
+
+  <!-- 3. Financial Account (x=595..895, w=300) -->
+  <rect class="box" x="595" y="134" width="300" height="168" rx="8"/>
+  <rect class="box-dark" x="595" y="134" width="300" height="32" rx="8"/>
+  <rect fill="#111111" x="595" y="154" width="300" height="12"/>
+  <text class="head-w" x="745" y="154" text-anchor="middle">3. Financial Account</text>
+
+  <rect class="box-soft" x="609" y="176" width="272" height="25" rx="4"/>
+  <text class="sub" x="745" y="192" text-anchor="middle">a. Foreign Direct Investment (FDI)</text>
+  <rect class="box-soft" x="609" y="207" width="272" height="25" rx="4"/>
+  <text class="sub" x="745" y="223" text-anchor="middle">b. Portfolio Investment (Bonds, Shares)</text>
+  <rect class="box-soft" x="609" y="238" width="272" height="25" rx="4"/>
+  <text class="sub" x="745" y="254" text-anchor="middle">c. Other Investment (Loans, Trade Credit)</text>
+  <rect class="box-soft" x="609" y="269" width="272" height="25" rx="4"/>
+  <text class="sub" x="745" y="285" text-anchor="middle">d. Official Reserve Assets (Central Bank)</text>
+
+  <!-- Merge arrows into Overall Balance -->
+  <line class="line" x1="175" y1="302" x2="175" y2="322"/>
+  <line class="line" x1="460" y1="302" x2="460" y2="322"/>
+  <line class="line" x1="745" y1="302" x2="745" y2="322"/>
+  <line class="line" x1="175" y1="322" x2="745" y2="322"/>
+  <line class="line" x1="460" y1="322" x2="460" y2="338" marker-end="url(#arr)"/>
+
+  <!-- Overall BOP & Reserves -->
+  <rect class="box" x="110" y="340" width="700" height="48" rx="8"/>
+  <text class="head" x="460" y="360" text-anchor="middle">Overall BOP Balance → Change in Foreign Exchange Reserves (ΔFX)</text>
+  <text class="sub" x="460" y="377" text-anchor="middle">Surplus (&gt; 0): Reserves Rise   •   Deficit (&lt; 0): Reserves Fall   •   Accounting Total Always Balances = 0</text>
+
+  <text class="note" x="460" y="410" text-anchor="middle">Note: In Nepal, Secondary Income (workers' remittances) frequently turns a large goods trade deficit (BOT) into a BOP surplus.</text>
+</svg>

@@ -1361,20 +1361,62 @@ curricula:
         unitGroup: "Unit 3: Macroeconomics"
         order: 8
         title: "Unit 3.3: International Trade"
-        summary: Apply comparative advantage and evaluate tariffs, quotas, and
-          exchange-rate links.
-        estimatedMinutes: 50
+        summary: Master international trade concepts, BOT vs. BOP, Nepal's trade deficit remedies, exchange rate systems, free trade vs. protectionism, and Ricardo's comparative advantage theory with NEB exam practice.
+        estimatedMinutes: 220
         outcomes:
-          - Use comparative advantage to evaluate international trade and policy.
-          - Assess trade restrictions and exchange rate determinants.
+          - Explain the concept, types, importance, and limitations of international trade compared to internal trade.
+          - Distinguish Balance of Trade (BOT) from Balance of Payments (BOP) and propose measures to reduce Nepal's trade deficit.
+          - Analyze fixed, flexible, and managed floating exchange rates, including Nepal's peg with the Indian Rupee.
+          - Evaluate free trade vs. protectionism (tariffs, quotas, subsidies) and apply Ricardo's comparative advantage theory with numericals.
         lessons:
+          - id: class12-international-trade-concept
+            title: "1. Concept and Importance of International Trade"
+            resourceType: note
+            resourceId: class12-international-trade-concept
+            estimatedMinutes: 25
+            description: Meaning, types, internal vs. international trade, advantages, and limitations.
+          - id: class12-bot-and-bop
+            title: "2. Balance of Trade (BOT) and Balance of Payments (BOP)"
+            resourceType: note
+            resourceId: class12-bot-and-bop
+            estimatedMinutes: 30
+            description: Visible vs. invisible trade, BOP accounts, BOT vs. BOP comparison, and remittance paradox.
+          - id: class12-nepal-trade-deficit-measures
+            title: "3. Measures to Reduce Trade Deficit in Nepal"
+            resourceType: note
+            resourceId: class12-nepal-trade-deficit-measures
+            estimatedMinutes: 20
+            description: Causes of Nepal's trade deficit and practical export, import-substitution, and energy strategies.
+          - id: class12-exchange-rate
+            title: "4. Foreign Exchange Rate: Concept and Types"
+            resourceType: note
+            resourceId: class12-exchange-rate
+            estimatedMinutes: 25
+            description: Fixed, flexible, and managed floating rates, appreciation vs. devaluation, and Nepal's INR peg.
+          - id: class12-free-trade-and-protectionism
+            title: "5. Free Trade and Protectionism"
+            resourceType: note
+            resourceId: class12-free-trade-and-protectionism
+            estimatedMinutes: 25
+            description: Merits, demerits, tariffs, quotas, subsidies, non-tariff barriers, and comparative chart.
+          - id: class12-comparative-advantage
+            title: "6. Theory of Comparative Advantage (David Ricardo)"
+            resourceType: note
+            resourceId: class12-comparative-advantage
+            estimatedMinutes: 30
+            description: Absolute vs. comparative advantage, assumptions, worked numerical, terms of trade, and criticisms.
           - id: class12-international-trade
-            title: International trade and trade policy
+            title: "7. Unit 3.3 Revision Sheet, Exercises & Exam Practice"
             resourceType: note
             resourceId: class12-international-trade
             estimatedMinutes: 35
-            description: Apply comparative advantage and evaluate tariffs, quotas, and
-              exchange-rate links.
+            description: Formulas, comparison tables, NEB VSAQs/SAQs/LAQs, worked numericals, and MCQs.
+          - id: class12-international-trade-check
+            title: International Trade Check
+            resourceType: quiz
+            resourceId: quiz-class12-international-trade
+            estimatedMinutes: 15
+            description: Test international trade concepts, BOT/BOP, exchange rates, protectionism, and comparative advantage.
           - id: class12-macro-check
             title: Macro policy practice
             resourceType: quiz

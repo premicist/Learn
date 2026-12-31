@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="100%" height="auto" role="img" aria-label="Flexible Exchange Rate Determination and Currency Depreciation">
+  <style>
+    .bg { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .card { fill: #ffffff; stroke: #111111; stroke-width: 1.2; }
+    .axis { fill: none; stroke: #111111; stroke-width: 2; stroke-linecap: round; }
+    .curve { fill: none; stroke: #111111; stroke-width: 2.6; stroke-linecap: round; }
+    .curve-dash { fill: none; stroke: #111111; stroke-width: 2.4; stroke-dasharray: 7 4; stroke-linecap: round; }
+    .guide { fill: none; stroke: #555555; stroke-width: 1.3; stroke-dasharray: 4 3; }
+    .pill { fill: #ffffff; stroke: none; }
+    .dot { fill: #111111; stroke: #ffffff; stroke-width: 1.8; }
+    .dot-w { fill: #ffffff; stroke: #111111; stroke-width: 2; }
+    .title { font-family: 'Manrope', system-ui, sans-serif; font-size: 14px; font-weight: 800; fill: #111111; }
+    .label { font-family: 'Manrope', system-ui, sans-serif; font-size: 11.5px; font-weight: 700; fill: #111111; }
+    .sub { font-family: 'Manrope', system-ui, sans-serif; font-size: 10px; font-weight: 600; fill: #333333; }
+  </style>
+
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#111111"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="798" height="418" rx="10"/>
+
+  <!-- Panel (a): Market Equilibrium -->
+  <g transform="translate(26, 22)">
+    <rect class="card" x="0" y="0" width="362" height="376" rx="8"/>
+    <text class="title" x="181" y="26" text-anchor="middle">Panel (a): Market Equilibrium Rate</text>
+
+    <!-- Axes -->
+    <line class="axis" x1="60" y1="312" x2="60" y2="54" marker-end="url(#arr-b)"/>
+    <line class="axis" x1="60" y1="312" x2="334" y2="312" marker-end="url(#arr-b)"/>
+    <text class="label" x="16" y="185" text-anchor="middle" transform="rotate(-90 16 185)">Exchange Rate (NPR per USD)</text>
+    <text class="label" x="197" y="340" text-anchor="middle">Quantity of Foreign Exchange (USD)</text>
+    <text class="label" x="49" y="324">O</text>
+
+    <!-- Demand and Supply curves: intersect at (191, 185) -->
+    <line class="curve" x1="90" y1="84" x2="292" y2="286"/>
+    <text class="label" x="298" y="288">D</text>
+    <line class="curve" x1="90" y1="286" x2="292" y2="84"/>
+    <text class="label" x="298" y="88">S</text>
+
+    <!-- Excess Supply guide at y=114: D is at x=120, S is at x=262 -->
+    <line class="guide" x1="60" y1="114" x2="262" y2="114"/>
+    <text class="sub" x="52" y="118" text-anchor="end">R₁</text>
+    <line x1="126" y1="114" x2="256" y2="114" stroke="#111111" stroke-width="1.4"/>
+    <rect class="pill" x="130" y="76" width="122" height="16" rx="3"/>
+    <text class="sub" x="191" y="88" text-anchor="middle">Excess Supply (Rate ↓)</text>
+    <line x1="191" y1="94" x2="191" y2="111" stroke="#111111" stroke-width="1.1" marker-end="url(#arr-b)"/>
+
+    <!-- Excess Demand guide at y=256: S is at x=120, D is at x=262 -->
+    <line class="guide" x1="60" y1="256" x2="262" y2="256"/>
+    <text class="sub" x="52" y="260" text-anchor="end">R₂</text>
+    <line x1="126" y1="256" x2="256" y2="256" stroke="#111111" stroke-width="1.4"/>
+    <rect class="pill" x="129" y="274" width="124" height="16" rx="3"/>
+    <text class="sub" x="191" y="286" text-anchor="middle">Excess Demand (Rate ↑)</text>
+    <line x1="191" y1="272" x2="191" y2="259" stroke="#111111" stroke-width="1.1" marker-end="url(#arr-b)"/>
+
+    <!-- Equilibrium point E -->
+    <line class="guide" x1="60" y1="185" x2="191" y2="185"/>
+    <line class="guide" x1="191" y1="185" x2="191" y2="312"/>
+    <circle class="dot" cx="191" cy="185" r="5"/>
+    <text class="label" x="204" y="189">E</text>
+    <text class="label" x="52" y="189" text-anchor="end">R₀</text>
+    <text class="label" x="191" y="325" text-anchor="middle">Q₀</text>
+
+    <text class="sub" x="181" y="361" text-anchor="middle">At E, Demand for USD = Supply of USD</text>
+  </g>
+
+  <!-- Panel (b): Higher Import Demand -> NPR Depreciation -->
+  <g transform="translate(412, 22)">
+    <rect class="card" x="0" y="0" width="362" height="376" rx="8"/>
+    <text class="title" x="181" y="26" text-anchor="middle">Panel (b): Shift in Demand (Depreciation)</text>
+
+    <!-- Axes -->
+    <line class="axis" x1="60" y1="312" x2="60" y2="54" marker-end="url(#arr-b)"/>
+    <line class="axis" x1="60" y1="312" x2="334" y2="312" marker-end="url(#arr-b)"/>
+    <text class="label" x="16" y="185" text-anchor="middle" transform="rotate(-90 16 185)">Exchange Rate (NPR per USD)</text>
+    <text class="label" x="197" y="340" text-anchor="middle">Quantity of Foreign Exchange (USD)</text>
+    <text class="label" x="49" y="324">O</text>
+
+    <!-- Supply & Demand D -> D1 -->
+    <line class="curve" x1="90" y1="286" x2="292" y2="84"/>
+    <text class="label" x="298" y="88">S</text>
+
+    <line class="curve" x1="84" y1="112" x2="252" y2="280"/>
+    <text class="label" x="257" y="282">D₀</text>
+
+    <line class="curve-dash" x1="142" y1="84" x2="310" y2="252"/>
+    <text class="label" x="315" y="254">D₁</text>
+
+    <!-- Shift arrow -->
+    <line x1="120" y1="144" x2="174" y2="144" stroke="#111111" stroke-width="1.6" marker-end="url(#arr-b)"/>
+    <text class="sub" x="147" y="137" text-anchor="middle">Imports ↑</text>
+
+    <!-- Initial equilibrium E0 -->
+    <line class="guide" x1="60" y1="201" x2="174" y2="201"/>
+    <line class="guide" x1="174" y1="201" x2="174" y2="312"/>
+    <circle class="dot-w" cx="174" cy="201" r="5"/>
+    <text class="label" x="158" y="196" text-anchor="end">E₀</text>
+    <text class="label" x="52" y="205" text-anchor="end">R₀</text>
+    <text class="label" x="174" y="325" text-anchor="middle">Q₀</text>
+
+    <!-- New equilibrium E1 -->
+    <line class="guide" x1="60" y1="158" x2="217" y2="158"/>
+    <line class="guide" x1="217" y1="158" x2="217" y2="312"/>
+    <circle class="dot" cx="217" cy="158" r="5"/>
+    <text class="label" x="229" y="163">E₁</text>
+    <text class="label" x="52" y="162" text-anchor="end">R₁</text>
+    <text class="label" x="217" y="325" text-anchor="middle">Q₁</text>
+
+    <!-- Arrow showing R0 -> R1 -->
+    <line x1="70" y1="197" x2="70" y2="164" stroke="#111111" stroke-width="1.4" marker-end="url(#arr-b)"/>
+
+    <text class="sub" x="181" y="361" text-anchor="middle">R₀ → R₁: USD Appreciates, NPR Depreciates</text>
+  </g>
+</svg>

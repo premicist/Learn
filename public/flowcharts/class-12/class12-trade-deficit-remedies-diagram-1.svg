@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 270" width="100%" height="auto" role="img" aria-label="Strategic Framework to Reduce Nepal's Trade Deficit">
+  <style>
+    .bg { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .box-dark { fill: #111111; stroke: #111111; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .box-soft { fill: #f4f4f5; stroke: #111111; stroke-width: 1.2; }
+    .line { fill: none; stroke: #111111; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .title { font-family: 'Manrope', system-ui, sans-serif; font-size: 15px; font-weight: 800; fill: #111111; }
+    .head-w { font-family: 'Manrope', system-ui, sans-serif; font-size: 12.5px; font-weight: 800; fill: #ffffff; }
+    .head { font-family: 'Manrope', system-ui, sans-serif; font-size: 12px; font-weight: 800; fill: #111111; }
+    .sub { font-family: 'Manrope', system-ui, sans-serif; font-size: 10.2px; font-weight: 600; fill: #333333; }
+  </style>
+
+  <defs>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#111111"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="838" height="268" rx="10"/>
+  <text class="title" x="420" y="29" text-anchor="middle">Strategic Framework for Reducing Nepal's Trade Deficit</text>
+
+  <!-- Root -->
+  <rect class="box-dark" x="255" y="46" width="330" height="38" rx="8"/>
+  <text class="head-w" x="420" y="70" text-anchor="middle">Persistent Merchandise Trade Deficit</text>
+
+  <!-- Branch connectors -->
+  <line class="line" x1="420" y1="84" x2="420" y2="104"/>
+  <line class="line" x1="150" y1="104" x2="690" y2="104"/>
+  <line class="line" x1="150" y1="104" x2="150" y2="122" marker-end="url(#arr-d)"/>
+  <line class="line" x1="420" y1="104" x2="420" y2="122" marker-end="url(#arr-d)"/>
+  <line class="line" x1="690" y1="104" x2="690" y2="122" marker-end="url(#arr-d)"/>
+
+  <!-- Pillar 1 -->
+  <rect class="box" x="30" y="124" width="240" height="38" rx="6"/>
+  <text class="head" x="150" y="147" text-anchor="middle">1. Increase Export Earnings</text>
+  <line class="line" x1="150" y1="162" x2="150" y2="180" marker-end="url(#arr-d)"/>
+  <rect class="box-soft" x="30" y="182" width="240" height="62" rx="6"/>
+  <text class="sub" x="150" y="202" text-anchor="middle">Diversify niche goods (tea, cardamom,</text>
+  <text class="sub" x="150" y="218" text-anchor="middle">pashmina, herbs), expand IT services,</text>
+  <text class="sub" x="150" y="234" text-anchor="middle">and promote high-value tourism</text>
+
+  <!-- Pillar 2 -->
+  <rect class="box" x="300" y="124" width="240" height="38" rx="6"/>
+  <text class="head" x="420" y="147" text-anchor="middle">2. Reduce Avoidable Imports</text>
+  <line class="line" x1="420" y1="162" x2="420" y2="180" marker-end="url(#arr-d)"/>
+  <rect class="box-soft" x="300" y="182" width="240" height="62" rx="6"/>
+  <text class="sub" x="420" y="202" text-anchor="middle">Modernize agriculture, strengthen local</text>
+  <text class="sub" x="420" y="218" text-anchor="middle">industry (cement, dairy, garments), and</text>
+  <text class="sub" x="420" y="234" text-anchor="middle">replace fossil fuel with hydropower</text>
+
+  <!-- Pillar 3 -->
+  <rect class="box" x="570" y="124" width="240" height="38" rx="6"/>
+  <text class="head" x="690" y="147" text-anchor="middle">3. Lower Trade Costs &amp; Risks</text>
+  <line class="line" x1="690" y1="162" x2="690" y2="180" marker-end="url(#arr-d)"/>
+  <rect class="box-soft" x="570" y="182" width="240" height="62" rx="6"/>
+  <text class="sub" x="690" y="202" text-anchor="middle">Build accredited quality labs, upgrade</text>
+  <text class="sub" x="690" y="218" text-anchor="middle">dry ports &amp; transit, rationalize tariffs,</text>
+  <text class="sub" x="690" y="234" text-anchor="middle">and channel remittances to investment</text>
+</svg>
