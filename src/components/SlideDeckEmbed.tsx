@@ -41,7 +41,6 @@ export default function SlideDeckEmbed({
   basePath,
   count,
   title = 'Classroom Presentation Slides',
-  pptxUrl,
   prefix = 'Slide',
   ext = 'PNG',
 }: SlideDeckEmbedProps) {
@@ -59,7 +58,6 @@ export default function SlideDeckEmbed({
 
   const cleanBasePath = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath
   const currentImgSrc = resolvePublicPath(`${cleanBasePath}/${prefix}${slideNum}.${ext}`)
-  const resolvedPptxUrl = pptxUrl ? resolvePublicPath(pptxUrl) : ''
 
   const redrawCanvas = useCallback(
     (targetSlide: number, extraStroke?: Stroke | null) => {
@@ -364,7 +362,7 @@ export default function SlideDeckEmbed({
           </button>
         </div>
 
-        {/* Fullscreen & Download */}
+        {/* Fullscreen */}
         <div className="slide-deck-toolbar__group">
           <button
             type="button"
@@ -374,16 +372,6 @@ export default function SlideDeckEmbed({
           >
             {isFullscreen ? '⛶ Exit Full Screen' : '⛶ Full Screen'}
           </button>
-          {resolvedPptxUrl && (
-            <a
-              href={resolvedPptxUrl}
-              download
-              className="slide-deck-btn"
-              title="Download PowerPoint (.pptx)"
-            >
-              ⬇ PPTX
-            </a>
-          )}
         </div>
       </div>
     </div>
