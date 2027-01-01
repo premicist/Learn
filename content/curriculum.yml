@@ -334,6 +334,12 @@ curricula:
             resourceId: class11-money-inflation
             estimatedMinutes: 20
             description: Quick formula sheet, comparison tables, NEB short/long questions, and practice MCQs.
+          - id: class11-money-inflation-slides
+            title: "6. Classroom Presentation Slides (All Topics)"
+            resourceType: note
+            resourceId: class11-money-inflation-slides
+            estimatedMinutes: 40
+            description: Embedded 16-slide classroom presentation with full-screen and on-slide writing tools.
       - id: class11-u4-1
         unitGroup: "Unit 4: Development Economics"
         order: 9
