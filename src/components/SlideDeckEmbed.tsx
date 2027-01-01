@@ -224,7 +224,29 @@ export default function SlideDeckEmbed({
       ref={containerRef}
       className={`slide-deck-embed ${isFullscreen ? 'slide-deck-embed--fullscreen' : ''}`}
     >
-      {/* Top Toolbar */}
+      {/* 16:9 Slide Stage + Canvas Overlay */}
+      <div className="slide-deck-stage">
+        <div className="slide-deck-canvas-wrap">
+          <img
+            src={currentImgSrc}
+            alt={`${title} - Slide ${slideNum}`}
+            className="slide-deck-img"
+            draggable={false}
+          />
+          <canvas
+            ref={canvasRef}
+            width={CANVAS_W}
+            height={CANVAS_H}
+            className={`slide-deck-canvas ${tool !== 'pointer' ? 'is-drawing' : ''}`}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+          />
+        </div>
+      </div>
+
+      {/* Bottom Toolbar */}
       <div className="slide-deck-toolbar">
         <div className="slide-deck-toolbar__group">
           <button
@@ -362,28 +384,6 @@ export default function SlideDeckEmbed({
               ⬇ PPTX
             </a>
           )}
-        </div>
-      </div>
-
-      {/* 16:9 Slide Stage + Canvas Overlay */}
-      <div className="slide-deck-stage">
-        <div className="slide-deck-canvas-wrap">
-          <img
-            src={currentImgSrc}
-            alt={`${title} - Slide ${slideNum}`}
-            className="slide-deck-img"
-            draggable={false}
-          />
-          <canvas
-            ref={canvasRef}
-            width={CANVAS_W}
-            height={CANVAS_H}
-            className={`slide-deck-canvas ${tool !== 'pointer' ? 'is-drawing' : ''}`}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-          />
         </div>
       </div>
     </div>
