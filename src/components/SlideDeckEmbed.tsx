@@ -223,7 +223,10 @@ export default function SlideDeckEmbed({
       className={`slide-deck-embed ${isFullscreen ? 'slide-deck-embed--fullscreen' : ''}`}
     >
       {/* 16:9 Slide Stage + Canvas Overlay */}
-      <div className="slide-deck-stage">
+      <div
+        className="slide-deck-stage"
+        onContextMenu={(e) => e.preventDefault()}
+      >
         <div className="slide-deck-canvas-wrap">
           <img
             src={currentImgSrc}
@@ -231,6 +234,9 @@ export default function SlideDeckEmbed({
             className="slide-deck-img"
             draggable={false}
           />
+          <span className="slide-deck-watermark" aria-hidden="true">
+            prempokhrel.com.np
+          </span>
           <canvas
             ref={canvasRef}
             width={CANVAS_W}

@@ -3,4 +3,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /admin
 
+User-agent: Googlebot-Image
+Disallow: /slides/
+
 Sitemap: https://prempokhrel.com.np/sitemap.xml
