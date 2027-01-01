@@ -12,6 +12,7 @@ import NoteVisualBlock from './NoteVisualBlock'
 import MermaidDiagram from './MermaidDiagram'
 import DiagramCard from './DiagramCard'
 import PdfViewer from './PdfViewer'
+import SlideDeckEmbed, { type SlideDeckEmbedProps } from './SlideDeckEmbed'
 import 'katex/dist/katex.min.css'
 
 const CHART_COLORS = ['#146b63', '#b4872a', '#b23a2b', '#47607a', '#0e4a45']
@@ -216,6 +217,26 @@ function NoteMarkdown({ content }: { content: string }) {
               return <div data-inline-content="true"><PdfViewer src={pdfData.src} title={pdfData.title} /></div>
             } catch {
               return <div data-inline-content="true"><p className="note-inline-error">This PDF viewer block could not be read.</p></div>
+            }
+          }
+          if (inlineLanguage === 'slide-deck') {
+            try {
+              const deckData = JSON.parse(String(children).trim()) as Partial<SlideDeckEmbedProps>
+              if (!deckData.basePath || !deckData.count) throw new Error('Missing slide-deck config')
+              return (
+                <div data-inline-content="true">
+                  <SlideDeckEmbed
+                    basePath={deckData.basePath}
+                    count={deckData.count}
+                    title={deckData.title}
+                    pptxUrl={deckData.pptxUrl}
+                    prefix={deckData.prefix}
+                    ext={deckData.ext}
+                  />
+                </div>
+              )
+            } catch {
+              return <div data-inline-content="true"><p className="note-inline-error">This slide deck could not be read.</p></div>
             }
           }
           return <code className={className} {...rest}>{children}</code>

@@ -1413,6 +1413,12 @@ curricula:
             resourceId: class12-international-trade
             estimatedMinutes: 35
             description: Formulas, comparison tables, NEB VSAQs/SAQs/LAQs, worked numericals, and MCQs.
+          - id: class12-international-trade-slides
+            title: "8. Classroom Presentation Slides (All Chapters)"
+            resourceType: note
+            resourceId: class12-international-trade-slides
+            estimatedMinutes: 45
+            description: Embedded 34-slide black-on-white classroom presentation with full-screen and on-slide writing tools.
           - id: class12-international-trade-check
             title: International Trade Check
             resourceType: quiz
