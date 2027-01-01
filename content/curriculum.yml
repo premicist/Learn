@@ -820,9 +820,11 @@ curricula:
           - मुद्रास्फीति, मुद्रासङ्कुचन, कारण र असरहरू वर्णन गर्न।
         lessons:
           - id: class11-np-money-inflation
-            title: मुद्रा र मूल्यवृद्धि (Money and Inflation)
+            title: मुद्रा र मुद्रास्फीति (Money and Inflation)
+            resourceType: note
+            resourceId: class11-nepali-money-inflation
             estimatedMinutes: 35
-            description: मुद्रा, मूल्यस्तर र क्रयशक्ति बीचको सम्बन्ध।
+            description: मुद्राका कार्यहरू, संकीर्ण र विस्तृत मुद्रा, मुद्राको परिमाणात्मक सिद्धान्त तथा मुद्रास्फीतिका कारण, प्रभाव र नियन्त्रणका उपायहरू।
       - id: class11-np-u4-1
         unitGroup: "एकाइ ४: विकास अर्थशास्त्र"
         order: 9
